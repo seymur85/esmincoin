@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EsminCoin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0f172a;color:white;max-width:420px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;padding:12px 14px;background:#1e293b;border-radius:0 0 16px 16px}
+.top b{font-size:15px}
+.page{flex:1;padding:12px;display:none}
+.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#1e293b;padding:10px;border-radius:16px}
+.cell{aspect-ratio:1;background:#334155;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;border:2px solid transparent}
+.cell.sel{border-color:#facc15;background:#475569}
+.cell small{display:block;font-size:9px;color:#cbd5e1;text-align:center}
+.actions{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;padding:13px;border:none;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer}
+.buy{background:#22c55e;color:white}
+.del{background:#ef4444;color:white}
+.info{text-align:center;font-size:12px;color:#94a3b8;margin-top:8px}
+.card{background:#1e293b;padding:14px;border-radius:16px;margin-bottom:10px}
+.card h3{margin-bottom:6px}
+.card p{font-size:13px;color:#cbd5e1;line-height:1.5}
+.nav{display:flex;background:#1e293b;border-top:1px solid #334155;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;background:none;border:none;color:#94a3b8;font-size:11px;padding:8px 2px;cursor:pointer}
+.nav button.active{color:white;background:#334155;border-radius:10px}
+.nav span{display:block;font-size:18px}
+</style>
+</head>
+<body>
+<div class="top"><div>🪙 <b id="coin">100</b> <small>EsminCoin</small></div><div>💎 <b id="gem">5</b></div><div>⭐ <b>Lvl 1</b></div></div>
+
+<div id="p-esas" class="page active">
+  <div class="grid" id="grid"></div>
+  <div class="actions">
+    <button class="btn buy" onclick="buy()">AL 🐣 - 10 🪙</button>
+    <button class="btn del" onclick="delMode()">SİL 🗑️</button>
+  </div>
+  <div class="info" id="hint">Eyni 2 heyvana bas - birləşsin! Birləşdir = +Coin</div>
+</div>
+
+<div id="p-qazan" class="page">
+  <div class="card"><h3>🎁 Gündəlik Mükafat</h3><p>Hər gün gir, +50 EsminCoin al.</p><button class="btn buy" onclick="claim()">Al +50 🪙</button></div>
+  <div class="card"><h3>✅ Tapşırıqlar</h3><p>• 3 dəfə birləşdir - +20 🪙<br>• 5 heyvan al - +30 🪙</p></div>
+</div>
+
+<div id="p-lider" class="page">
+  <div class="card"><h3>🏆 Liderlər</h3><p>1. Esmin - 12,400 🪙<br>2. Aysel - 8,200 🪙<br>3. Tural - 5,900 🪙<br>4. Sən - <span id="myScore">100</span> 🪙</p></div>
+</div>
+
+<div id="p-ref" class="page">
+  <div class="card"><h3>👥 Yönləndirmə</h3><p>Dostunu dəvət et, hər ikiniz +200 🪙 +2 💎 qazanın.</p><p style="background:#0f172a;padding:10px;border-radius:10px;margin-top:8px">t.me/esmincoin_bot?start=123</p><button class="btn buy" onclick="copyLink()">Linki Kopyala</button></div>
+</div>
+
+<div id="p-more" class="page">
+  <div class="card"><h3>⚙️ Daha Fazlası</h3><p>• Profil<br>• Səs: Açık<br>• Dil: Azərbaycan<br>• Versiya: 0.1 - EsminCoin</p></div>
+</div>
+
+<nav class="nav">
+  <button class="active" onclick="show('esas',this)"><span>🏠</span>Əsas</button>
+  <button onclick="show('qazan',this)"><span>🎁</span>Qazan</button>
+  <button onclick="show('lider',this)"><span>🏆</span>Liderlər</button>
+  <button onclick="show('ref',this)"><span>👥</span>Yönləndirmə</button>
+  <button onclick="show('more',this)"><span>⋯</span>Daha Fazlası</button>
+</nav>
+
+<script>
+let coin=100, gem=5, selected=null, deleteMode=false;
+let pets=['','🐣','🐥','🐰','🐱','🐶','🦊','🐼','🦁','🦄','🐉'];
+let board=Array(16).fill(0);
+let grid=document.getElementById('grid');
+function render(){
+  grid.innerHTML='';
+  board.forEach((v,i)=>{
+    let d=document.createElement('div');
+    d.className='cell'+(selected===i?' sel':'');
+    d.innerHTML=v? pets[v]+'<small>Lvl '+v+'</small>' : '<small style="font-size:20px;opacity:.4">+</small>';
+    d.onclick=()=>clickCell(i);
+    grid.appendChild(d);
+  });
+  document.getElementById('coin').innerText=coin;
+  document.getElementById('gem').innerText=gem;
+  document.getElementById('myScore').innerText=coin;
+}
+function buy(){
+  if(coin<10){alert('Coinin çatmır!');return}
+  let empty=board.findIndex(x=>x===0);
+  if(empty===-1){alert('Kvadrat doludur! Birləşdir!');return}
+  coin-=10; board[empty]=1; render();
+}
+function delMode(){ deleteMode=!deleteMode; document.getElementById('hint').innerText=deleteMode?'Silinəcək heyvana bas 🗑️':'Eyni 2 heyvana bas - birləşsin!'; }
+function clickCell(i){
+  if(board[i]===0) return;
+  if(deleteMode){ board[i]=0; deleteMode=false; render(); return; }
+  if(selected===null){ selected=i; render(); return; }
+  if(selected===i){ selected=null; render(); return; }
+  if(board[selected]===board[i] && board[i]<10){
+    board[i]++; board[selected]=0; coin+= board[i]*10; selected=null;
+    document.getElementById('hint').innerText='Əla! Birləşdi → '+pets[board[i]]+' +'+(board[i]*10)+' 🪙';
+  } else { selected=i; }
+  render();
+}
+function show(p,btn){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.getElementById('p-'+p).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function claim(){ coin+=50; render(); alert('+50 EsminCoin aldın!'); }
+function copyLink(){ navigator.clipboard?.writeText('t.me/esmincoin_bot?start=123'); alert('Link kopyalandı!'); }
+render();
+if(window.Telegram?.WebApp){ Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+setInterval(()=>{ let earn=board.reduce((s,v)=>s+v*1,0); if(earn>0){ coin+=earn; render(); } },5000);
+</script>
+</body>
+</html>
