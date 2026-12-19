@@ -43,7 +43,7 @@ body { background:#2a1650; color:#fff; font-family:Arial; }
 .petBtn { background:#f5c518; color:#000; }
 .card { background:rgba(0,0,0,.35); border-radius:12px; padding:10px; margin:6px 0; text-align:center; font-size:13px; }
 .btn { width:100%; padding:10px; border:0; border-radius:10px; background:#f5c518; font-weight:900; margin-top:8px; font-size:13px; }
-.btn2 { background:#222; color:#fff; }
+.btn.off { background:#555 !important; color:#aaa !important; opacity:.7; }
 .adCount { font-size:16px; font-weight:900; margin:8px 0; color:#f5c518; }
 .row { display:flex; justify-content:space-between; padding:8px; background:rgba(0,0,0,.35); border-radius:8px; margin:4px 0; font-size:13px; }
 .row b { color:#f5c518; }
@@ -69,6 +69,12 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .petCard .lvlTxt { color:#f5c518; font-size:12px; font-weight:900; margin-top:4px; }
 .petCard .nameTxt { color:#fff; font-size:11px; font-weight:700; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .petCard.locked .lvlTxt { color:#d4a017; }
+.adModal { display:none; position:fixed; inset:0; background:#000; z-index:20000; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; }
+.adModal.open { display:flex; }
+.adModal .adTimer { font-size:48px; font-weight:900; color:#f5c518; margin:10px 0; }
+.adModal .adClose { padding:12px 24px; border:0; border-radius:12px; font-weight:900; font-size:15px; margin-top:16px; }
+.adModal .adClose.off { background:#555; color:#aaa; }
+.adModal .adClose.on { background:#22c55e; color:#fff; }
 </style>
 </head>
 <body>
@@ -123,10 +129,17 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="unlockedText"><span id="unlockedCount">1</span>/1000 açıldı</div>
 <div class="petGrid" id="petList"></div>
 </div>
+<div class="adModal" id="adModal">
+<div style="font-size:50px">📺</div><h2>Reklam</h2><p id="adModalTxt">Reklam izleniyor, kapatma...</p><div class="adTimer" id="adTimer">15</div><p>15 saniye tam izle, +30 Elmas al</p><button class="adClose off" id="adCloseBtn" onclick="closeAd()" disabled>⏳ Bekle...</button>
+</div>
 <script>
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
 let adsToday = 0;
+let adWatching = false;
+let adReady = true;
+let adTimerInt = null;
+let adSecondsLeft = 15;
 let baseEmojis = ['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 let baseNames = ['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 let tierNames = ['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -190,6 +203,26 @@ function checkMidnight() {
   if (localStorage.getItem('dailyDate') != today && document.getElementById('dailyBtn').disabled) {
     checkDaily();
     update();
+  }
+}
+function setAdBtn() {
+  let adBtn = document.getElementById('adBtn');
+  if (adsToday >= 20) {
+    adBtn.textContent = '✅ Günlük Limit Doldu - Yarın 00:00';
+    adBtn.classList.add('off');
+    adBtn.disabled = true;
+  } else if (!adReady) {
+    adBtn.textContent = '📺 Reklam Yoxdur';
+    adBtn.classList.add('off');
+    adBtn.disabled = true;
+  } else if (adWatching) {
+    adBtn.textContent = '⏳ Reklam İzleniyor...';
+    adBtn.classList.add('off');
+    adBtn.disabled = true;
+  } else {
+    adBtn.textContent = '▶️ Reklamı İzle +30 Elmas';
+    adBtn.classList.remove('off');
+    adBtn.disabled = false;
   }
 }
 function openPets() {
@@ -333,9 +366,7 @@ function update() {
   document.getElementById('barNeed').textContent = xpNeed;
   document.getElementById('barFill').style.width = (xp / xpNeed * 100) + '%';
   document.getElementById('adCount').textContent = adsToday;
-  let adBtn = document.getElementById('adBtn');
-  if (adsToday >= 20) { adBtn.textContent = '✅ Günlük Limit Doldu - Yarın'; adBtn.style.background = '#555'; adBtn.style.color = '#aaa'; adBtn.disabled = true; }
-  else { adBtn.textContent = '▶️ Reklamı İzle +30 Elmas'; adBtn.style.background = '#f5c518'; adBtn.style.color = '#000'; adBtn.disabled = false; }
+  setAdBtn();
   let price = getCurrentPrice();
   let buyBtn = document.getElementById('buyBtn');
   let petBtn = document.getElementById('petBtn');
@@ -352,15 +383,42 @@ setInterval(() => {
   update();
 }, 1000);
 function watchAd() {
-  if (adsToday >= 20) return;
-  document.getElementById('adMsg').textContent = 'Reklam izleniyor...';
-  setTimeout(() => {
-    adsToday++;
-    localStorage.setItem('adsCount', adsToday.toString());
-    dia += 30;
-    update();
-    document.getElementById('adMsg').textContent = '+30 Elmas kazandın';
-  }, 1500);
+  if (adsToday >= 20 || adWatching || !adReady) {
+    document.getElementById('adMsg').textContent = 'Reklam yoxdur';
+    return;
+  }
+  adWatching = true;
+  setAdBtn();
+  adSecondsLeft = 15;
+  document.getElementById('adTimer').textContent = '15';
+  document.getElementById('adModalTxt').textContent = 'Reklam izleniyor, kapatma...';
+  let closeBtn = document.getElementById('adCloseBtn');
+  closeBtn.textContent = '⏳ Bekle...';
+  closeBtn.className = 'adClose off';
+  closeBtn.disabled = true;
+  document.getElementById('adModal').classList.add('open');
+  adTimerInt = setInterval(() => {
+    adSecondsLeft--;
+    document.getElementById('adTimer').textContent = adSecondsLeft;
+    if (adSecondsLeft <= 0) {
+      clearInterval(adTimerInt);
+      closeBtn.textContent = '✅ Ödülü Al +30 Elmas';
+      closeBtn.className = 'adClose on';
+      closeBtn.disabled = false;
+      document.getElementById('adModalTxt').textContent = 'Reklam bitti, ödülü al!';
+    }
+  }, 1000);
+}
+function closeAd() {
+  if (adSecondsLeft > 0) return;
+  clearInterval(adTimerInt);
+  document.getElementById('adModal').classList.remove('open');
+  adWatching = false;
+  adsToday++;
+  localStorage.setItem('adsCount', adsToday.toString());
+  dia += 30;
+  update();
+  document.getElementById('adMsg').textContent = '+30 Elmas kazandın';
 }
 function copyLink() { navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent = 'Kopyalandı!'; }
 function go(id, btn) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('p-' + id).classList.add('active'); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
