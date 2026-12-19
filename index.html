@@ -5,63 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>EsminCoin</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;gap:0 !important}
-body{background:#0f172a;color:#fff;font-family:Arial,sans-serif;height:100dvh;overflow:hidden;display:flex;justify-content:center}
-.app{width:100%;max-width:420px;height:100dvh;display:flex;flex-direction:column;padding:8px 10px 6px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0a0a0a;color:#fff;font-family:Arial,sans-serif;height:100vh;overflow:hidden}
+.app{max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;padding:10px 12px 0}
 .top{display:flex;justify-content:space-between;align-items:center;padding:4px 2px}
-.top b{font-size:18px}.top span{font-size:12px;color:#94a3b8}
-.bal{background:#1e293b;border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;margin-top:6px}
-.bal b{font-size:20px}.bal small{color:#facc15}
-.price{font-size:12px;color:#94a3b8;text-align:center;margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);width:100%;aspect-ratio:1;background:#1e293b;border-radius:12px;overflow:hidden;margin-top:6px}
-.cell{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;background:#334155;border:1px solid #1e293b;cursor:pointer;user-select:none}
-.cell[data-v="2"]{background:#3b82f6}.cell[data-v="4"]{background:#22c55e}.cell[data-v="8"]{background:#eab308;color:#000}.cell[data-v="16"]{background:#f97316}.cell[data-v="32"]{background:#ef4444}.cell[data-v="64"]{background:#a855f7}.cell[data-v="128"]{background:#ec4899}.cell[data-v="256"]{background:#06b6d4}
-.cell:empty{background:#1e293b}
-.info{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-top:6px}
-.actions{display:flex;margin-top:6px}
-.actions button{flex:1;padding:11px;border:0;font-weight:800;font-size:15px;cursor:pointer}
-.actions button:first-child{background:#22c55e;color:#000;border-radius:10px 0 0 10px}
-.actions button:last-child{background:#ef4444;color:#fff;border-radius:0 10px 10px 0}
-.tabs{display:flex;background:#1e293b;border-radius:10px;margin-top:6px;padding:3px}
-.tabs button{flex:1;padding:8px 0;border:0;background:transparent;color:#94a3b8;font-size:12px;font-weight:700;border-radius:8px}
-.tabs button.active{background:#334155;color:#fff}
-.panel{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:13px;color:#cbd5e1;line-height:1.5}
-.panel b{color:#fff;font-size:16px}
-.collect{margin-top:6px;background:#facc15;border:0;padding:10px 18px;border-radius:10px;font-weight:900;cursor:pointer}
-.hidden{display:none !important}
-</style>
-</head>
-<body>
-<div class="app">
-<div class="top"><div><b>EsminCoin</b><br><span>@SeMKo_000</span></div><span>🪙 0 ESN</span></div>
-<div class="bal"><div><small>Balans</small><br><b id="bal">1 250.00 ₼</b></div><div><small>Seviyye</small><br><b>1</b></div></div>
-<div class="price">Qiymet: <b id="price">0.0234 ₼</b> • +2.4%</div>
-<div class="grid" id="grid"></div>
-<div class="info"><span>Reklam izle +50 ₼</span><span>Pul Yig</span></div>
-<div class="actions"><button onclick="buy()">AL</button><button onclick="sell()">SAT</button></div>
-<div class="tabs">
-<button class="active" onclick="tab(this,'home')">🏠 Ana Sehife</button>
-<button onclick="tab(this,'task')">📋 Tapşırıqlar</button>
-<button onclick="tab(this,'friends')">👥 Dostlar</button>
-<button onclick="tab(this,'out')">💸 Pul Çıxar</button>
-</div>
-<div class="panel" id="home"><b>Oyna ve Qazan!</b>Eyni reqemlere bas - birlesir, pul qazanirsan.<br><button class="collect" onclick="collect()">Pul Yığ +50 ₼</button></div>
-<div class="panel hidden" id="task"><b>Tapşırıqlar</b><br>✅ Gündelik giriş +100 ₼<br>✅ 5 dost devet et +500 ₼<br>✅ 10 birleştirme et +200 ₼</div>
-<div class="panel hidden" id="friends"><b>Dostlar</b><br>Dostunu devet et, 10% qazan.<br><br>Link: seymur85.github.io/esmincoin</div>
-<div class="panel hidden" id="out"><b>Pul Çıxar</b><br>Minimum: 10 ₼<br><br><button class="collect">Çıxarış iste</button></div>
-</div>
-<script>
-let bal=1250, price=0.0234;
-let vals=[2,4,8,16,2,4,32,64,2,8,16,4,2,32,8,2];
-let grid=document.getElementById('grid');
-function render(){grid.innerHTML='';vals.forEach((v,i)=>{let d=document.createElement('div');d.className='cell';d.textContent=v;d.dataset.v=v;d.onclick=()=>merge(i);grid.appendChild(d);});}
-function merge(i){let v=vals[i];let j=vals.findIndex((x,k)=>k!==i&&x===v);if(j>-1){vals[i]=v*2;vals[j]=2;bal+=v;update();render();}}
-function update(){document.getElementById('bal').textContent=bal.toLocaleString('az-AZ')+' ₼';document.getElementById('price').textContent=price.toFixed(4)+' ₼';}
-function buy(){bal+=10;price+=0.0001;update();}
-function sell(){if(bal>=10){bal-=10;price-=0.0001;update();}}
-function collect(){bal+=50;update();}
-function tab(btn,id){document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
-render();update();
-</script>
-</body>
-</html>
+.logo{font-weight:900;font-size:20px}.logo span{color:#f5c518}
+.bal{background:#1a1a1a;border:1px solid #333;padding:6px 12px;border-radius:20px;font-weight:700;font-size:14px}
+.bal b{color:#f5c518}
+.price{text-align:center;font-size:13px;color:#aaa;margin:4px 0}
+.price b{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.cell{background:#000;border:1px solid #333;border-radius:12px;height:64px;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:22px;font-weight:900;color:#fff;cursor:pointer;user-select:none}
+.cell:active{background:#222;transform:scale(.96)}
+.cell small{font-size:11px;color:#888;display:block;text-align:center;margin-top:2px}
+.actions{display:flex;gap:8px;margin:6px 0}
+.actions button{flex:1;padding:12
