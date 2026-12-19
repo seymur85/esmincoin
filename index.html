@@ -10,10 +10,10 @@ html,body { height:100%; overflow:hidden; }
 body { background:#2a1650; color:#fff; font-family:Arial; }
 .app { max-width:430px; margin:0 auto; height:100dvh; height:100svh; display:flex; flex-direction:column; padding:6px 10px 0; background:linear-gradient(180deg,#3b1d6e,#1a0b33); }
 .top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
-.coinLeft { background:rgba(0,0,0,.4); padding:7px 9px; border-radius:20px; font-weight:900; font-size:14px; white-space:nowrap; }
-.coinLeft b { color:#f5c518; font-size:14px; }
 .logo { font-weight:900; font-size:17px; white-space:nowrap; }
 .logo span { color:#f5c518; }
+.coinMid { background:rgba(0,0,0,.4); padding:7px 9px; border-radius:20px; font-weight:900; font-size:14px; white-space:nowrap; }
+.coinMid b { color:#f5c518; font-size:14px; }
 .diaMid { background:rgba(0,0,0,.4); padding:7px 9px; border-radius:20px; font-weight:900; font-size:14px; white-space:nowrap; }
 .diaMid b { color:#f5c518; font-size:14px; }
 .usdRight { font-weight:900; font-size:18px; white-space:nowrap; }
@@ -73,8 +73,8 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <body>
 <div class="app">
 <div class="top">
-<div class="coinLeft">💰 <b id="bal">0</b></div>
 <div class="logo">Esmin<span>Coin</span></div>
+<div class="coinMid">💰 <b id="bal">0</b></div>
 <div class="diaMid">💎 <b id="dia">0</b></div>
 <div class="usdRight">USD <b id="usdTop">0.00000000</b></div>
 </div>
