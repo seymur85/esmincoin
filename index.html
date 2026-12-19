@@ -92,6 +92,8 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .leaderName { flex:1; font-weight:900; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .leaderDia { font-weight:900; color:#f5c518; font-size:14px; white-space:nowrap; }
 .leaderDia small { color:#aaa; font-size:11px; font-weight:700; }
+.leaderMonth { text-align:center; font-size:11px; color:#aaa; margin-bottom:4px; }
+.leaderMonth b { color:#f5c518; }
 </style>
 </head>
 <body>
@@ -129,6 +131,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="folderContent" id="content-youtube"></div>
 </div>
 <div id="p-lider" class="page">
+<div class="leaderMonth">🏆 Bu ayın liderləri • Sıfırlanma: <b id="resetDate">Ayın 1-i 00:00</b></div>
 <div class="leaderTop">
 <div class="leaderTopCrown">👑</div>
 <div class="leaderTopCircle" id="topAvatar">👤</div>
@@ -171,8 +174,42 @@ let leaders = [
   { name:'@oyuncu_6', dia:3200, emoji:'👤', photo:'' },
   { name:'@oyuncu_7', dia:1800, emoji:'👤', photo:'' }
 ];
+function getCurrentMonthKey() {
+  let d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1);
+}
+function getNextResetText() {
+  let d = new Date();
+  let y = d.getFullYear();
+  let m = d.getMonth()+1;
+  let nm = m==12 ? 1 : m+1;
+  let ny = m==12 ? y+1 : y;
+  return '01.' + String(nm).padStart(2,'0') + '.' + ny + ' 00:00';
+}
+function checkMonthlyReset() {
+  try {
+    let key = getCurrentMonthKey();
+    let saved = localStorage.getItem('esmin_leader_month');
+    if (!saved) { localStorage.setItem('esmin_leader_month', key); return; }
+    if (saved !== key) {
+      // AY DEYISDI - AYIN 1-i 00:00 - SIFIRLA
+      localStorage.setItem('esmin_leader_month', key);
+      localStorage.setItem('esmin_leader_reset', new Date().toLocaleString());
+      leaders = [];
+      try { localStorage.removeItem('esmin_leaders'); } catch(e){}
+    }
+  } catch(e){}
+  try { document.getElementById('resetDate').textContent = getNextResetText(); } catch(e){}
+}
 function renderLeaders() {
-  if (!leaders.length) return;
+  checkMonthlyReset();
+  if (!leaders.length) {
+    document.getElementById('topAvatar').innerHTML = '🏆';
+    document.getElementById('topName').textContent = 'Bu ay hələ lider yoxdur';
+    document.getElementById('topDia').textContent = '0';
+    document.getElementById('leaderList').innerHTML = '<div style="text-align:center;color:#aaa;font-size:12px;padding:16px;">Yeni ay başladı • Hər kəs 0-dan başlayır</div>';
+    return;
+  }
   let top = leaders[0];
   document.getElementById('topAvatar').innerHTML = top.photo ? '<img src="'+top.photo+'">' : top.emoji;
   document.getElementById('topName').textContent = top.name;
@@ -250,6 +287,9 @@ function checkMidnight() {
     update();
   }
   if (localStorage.getItem('dailyDate') != today && document.getElementById('dailyBtn').disabled) { checkDaily(); update(); }
+  // Ay deyisibse liderleri de yoxla
+  checkMonthlyReset();
+  renderLeaders();
 }
 function setAdBtn() {
   let adBtn = document.getElementById('adBtn');
@@ -471,6 +511,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 load();
 loadAds();
 checkDaily();
+checkMonthlyReset();
 update();
 restorePage();
 renderAllFolders();
