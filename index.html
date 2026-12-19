@@ -44,6 +44,7 @@ body { background:#2a1650; color:#fff; font-family:Arial; }
 .card { background:rgba(0,0,0,.35); border-radius:12px; padding:10px; margin:6px 0; text-align:center; font-size:13px; }
 .btn { width:100%; padding:10px; border:0; border-radius:10px; background:#f5c518; font-weight:900; margin-top:8px; font-size:13px; }
 .btn2 { background:#222; color:#fff; }
+.adCount { font-size:16px; font-weight:900; margin:8px 0; color:#f5c518; }
 .row { display:flex; justify-content:space-between; padding:8px; background:rgba(0,0,0,.35); border-radius:8px; margin:4px 0; font-size:13px; }
 .row b { color:#f5c518; }
 input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; background:#000; color:#fff; margin-top:6px; font-size:12px; }
@@ -78,12 +79,12 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="diaMid">💎 <b id="dia">0</b></div>
 <div class="usdRight">USD <b id="usdTop">0.00000000</b></div>
 </div>
+<div id="p-esas" class="page active">
 <div class="lvlBox">
 <div class="lvlNum">Seviye <span id="lvl">1</span></div>
 <div class="barWrap"><div class="barFill" id="barFill"></div><div class="barText"><span id="barNow">0</span>/<span id="barNeed">1000</span></div></div>
 <div class="per">🪙 +<span id="per30">0</span>/30sn</div>
 </div>
-<div id="p-esas" class="page active">
 <button class="dailyBtn" id="dailyBtn" onclick="daily()">🎁 Günlük Bonus +100 Jeton</button>
 <div class="hint">Yeni hayvan açınca +50 XP • 1000 XP = Seviye atla</div>
 <div class="grid" id="grid"></div>
@@ -94,8 +95,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 </div>
 </div>
 <div id="p-qazan" class="page">
-<div class="card"><h3>🎁 Kazan</h3><p>Reklam izle, elmas kazan</p><button class="btn" onclick="watchAd()">▶️ Reklamı İzle +10 Elmas</button><p id="adMsg"></p></div>
-<div class="card"><h3>Günlük Bonus</h3><button class="btn btn2" onclick="daily()">+100 Al</button></div>
+<div class="card"><h3>🎁 Kazan</h3><p>Reklam izle, elmas kazan</p><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn" id="adBtn" onclick="watchAd()">▶️ Reklamı İzle +30 Elmas</button><p id="adMsg"></p></div>
 </div>
 <div id="p-lider" class="page">
 <div class="card"><h3>🏆 Liderler</h3></div>
@@ -126,6 +126,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <script>
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
+let adsToday = 0;
 let baseEmojis = ['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 let baseNames = ['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 let tierNames = ['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -170,6 +171,26 @@ function load() {
     if (s.unlocked) unlocked = s.unlocked;
     if (s.cells) s.cells.forEach((lv, i) => { if (cells[i] && lv>0) setCell(cells[i], lv); });
   } catch(e){}
+}
+function loadAds() {
+  let today = new Date().toDateString();
+  if (localStorage.getItem('adsDate') != today) { localStorage.setItem('adsDate', today); localStorage.setItem('adsCount', '0'); adsToday = 0; }
+  else { adsToday = parseInt(localStorage.getItem('adsCount') || '0'); }
+}
+function checkMidnight() {
+  let today = new Date().toDateString();
+  if (localStorage.getItem('adsDate') != today) {
+    localStorage.setItem('adsDate', today);
+    localStorage.setItem('adsCount', '0');
+    adsToday = 0;
+    document.getElementById('adMsg').textContent = '';
+    checkDaily();
+    update();
+  }
+  if (localStorage.getItem('dailyDate') != today && document.getElementById('dailyBtn').disabled) {
+    checkDaily();
+    update();
+  }
 }
 function openPets() {
   let list = document.getElementById('petList');
@@ -311,6 +332,10 @@ function update() {
   document.getElementById('barNow').textContent = Math.floor(xp);
   document.getElementById('barNeed').textContent = xpNeed;
   document.getElementById('barFill').style.width = (xp / xpNeed * 100) + '%';
+  document.getElementById('adCount').textContent = adsToday;
+  let adBtn = document.getElementById('adBtn');
+  if (adsToday >= 20) { adBtn.textContent = '✅ Günlük Limit Doldu - Yarın'; adBtn.style.background = '#555'; adBtn.style.color = '#aaa'; adBtn.disabled = true; }
+  else { adBtn.textContent = '▶️ Reklamı İzle +30 Elmas'; adBtn.style.background = '#f5c518'; adBtn.style.color = '#000'; adBtn.disabled = false; }
   let price = getCurrentPrice();
   let buyBtn = document.getElementById('buyBtn');
   let petBtn = document.getElementById('petBtn');
@@ -321,14 +346,26 @@ function update() {
   save();
 }
 setInterval(() => {
+  checkMidnight();
   let per30 = calcPer30();
   if (per30 > 0) { bal += per30 / 30; }
   update();
 }, 1000);
-function watchAd() { document.getElementById('adMsg').textContent = 'Reklam izleniyor...'; setTimeout(() => { dia += 10; update(); document.getElementById('adMsg').textContent = '+10 Elmas kazandın'; }, 1500); }
+function watchAd() {
+  if (adsToday >= 20) return;
+  document.getElementById('adMsg').textContent = 'Reklam izleniyor...';
+  setTimeout(() => {
+    adsToday++;
+    localStorage.setItem('adsCount', adsToday.toString());
+    dia += 30;
+    update();
+    document.getElementById('adMsg').textContent = '+30 Elmas kazandın';
+  }, 1500);
+}
 function copyLink() { navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent = 'Kopyalandı!'; }
 function go(id, btn) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('p-' + id).classList.add('active'); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
 load();
+loadAds();
 checkDaily();
 update();
 </script>
