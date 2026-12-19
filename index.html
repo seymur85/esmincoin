@@ -1,351 +1,246 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="az">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>EsminCoin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elmas Bot v74000</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-html,body { height:100%; overflow:hidden; }
-body { background:#2a1650; color:#fff; font-family:Arial; }
-.app { max-width:430px; margin:0 auto; height:100dvh; height:100svh; display:flex; flex-direction:column; padding:6px 10px 0; background:linear-gradient(180deg,#3b1d6e,#1a0b33); }
-.top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
-.logo { font-weight:900; font-size:17px; white-space:nowrap; }
-.logo span { color:#f5c518; }
-.coinMid { background:rgba(0,0,0,.4); padding:7px 9px; border-radius:20px; font-weight:900; font-size:14px; white-space:nowrap; }
-.coinMid b { color:#f5c518; font-size:14px; }
-.diaMid { background:rgba(0,0,0,.4); padding:7px 9px; border-radius:20px; font-weight:900; font-size:14px; white-space:nowrap; }
-.diaMid b { color:#f5c518; font-size:14px; }
-.usdRight { font-weight:900; font-size:18px; white-space:nowrap; }
-.usdRight b { color:#22ff88; font-size:18px; }
-.lvlBox { display:flex; align-items:center; gap:8px; background:rgba(0,0,0,.35); border-radius:14px; padding:8px 10px; margin:6px 0; }
-.lvlNum { font-weight:900; font-size:13px; white-space:nowrap; background:#ffd700; color:#000; padding:4px 7px; border-radius:20px; }
-.per { color:#22ff88; font-size:10px; white-space:nowrap; }
-.barWrap { flex:1; position:relative; height:22px; background:#3a2a5a; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,.2); }
-.barFill { height:100%; width:0%; background:linear-gradient(90deg,#a8ff78,#00c6ff,#7b2fff); transition:width .3s; border-radius:20px; }
-.barText { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; text-shadow:0 1px 2px #000; }
-.page { display:none; flex:1; flex-direction:column; min-height:0; overflow-y:auto; }
-.page.active { display:flex; }
-.dailyBtn { width:100%; padding:7px; border:0; border-radius:10px; background:#f5c518; font-weight:900; font-size:12px; margin-bottom:4px; }
-.hint { text-align:center; font-size:10px; color:#ddd; margin-bottom:4px; }
-.grid { display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); gap:0; flex:1; min-height:0; margin:2px 0 0; border:1px solid #444; }
-.cell { background:#000; border:1px solid #444; border-radius:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:16px; font-weight:900; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
-.cell small { font-size:8px; color:#f5c518; }
-.cell.has { background:#1a1a1a; }
-.cell.dragOver { border:2px solid #f5c518; box-shadow:inset 0 0 10px #f5c518; }
-.ghost { position:fixed; z-index:9999; pointer-events:none; width:60px; height:60px; background:#1a1a1a; border:2px solid #f5c518; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:28px; transform:translate(-50%,-50%); }
-.actions { display:flex; gap:6px; margin:6px 0 6px; }
-.actions button { flex:1; padding:10px 2px; border:0; border-radius:12px; font-weight:900; font-size:12px; }
-.buy { background:#22c55e; color:#fff; }
-.buy.disabled { background:#555; color:#aaa; opacity:.7; }
-.sell { background:#ef4444; color:#fff; }
-.sell.dragOver { background:#ff0000; box-shadow:0 0 12px #ff0000; }
-.petBtn { background:#f5c518; color:#000; }
-.card { background:rgba(0,0,0,.35); border-radius:12px; padding:10px; margin:6px 0; text-align:center; font-size:13px; }
-.btn { width:100%; padding:10px; border:0; border-radius:10px; background:#f5c518; font-weight:900; margin-top:8px; font-size:13px; }
-.btn.off { background:#555 !important; color:#aaa !important; opacity:.7; }
-.btn2 { background:#2a7ad1; color:#fff; }
-.adCount { font-size:16px; font-weight:900; margin:8px 0; color:#f5c518; }
-.folder { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:12px; margin:6px 0; font-weight:900; font-size:15px; cursor:pointer; }
-.folder span:last-child { font-size:12px; color:#aaa; }
-.folderContent { display:none; padding-bottom:8px; }
-.folderContent.open { display:block; }
-.folderEmpty { text-align:center; padding:20px 10px; background:rgba(0,0,0,.35); border-radius:12px; }
-.folderEmpty .big { font-size:28px; }
-.folderEmpty p { color:#aaa; font-size:12px; margin:8px 0; line-height:1.5; }
-.folderEmpty button { padding:9px 18px; border:0; border-radius:10px; background:#f5c518; font-weight:900; font-size:12px; margin-top:6px; }
-.folderEmpty .refreshTime { font-size:11px; color:#888; margin-top:8px; }
-.folderLimit { text-align:center; font-size:14px; font-weight:900; color:#f5c518; margin:6px 0; }
-.folderReward { text-align:center; font-size:12px; color:#fff; margin-bottom:6px; }
-.row { display:flex; justify-content:space-between; padding:8px; background:rgba(0,0,0,.35); border-radius:8px; margin:4px 0; font-size:13px; }
-.row b { color:#f5c518; }
-input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; background:#000; color:#fff; margin-top:6px; font-size:12px; }
-.nav { display:flex; background:#0f0a1e; border-top:1px solid #333; padding:5px 0 6px; }
-.nav button { flex:1; background:none; border:0; color:#888; font-size:10px; font-weight:700; line-height:1.2; }
-.nav button span { font-size:18px; display:block; }
-.nav button.active { color:#fff; }
-.xpPop { position:fixed; z-index:9999; font-weight:900; color:#7CFF00; font-size:18px; text-shadow:0 2px 4px #000; pointer-events:none; animation:pop 1s forwards; }
-@keyframes pop { 0%{opacity:1; transform:translate(-50%,0);} 100%{opacity:0; transform:translate(-50%,-40px);} }
-.modal { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#5b2ee5,#1a0b33); z-index:10000; flex-direction:column; padding:14px 12px 10px; }
-.modal.open { display:flex; }
-.modalTop { display:flex; justify-content:space-between; align-items:center; }
-.modalTop h3 { font-size:22px; font-weight:900; text-align:center; flex:1; }
-.closeBtn { background:#fff; color:#000; border:0; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:16px; }
-.unlockedText { text-align:center; font-size:18px; margin:6px 0 12px; color:#fff; }
-.petGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; overflow-y:auto; flex:1; align-content:start; padding-bottom:10px; }
-.petCard { background:#2a7ad1; border-radius:14px; padding:10px 2px 9px; text-align:center; }
-.petCard.locked { background:#1a0b33; opacity:.95; }
-.petCard.final { background:linear-gradient(180deg,#ff0000,#7b0000); border:2px solid #f5c518; }
-.petCard .emoji { font-size:30px; line-height:1; }
-.petCard .q { font-size:26px; color:#ff2222; font-weight:900; line-height:1; }
-.petCard .lvlTxt { color:#f5c518; font-size:12px; font-weight:900; margin-top:4px; }
-.petCard .nameTxt { color:#fff; font-size:11px; font-weight:700; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.petCard.locked .lvlTxt { color:#d4a017; }
-.leaderTop { display:flex; flex-direction:column; align-items:center; padding:12px 0 10px; }
-.leaderTopCircle { width:92px; height:92px; border-radius:50%; border:3px solid #f5c518; background:#1a0b33; display:flex; align-items:center; justify-content:center; font-size:38px; overflow:hidden; box-shadow:0 0 18px rgba(245,197,25,.5); }
-.leaderTopCircle img { width:100%; height:100%; object-fit:cover; }
-.leaderTopName { font-weight:900; font-size:15px; margin-top:6px; }
-.leaderTopDia { font-weight:900; color:#f5c518; font-size:14px; margin-top:2px; }
-.leaderTopCrown { font-size:22px; margin-bottom:2px; }
-.leaderList { display:flex; flex-direction:column; gap:6px; padding-bottom:10px; }
-.leaderRow { display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.35); border-radius:12px; padding:8px 10px; }
-.leaderRank { font-weight:900; font-size:13px; width:28px; text-align:center; color:#f5c518; }
-.leaderAvatar { width:44px; height:44px; min-width:44px; border-radius:50%; background:#1a0b33; border:2px solid #444; display:flex; align-items:center; justify-content:center; font-size:20px; overflow:hidden; }
-.leaderAvatar img { width:100%; height:100%; object-fit:cover; }
-.leaderName { flex:1; font-weight:900; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.leaderDia { font-weight:900; color:#f5c518; font-size:14px; white-space:nowrap; }
-.leaderMonth { text-align:center; font-size:11px; color:#aaa; margin-bottom:4px; }
-.leaderMonth b { color:#f5c518; }
-.refStats { display:flex; gap:8px; margin:6px 0; }
-.refStat { flex:1; background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:12px 4px; text-align:center; }
-.refStat b { display:block; font-size:22px; color:#f5c518; }
-.refStat span { font-size:12px; color:#fff; font-weight:900; }
-.refList { display:flex; flex-direction:column; gap:6px; padding-bottom:10px; }
-.refRow { display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.35); border-radius:12px; padding:8px 10px; }
-.refAvatar { width:44px; height:44px; min-width:44px; border-radius:50%; background:#1a0b33; border:2px solid #444; display:flex; align-items:center; justify-content:center; font-size:20px; overflow:hidden; }
-.refAvatar img { width:100%; height:100%; object-fit:cover; }
-.refName { flex:1; font-weight:900; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.refDia { font-weight:900; color:#f5c518; font-size:14px; white-space:nowrap; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0f0f1a;color:#fff;padding-bottom:90px}
+.top{background:#1a1a2e;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+.top b{font-size:22px;color:#FFD700}
+.tabs{display:flex;gap:8px;padding:10px}
+.tab{flex:1;padding:12px;border-radius:12px;background:#222;border:none;color:#fff;font-weight:bold;cursor:pointer}
+.tab.active{background:#FFD700;color:#000}
+.page{display:none;padding:0 12px}.page.active{display:block}
+.folder{background:#1e1e32;border:1px solid #333;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.folder b{font-size:16px}.folder span{font-size:13px;color:#aaa}
+.folder .reward{color:#FFD700;font-weight:bold;font-size:14px}
+.back{background:#333;color:#fff;border:none;padding:8px 14px;border-radius:10px;margin-bottom:10px;cursor:pointer}
+.btn{background:#FFD700;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;width:100%;cursor:pointer;margin-top:10px}
+.btn:disabled{background:#555;color:#aaa}
+.card{background:#1e1e32;border-radius:14px;padding:14px;margin-bottom:10px}
+.ref-link{background:#111;padding:12px;border-radius:10px;word-break:break-all;font-size:13px;color:#FFD700;margin:10px 0}
+.ref-btns{display:flex;gap:8px}.ref-btns button{flex:1;padding:11px;border-radius:10px;border:none;font-weight:bold;cursor:pointer}
+.copy{background:#FFD700}.send{background:#0088cc;color:#fff}
+.two{display:flex;gap:10px;margin:12px 0}
+.sq{flex:1;background:#1e1e32;border:1px solid #333;border-radius:14px;padding:14px;text-align:center}
+.sq b{font-size:22px;color:#FFD700;display:block}.sq span{font-size:13px;color:#aaa}
+.friend{display:flex;align-items:center;gap:10px;background:#1e1e32;padding:10px;border-radius:12px;margin-bottom:8px}
+.friend img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.friend .n{flex:1}.friend .n b{display:block;font-size:14px}.friend .n small{color:#aaa}
+.friend .d{color:#FFD700;font-weight:bold}
+.empty{text-align:center;color:#888;padding:30px 10px}
+/* OYUN */
+.game-info{background:#1e1e32;border-radius:14px;padding:12px;margin-bottom:10px;text-align:center}
+.game-info b{color:#FFD700}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:360px;margin:12px auto}
+.cell{aspect-ratio:1;background:#2a2a45;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;border:2px solid transparent}
+.cell.sel{border-color:#FFD700;background:#3a3a5a;transform:scale(1.05)}
+.hud{display:flex;justify-content:space-between;background:#1e1e32;padding:10px;border-radius:10px;font-size:14px}
+.hud b{color:#FFD700}
+.timer{color:#ff6b6b;font-weight:bold}
 </style>
 </head>
 <body>
-<div class="app">
-<div class="top">
-<div class="logo">Esmin<span>Coin</span></div>
-<div class="coinMid">💰 <b id="bal">0</b></div>
-<div class="diaMid">💎 <b id="dia">0</b></div>
-<div class="usdRight">USD <b id="usdTop">0.00000000</b></div>
+
+<div class="top">💎 <b id="balance">1250 Elmas</b> <div style="font-size:12px;color:#aaa">@username • 3 haqq / gün • 00:00 sıfırlanır</div></div>
+
+<div class="tabs">
+<button class="tab active" onclick="show('qazan',this)">💰 Qazan</button>
+<button class="tab" onclick="show('referral',this)">👥 Referral</button>
+<button class="tab" onclick="show('lider',this)">🏆 Liderlər</button>
 </div>
-<div id="p-esas" class="page active">
-<div class="lvlBox">
-<div class="lvlNum">Seviye <span id="lvl">1</span></div>
-<div class="barWrap"><div class="barFill" id="barFill"></div><div class="barText"><span id="barNow">0</span>/<span id="barNeed">1000</span></div></div>
-<div class="per">🪙 +<span id="per30">0</span>/30sn</div>
+
+<!-- QAZAN -->
+<div id="qazan" class="page active">
+  <div class="folder" onclick="openFolder('monetag')"><div><b>📁 Monetag</b><br><span>Reklam izlə</span></div><div class="reward">20 reklam / 30 💎</div></div>
+  <div class="folder" onclick="openFolder('aads')"><div><b>📁 A-Ads</b><br><span>Reklam izlə</span></div><div class="reward">20 reklam / 30 💎</div></div>
+  <div class="folder" onclick="openFolder('offerwall')"><div><b>📁 Offerwall</b><br><span>Tapşırıq</span></div><div class="reward">20 reklam / 30 💎</div></div>
+  <div class="folder" onclick="openFolder('youtube')"><div><b>📁 YouTube</b><br><span>Video izlə</span></div><div class="reward">50 video / 15 💎</div></div>
+  <div class="folder" onclick="openFolder('oyunlar')" style="border-color:#FFD700"><div><b>📁 Oyunlar</b><br><span>Pawfect Crush • Gündə 3 haqq • 00:00 sıfırlanır</span></div><div class="reward">10 - 100+ 💎</div></div>
+
+  <!-- Papka içi -->
+  <div id="folderView" style="display:none">
+    <button class="back" onclick="closeFolder()">← Geri</button>
+    <div id="folderContent"></div>
+  </div>
 </div>
-<button class="dailyBtn" id="dailyBtn" onclick="daily()">🎁 Günlük Bonus +100 Jeton</button>
-<div class="hint">Yeni hayvan açınca +50 XP • 1000 XP = Seviye atla</div>
-<div class="grid" id="grid"></div>
-<div class="actions">
-<button class="buy" id="buyBtn" onclick="buyAnimal()">AL</button>
-<button class="sell" id="sellBtn">SAT</button>
-<button class="petBtn" id="petBtn" onclick="openPets()">🐶 HAYVAN</button>
+
+<!-- REFERRAL -->
+<div id="referral" class="page">
+  <div class="card">
+    <b>🔗 Referral Linkin</b>
+    <div class="ref-link" id="refLink">https://t.me/ElmasBot?start=123456</div>
+    <div class="ref-btns"><button class="copy" onclick="copyRef()">📋 Kopyala</button><button class="send" onclick="sendRef()">✈️ Göndər</button></div>
+    <p style="font-size:12px;color:#aaa;margin-top:8px">Dostun linklə girsə, onun qazancının %10-u sənə gəlir. Onun dostu girsə, %5-i sənə gəlir.</p>
+  </div>
+  <div class="two">
+    <div class="sq"><b>12</b><span>👥 Arkadaşlarım</span><div style="font-size:12px;color:#FFD700;margin-top:4px">+340 💎</div></div>
+    <div class="sq"><b>28</b><span>👥👥 Arkadaşlarımın Arkadaşı</span><div style="font-size:12px;color:#FFD700;margin-top:4px">+180 💎</div></div>
+  </div>
+  <div class="friend"><img src="https://i.pravatar.cc/100?img=12"><div class="n"><b>Ali M.</b><small>2 saat əvvəl</small></div><div class="d">+45 💎</div></div>
+  <div class="friend"><img src="https://i.pravatar.cc/100?img=32"><div class="n"><b>Ayse K.</b><small>5 saat əvvəl</small></div><div class="d">+30 💎</div></div>
+  <div class="friend"><img src="https://i.pravatar.cc/100?img=5"><div class="n"><b>Elvin R.</b><small>Dünən</small></div><div class="d">+25 💎</div></div>
 </div>
-</div>
-<div id="p-qazan" class="page">
-<div class="card"><h3>🎁 Kazan</h3><p>Ancaq pul verən reklamlar yüklənir</p><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn off" id="adBtn" disabled>📺 Reklam Yoxdur</button><p id="adMsg"></p></div>
-<div class="folder" onclick="toggleFolder('monetag')"><span>📁 💰 Monetag</span><span id="arrow-monetag">▼ Aç</span></div>
-<div class="folderContent" id="content-monetag"></div>
-<div class="folder" onclick="toggleFolder('aads')"><span>📁 ₿ A-Ads</span><span id="arrow-aads">▼ Aç</span></div>
-<div class="folderContent" id="content-aads"></div>
-<div class="folder" onclick="toggleFolder('offer')"><span>📁 🎯 Offerwall / Tapşırıq</span><span id="arrow-offer">▼ Aç</span></div>
-<div class="folderContent" id="content-offer"></div>
-<div class="folder" onclick="toggleFolder('youtube')"><span>📁 ▶️ YouTube</span><span id="arrow-youtube">▼ Aç</span></div>
-<div class="folderContent" id="content-youtube"></div>
-</div>
-<div id="p-lider" class="page">
-<div class="leaderMonth">🏆 Bu ayın liderləri • Sıfırlanma: <b id="resetDate">Ayın 1-i 00:00</b></div>
-<div class="leaderTop">
-<div class="leaderTopCrown">👑</div>
-<div class="leaderTopCircle" id="topAvatar">🏆</div>
-<div class="leaderTopName" id="topName">Bu ay hələ lider yoxdur</div>
-<div class="leaderTopDia">💎 <span id="topDia">0</span></div>
-</div>
-<div class="leaderList" id="leaderList"></div>
-</div>
-<div id="p-yon" class="page">
-<div class="card"><h3>👥 Yönlendirme</h3><p>Arkadaşını davet et +100 kazan</p><input id="refLink" readonly value=""><button class="btn" onclick="copyLink()">📋 Linki Kopyala</button><button class="btn btn2" onclick="sendLink()">📤 Linki Göndər</button><p id="copyMsg"></p></div>
-<div class="refStats">
-<div class="refStat"><span>Arkadaşlarım</span><b id="refCount">0</b></div>
-<div class="refStat"><span>Arkadaşlarımın Arkadaşı</span><b id="refCount2">0</b></div>
-</div>
-<div class="refList" id="refList"></div>
-<div id="refEmpty" style="text-align:center;color:#aaa;font-size:12px;padding:14px;">Hələ dəvət etdiyin adam yoxdur<br>Linkini paylaş, adam qoşulanda bura düşəcək</div>
-</div>
-<div id="p-daha" class="page">
-<div class="card"><h3>⋯ Daha Fazla</h3><p>Para Çekme yakında</p><button class="btn btn2" onclick="alert('Yakında')">Para Çekme</button></div>
-</div>
-<div class="nav">
-<button class="active" id="nav-esas" onclick="go('esas',this)"><span>🏠</span>Əsas</button>
-<button id="nav-qazan" onclick="go('qazan',this)"><span>🎁</span>Kazan</button>
-<button id="nav-lider" onclick="go('lider',this)"><span>🏆</span>Liderler</button>
-<button id="nav-yon" onclick="go('yon',this)"><span>👥</span>Yönlendirme</button>
-<button id="nav-daha" onclick="go('daha',this)"><span>💰</span>Daha Fazla</button>
-</div>
-</div>
-<div class="modal" id="petModal">
-<div class="modalTop"><div style="width:32px"></div><h3>📖 Hayvan Koleksiyonu</h3><button class="closeBtn" onclick="closePets()">✕</button></div>
-<div class="unlockedText"><span id="unlockedCount">1</span>/1000 açıldı</div>
-<div class="petGrid" id="petList"></div>
-</div>
+
+<!-- LIDERLER -->
+<div id="lider" class="page"><div class="empty">🏆<br><br>Hələ lider yoxdur<br><small>İlk qazanan sən ol!</small></div></div>
+
 <script>
-let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
-let unlocked = [1];
-let adsToday = 0;
-let adReady = false;
-let loaded = false;
-let leaders = [];
-let referrals = [];
-let referrals2 = [];
-let folderConfig = {
-  monetag: { limit:20, reward:30, unit:'reklam' },
-  aads: { limit:20, reward:30, unit:'reklam' },
-  offer: { limit:20, reward:30, unit:'reklam' },
-  youtube: { limit:50, reward:15, unit:'video' }
-};
-let folderCounts = { monetag:0, aads:0, offer:0, youtube:0 };
-function loadFolderCounts() {
-  let today = new Date().toDateString();
-  if (localStorage.getItem('folderDate') != today) {
-    localStorage.setItem('folderDate', today);
-    folderCounts = { monetag:0, aads:0, offer:0, youtube:0 };
-    try { localStorage.setItem('folderCounts', JSON.stringify(folderCounts)); } catch(e){}
+let balance=1250;
+let currentLevel=1;
+let score=0, moves=0, target=200, maxMoves=20, selected=null;
+let board=[];
+
+function show(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active'); el.classList.add('active');
+  closeFolder();
+}
+
+// --- GÜNLÜK HAQQ SİSTEMİ - 00:00 SIFIRLANIR ---
+function getToday(){let d=new Date();return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
+function getPlays(game){
+  let key="plays_"+game+"_"+getToday();
+  return parseInt(localStorage.getItem(key)||"0");
+}
+function usePlay(game){
+  let key="plays_"+game+"_"+getToday();
+  let c=getPlays(game)+1; localStorage.setItem(key,c); return c;
+}
+function leftPlays(game){return Math.max(0,3-getPlays(game));}
+function resetIfNewDay(){
+  // Hər gün 00:00-da avtomatik sıfırlanır, çünki açar tarixlə bağlıdır
+  // Köhnə günün açarı işləmir
+}
+
+function openFolder(name){
+  let v=document.getElementById('folderView');
+  let c=document.getElementById('folderContent');
+  v.style.display='block';
+  if(name=='oyunlar'){
+    let left=leftPlays('pawfect');
+    c.innerHTML=`
+    <div class="card"><b>🐶 Pawfect Crush</b><br><small>Pawfect kimi - 3-ü yan-yana gətir, partlat!</small>
+    <div style="margin-top:10px;display:flex;justify-content:space-between"><span>🎮 Qalan haqq: <b style="color:#FFD700">${left} / 3</b></span><span>🕛 Sıfırlanma: 00:00</span></div>
+    <div style="font-size:12px;color:#aaa;margin-top:6px">1 səv. 10💎 • 2 səv. 50💎 • 3 səv. 100💎 • Sonra hər səv. +50💎</div>
+    <button class="btn" onclick="startGame()" ${left<=0?'disabled':''}>${left<=0?'❌ Haqqın bitib - Sabah 00:00-da gəl':'▶ Oyuna Başla'}</button>
+    ${left<=0?'<p style="text-align:center;font-size:13px;color:#ff6b6b;margin-top:8px">Bu günkü 3 haqqın bitdi. Sabah 00:00-da yenidən 3 haqqın olacaq.</p>':''}
+    </div>
+    <div id="gameArea"></div>
+    <div class="card"><b>🎮 Tezliklə gələcək oyunlar</b><br><small>Hər oyun - gündə 3 haqq, 00:00 sıfırlanır</small><br><br>
+    <div class="folder"><b>🐱 Oyun 2 - Tezliklə</b><span>3 haqq / gün</span></div>
+    <div class="folder"><b>🍓 Oyun 3 - Tezliklə</b><span>3 haqq / gün</span></div>
+    </div>`;
+  } else if(name=='youtube'){
+    c.innerHTML=`<div class="card"><b>📺 YouTube</b><br>50 video izlə - 15 💎<br><button class="btn">▶ Video İzlə</button></div>`;
   } else {
-    try { folderCounts = JSON.parse(localStorage.getItem('folderCounts') || '{"monetag":0,"aads":0,"offer":0,"youtube":0}'); } catch(e){}
+    c.innerHTML=`<div class="card"><b>📁 ${name}</b><br>20 reklam izlə - 30 💎<br><button class="btn">▶ Reklam İzlə</button></div>`;
   }
+  window.scrollTo(0,0);
 }
-function getMyRef() {
-  let code = localStorage.getItem('esmin_my_ref');
-  if (!code) { code = 'ES' + Math.floor(100000 + Math.random()*900000); localStorage.setItem('esmin_my_ref', code); }
-  return code;
+function closeFolder(){document.getElementById('folderView').style.display='none';}
+
+// --- OYUN MƏNTİQİ ---
+const EMOJIS=['🐶','🐱','🐰','🦊','🐻','🐼'];
+function rewardFor(level){if(level==1)return 10; if(level==2)return 50; return 100+(level-3)*50;}
+function levelConfig(level){
+  if(level==1) return {target:200,moves:20,desc:'Asan'};
+  if(level==2) return {target:500,moves:15,desc:'Orta'};
+  if(level==3) return {target:1000,moves:12,desc:'Çox Çətin'};
+  return {target:1000+(level-3)*300,moves:11,desc:'Daha Çətin'};
 }
-function updateRefLink() {
-  let link = 'https://t.me/EsminCoinBot?start=' + getMyRef();
-  let el = document.getElementById('refLink');
-  if (el) el.value = link;
+
+function startGame(){
+  if(leftPlays('pawfect')<=0){alert('Haqqın bitib! Sabah 00:00-da gəl.');return;}
+  usePlay('pawfect');
+  currentLevel=1;
+  startLevel();
+  // Haqq sayını yenilə
+  openFolder('oyunlar');
+  // Oyunu yenidən aç ki, sahə görünsün
+  setTimeout(()=>{document.getElementById('gameArea').innerHTML=document.getElementById('gameArea').innerHTML;},10);
+  // Əslində startLevel gameArea-ya yazır, openFolder sildi - yenidən çağır
+  startLevel();
 }
-function copyLink() { navigator.clipboard.writeText(document.getElementById('refLink').value); document.getElementById('copyMsg').textContent = 'Kopyalandı!'; }
-function sendLink() {
-  let link = document.getElementById('refLink').value;
-  let url = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('EsminCoin oyna, Elmas qazan! 💎');
-  window.open(url, '_blank');
+function startLevel(){
+  let cfg=levelConfig(currentLevel);
+  score=0; moves=cfg.moves; target=cfg.target;
+  board=[];
+  for(let i=0;i<36;i++) board.push(EMOJIS[Math.floor(Math.random()*EMOJIS.length)]);
+  renderGame();
 }
-function renderReferrals() {
-  document.getElementById('refCount').textContent = referrals.length;
-  document.getElementById('refCount2').textContent = referrals2.length;
-  let list = document.getElementById('refList');
-  list.innerHTML = '';
-  document.getElementById('refEmpty').style.display = referrals.length ? 'none' : 'block';
-  referrals.forEach((p)=>{
-    let div = document.createElement('div');
-    div.className = 'refRow';
-    div.innerHTML = '<div class="refAvatar">'+(p.photo ? '<img src="'+p.photo+'">' : '👤')+'</div><div class="refName">'+p.name+'</div><div class="refDia">💎 '+p.dia+'</div>';
-    list.appendChild(div);
-  });
+function renderGame(){
+  let cfg=levelConfig(currentLevel);
+  let left=leftPlays('pawfect');
+  let html=`
+  <div class="game-info">🐶 Pawfect Crush - <b>${currentLevel}. Səviyyə (${cfg.desc})</b><br>Mükafat: <b>${rewardFor(currentLevel)} 💎</b> • Qalan haqq: ${left}/3</div>
+  <div class="hud"><span>🎯 Hədəf: <b>${target}</b></span><span>⭐ Xal: <b id="scoreEl">${score}</b></span><span>🎮 Hərəkət: <b id="movesEl">${moves}</b></span></div>
+  <div id="grid">${board.map((e,i)=>`<div class="cell" onclick="selectCell(${i},this)">${e}</div>`).join('')}</div>
+  <p style="text-align:center;font-size:12px;color:#aaa">2 eyni heyvanı seç - yan-yana gətir, 3-ü düzülsə partlayır!</p>
+  <button class="btn" onclick="openFolder('oyunlar')">❌ Oyundan Çıx</button>`;
+  document.getElementById('gameArea').innerHTML=html;
 }
-function getCurrentMonthKey() { let d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1); }
-function getNextResetText() { let d = new Date(); let y = d.getFullYear(); let m = d.getMonth()+1; let nm = m==12 ? 1 : m+1; let ny = m==12 ? y+1 : y; return '01.' + String(nm).padStart(2,'0') + '.' + ny + ' 00:00'; }
-function checkMonthlyReset() {
-  try {
-    let key = getCurrentMonthKey();
-    let saved = localStorage.getItem('esmin_leader_month');
-    if (!saved) { localStorage.setItem('esmin_leader_month', key); return; }
-    if (saved !== key) { localStorage.setItem('esmin_leader_month', key); leaders = []; try { localStorage.removeItem('esmin_leaders'); } catch(e){} }
-  } catch(e){}
-  try { document.getElementById('resetDate').textContent = getNextResetText(); } catch(e){}
-}
-function renderLeaders() {
-  checkMonthlyReset();
-  if (!leaders.length) {
-    document.getElementById('topAvatar').innerHTML = '🏆';
-    document.getElementById('topName').textContent = 'Bu ay hələ lider yoxdur';
-    document.getElementById('topDia').textContent = '0';
-    document.getElementById('leaderList').innerHTML = '<div style="text-align:center;color:#aaa;font-size:12px;padding:16px;">Yeni ay başladı • Hər kəs 0-dan başlayır</div>';
+function selectCell(i,el){
+  if(selected===null){selected=i; el.classList.add('sel'); return;}
+  if(selected===i){selected=null; el.classList.remove('sel'); return;}
+  // Yalnız yan-yana dəyişmək olar
+  let r1=Math.floor(selected/6), c1=selected%6, r2=Math.floor(i/6), c2=i%6;
+  if(Math.abs(r1-r2)+Math.abs(c1-c2)!==1){selected=null; renderGame(); return;}
+  let tmp=board[selected]; board[selected]=board[i]; board[i]=tmp;
+  moves--;
+  // Sadə yoxlama: 3 eyni yan-yana varsa partlat
+  let gained=checkMatches();
+  if(gained==0){
+    // Uyğun gəlmədi, geri qaytar
+    let t2=board[selected]; board[selected]=board[i]; board[i]=t2;
+  } else {
+    score+=gained;
+  }
+  selected=null;
+  if(score>=target){
+    let rew=rewardFor(currentLevel);
+    balance+=rew;
+    document.getElementById('balance').innerText=balance+' Elmas';
+    alert(`🎉 ${currentLevel}. səviyyəni keçdin! +${rew} Elmas qazandın!`);
+    currentLevel++;
+    if(confirm('Növbəti səviyyəyə keçmək istəyirsən? (1 haqq gedir)')){
+      if(leftPlays('pawfect')<=0){alert('Haqqın bitdi! Sabah 00:00-da gəl.'); openFolder('oyunlar'); return;}
+      usePlay('pawfect'); startLevel();
+    } else { openFolder('oyunlar'); }
     return;
   }
-  let top = leaders[0];
-  document.getElementById('topAvatar').innerHTML = top.photo ? '<img src="'+top.photo+'">' : top.emoji;
-  document.getElementById('topName').textContent = top.name;
-  document.getElementById('topDia').textContent = top.dia.toLocaleString('tr-TR');
-  let list = document.getElementById('leaderList');
-  list.innerHTML = '';
-  leaders.slice(1).forEach((p,i)=>{
-    let rank = i+2;
-    let medal = rank==2 ? '🥈' : rank==3 ? '🥉' : rank;
-    let div = document.createElement('div');
-    div.className = 'leaderRow';
-    div.innerHTML = '<div class="leaderRank">'+medal+'</div><div class="leaderAvatar">'+(p.photo ? '<img src="'+p.photo+'">' : p.emoji)+'</div><div class="leaderName">'+p.name+'</div><div class="leaderDia">💎 '+p.dia.toLocaleString('tr-TR')+'</div>';
-    list.appendChild(div);
-  });
+  if(moves<=0){
+    alert('😢 Hərəkətin bitdi! Uduzdun. Sabah 00:00-da yenidən 3 haqqın olacaq.');
+    openFolder('oyunlar'); return;
+  }
+  renderGame();
 }
-let baseEmojis = ['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
-let baseNames = ['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
-let tierNames = ['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
-let levelPets = {}; let petNames = {}; let priceMap = {}; let earnMap = {};
-for (let i = 1; i <= 1000; i++) {
-  if (i == 1000) { levelPets[i]='🐉'; petNames[i]='Efsane Ejderha - Son Hayvan'; priceMap[i]=1000000000; earnMap[i]=100000000; continue; }
-  let base = (i-1) % 30; let tier = Math.floor((i-1) / 30);
-  levelPets[i] = baseEmojis[base];
-  let tierTxt = tier==0 ? '' : ' ' + (tierNames[tier] || ('Mega ' + tier));
-  petNames[i] = baseNames[base] + tierTxt;
-  if (i<=10) { let p = [0,100,2000,5000,10000,20000,80000,100000,200000,250000,500000]; let e = [0,100,200,350,500,700,1000,1500,2000,3000,5000]; priceMap[i]=p[i]; earnMap[i]=e[i]; }
-  else { priceMap[i] = Math.floor(500000 * Math.pow(1.12, i-10)); earnMap[i] = Math.floor(5000 * Math.pow(1.10, i-10)); }
+function checkMatches(){
+  let toClear=new Set();
+  // Sətir
+  for(let r=0;r<6;r++) for(let c=0;c<4;c++){
+    let idx=r*6+c;
+    if(board[idx]==board[idx+1] && board[idx]==board[idx+2]){toClear.add(idx);toClear.add(idx+1);toClear.add(idx+2);}
+  }
+  // Sütun
+  for(let c=0;c<6;c++) for(let r=0;r<4;r++){
+    let idx=r*6+c;
+    if(board[idx]==board[idx+6] && board[idx]==board[idx+12]){toClear.add(idx);toClear.add(idx+6);toClear.add(idx+12);}
+  }
+  toClear.forEach(idx=>{board[idx]=EMOJIS[Math.floor(Math.random()*EMOJIS.length)]});
+  return toClear.size*30;
 }
-let maxLevel = 1000;
-let grid = document.getElementById('grid'); let cells = [];
-function getMaxUnlocked() { return Math.max(...unlocked); }
-function getStartLevel() { let m = getMaxUnlocked(); let s = 1 + Math.floor((m - 1) / 5); if (s > maxLevel) s = maxLevel; return s; }
-function save() { if (!loaded) return; try { localStorage.setItem('esmin_save', JSON.stringify({bal:Math.floor(bal), dia, lvl, xp, unlocked, cells: cells.map(c=>parseInt(c.dataset.level||0))})); } catch(e){} }
-function load() {
-  try { let s = JSON.parse(localStorage.getItem('esmin_save') || 'null'); if (!s) { loaded = true; return; } bal = s.bal || 0; dia = s.dia || 0; lvl = s.lvl || 1; xp = s.xp || 0; if (s.unlocked && s.unlocked.length) unlocked = s.unlocked; if (s.cells) s.cells.forEach((lv, i) => { if (cells[i] && lv>0) setCell(cells[i], lv); }); } catch(e){} loaded = true;
+function copyRef(){
+  let t=document.getElementById('refLink').innerText;
+  navigator.clipboard.writeText(t); alert('Kopyalandı! ✅');
 }
-function loadAds() { let today = new Date().toDateString(); if (localStorage.getItem('adsDate') != today) { localStorage.setItem('adsDate', today); localStorage.setItem('adsCount', '0'); adsToday = 0; } else { adsToday = parseInt(localStorage.getItem('adsCount') || '0'); } }
-function checkMidnight() {
-  let today = new Date().toDateString();
-  if (localStorage.getItem('adsDate') != today) { localStorage.setItem('adsDate', today); localStorage.setItem('adsCount', '0'); adsToday = 0; checkDaily(); update(); }
-  if (localStorage.getItem('dailyDate') != today && document.getElementById('dailyBtn').disabled) { checkDaily(); update(); }
-  loadFolderCounts(); checkMonthlyReset(); renderLeaders(); renderAllFolders();
+function sendRef(){
+  let t=document.getElementById('refLink').innerText;
+  window.open('https://t.me/share/url?url='+encodeURIComponent(t)+'&text='+encodeURIComponent('Gəl Elmas qazan! 💎'),' _blank');
 }
-function setAdBtn() {
-  let adBtn = document.getElementById('adBtn');
-  if (adsToday >= 20) { adBtn.textContent = '✅ Günlük Limit Doldu - Yarın 00:00'; adBtn.classList.add('off'); adBtn.disabled = true; }
-  else if (!adReady) { adBtn.textContent = '📺 Reklam Yoxdur'; adBtn.classList.add('off'); adBtn.disabled = true; }
-  else { adBtn.textContent = '▶️ Reklamı İzle +30 Elmas'; adBtn.classList.remove('off'); adBtn.disabled = false; }
-}
-let folderNames = { monetag:'Monetag', aads:'A-Ads', offer:'Offerwall / Tapşırıq', youtube:'YouTube' };
-function toggleFolder(name) {
-  let c = document.getElementById('content-' + name); let a = document.getElementById('arrow-' + name);
-  if (c.classList.contains('open')) { c.classList.remove('open'); a.textContent = '▼ Aç'; try { localStorage.setItem('esmin_folder_' + name, '0'); } catch(e){} }
-  else { c.classList.add('open'); a.textContent = '▲ Bağla'; try { localStorage.setItem('esmin_folder_' + name, '1'); localStorage.setItem('esmin_page', 'qazan'); } catch(e){} renderFolder(name); }
-}
-function refreshFolder(name) {
-  try { localStorage.setItem('esmin_page', 'qazan'); localStorage.setItem('esmin_folder_' + name, '1'); localStorage.setItem('esmin_refresh', new Date().toLocaleTimeString()); save(); } catch(e){}
-  let base = window.location.pathname; window.location.href = base + '?r=' + Date.now();
-}
-function renderFolder(name) {
-  let wrap = document.getElementById('content-' + name); let cfg = folderConfig[name]; let cnt = folderCounts[name] || 0; let rt = ''; try { rt = localStorage.getItem('esmin_refresh') || ''; } catch(e){}
-  let btnTxt = cnt >= cfg.limit ? '✅ Günlük Limit Doldu' : '📺 Reklam Yoxdur'; if (name=='youtube') btnTxt = cnt >= cfg.limit ? '✅ Günlük Limit Doldu' : '▶️ Video Yoxdur';
-  wrap.innerHTML = '<div class="folderEmpty"><div class="big">📁</div><div class="folderLimit">Günlük '+cnt+'/'+cfg.limit+' '+cfg.unit+'</div><div class="folderReward">Hər '+cfg.unit+' +'+cfg.reward+' Elmas 💎</div><p>Hələ ' + folderNames[name] + ' qoşulmayıb<br>Pul verməyən reklam yüklənmir</p><button class="btn off" disabled style="width:auto;padding:9px 18px;">'+btnTxt+'</button><br><button onclick="refreshFolder(\'' + name + '\')">🔄 Yenilə</button><div class="refreshTime">Son yeniləmə: ' + (rt || '—') + '</div></div>';
-}
-function renderAllFolders() { ['monetag','aads','offer','youtube'].forEach(n => { try { if (localStorage.getItem('esmin_folder_' + n) == '1') { document.getElementById('content-' + n).classList.add('open'); document.getElementById('arrow-' + n).textContent = '▲ Bağla'; renderFolder(n); } } catch(e){} }); }
-function openPets() {
-  let list = document.getElementById('petList'); list.innerHTML = ''; document.getElementById('unlockedCount').textContent = unlocked.length;
-  for (let i = 1; i <= 1000; i++) { let isOpen = unlocked.includes(i); let div = document.createElement('div'); div.className = 'petCard' + (isOpen ? '' : ' locked') + (i==1000 ? ' final' : ''); if (isOpen) div.innerHTML = '<div class="emoji">' + levelPets[i] + '</div><div class="lvlTxt">Seviye ' + i + '</div><div class="nameTxt">' + petNames[i] + '</div>'; else div.innerHTML = '<div class="q">?</div><div class="lvlTxt">Seviye ' + i + '</div><div class="nameTxt">' + petNames[i] + '</div>'; list.appendChild(div); }
-  document.getElementById('petModal').classList.add('open');
-}
-function closePets() { document.getElementById('petModal').classList.remove('open'); }
-let dragCell = null, ghost = null, isDragging = false;
-for (let i = 0; i < 16; i++) {
-  let d = document.createElement('div'); d.className = 'cell'; d.innerHTML = '+'; d.dataset.level = 0;
-  d.addEventListener('touchstart', (e) => { let lv = parseInt(d.dataset.level||0); if (lv==0) return; dragCell = d; isDragging = true; ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.textContent = levelPets[lv]; let t = e.touches[0]; ghost.style.left = t.clientX + 'px'; ghost.style.top = t.clientY + 'px'; document.body.appendChild(ghost); }, {passive:true});
-  d.addEventListener('touchmove', (e) => { if (!isDragging || !ghost) return; e.preventDefault(); let t = e.touches[0]; ghost.style.left = t.clientX + 'px'; ghost.style.top = t.clientY + 'px'; ghost.style.display = 'none'; let el = document.elementFromPoint(t.clientX, t.clientY); ghost.style.display = 'flex'; cells.forEach(c => c.classList.remove('dragOver')); document.getElementById('sellBtn').classList.remove('dragOver'); let target = el ? el.closest('.cell') : null; let sellBtn = el ? el.closest('#sellBtn') : null; if (target && target != dragCell) target.classList.add('dragOver'); if (sellBtn) sellBtn.classList.add('dragOver'); }, {passive:false});
-  d.addEventListener('touchend', (e) => { if (!isDragging) return; let t = e.changedTouches[0]; if (ghost) { ghost.remove(); ghost = null; } cells.forEach(c => c.classList.remove('dragOver')); document.getElementById('sellBtn').classList.remove('dragOver'); let el = document.elementFromPoint(t.clientX, t.clientY); let target = el ? el.closest('.cell') : null; let sellBtn = el ? el.closest('#sellBtn') : null; if (sellBtn && dragCell) { doSell(dragCell); } else if (target && dragCell && target != dragCell) { let lv1 = parseInt(dragCell.dataset.level||0); let lv2 = parseInt(target.dataset.level||0); if (lv1>0 && lv1==lv2 && lv1 < maxLevel) { let newLv = lv1 + 1; setCell(target, newLv); setCell(dragCell, 0); let isNew = !unlocked.includes(newLv); if (isNew) { unlocked.push(newLv); xp += 50; while (xp >= xpNeed) { xp -= xpNeed; lvl++; } let p = document.createElement('div'); p.className = 'xpPop'; p.textContent = 'Yeni Hayvan! +50 XP'; p.style.left = t.clientX + 'px'; p.style.top = t.clientY + 'px'; document.body.appendChild(p); setTimeout(() => p.remove(), 1200); } } } dragCell = null; isDragging = false; update(); }, {passive:true});
-  grid.appendChild(d); cells.push(d);
-}
-function setCell(cell, level) { cell.dataset.level = level; if (level == 0) { cell.classList.remove('has'); cell.innerHTML = '+'; } else { cell.classList.add('has'); cell.innerHTML = levelPets[level] + '<small>Seviye ' + level + ' • ' + priceMap[level] + '</small>'; } }
-function getCurrentPrice() { return priceMap[getStartLevel()]; }
-function calcPer30() { let total = 0; cells.forEach(c => { let lv = parseInt(c.dataset.level || 0); if (lv > 0) total += earnMap[lv]; }); return total; }
-function buyAnimal() { let price = getCurrentPrice(); if (bal < price) return; let empty = cells.find(c => c.dataset.level == 0); if (!empty) return; bal -= price; setCell(empty, getStartLevel()); update(); }
-function doSell(cell) { let lv = parseInt(cell.dataset.level||0); if (lv==0) return; bal += priceMap[lv]; setCell(cell, 0); update(); }
-function daily() { let today = new Date().toDateString(); if (localStorage.getItem('dailyDate') == today) return; localStorage.setItem('dailyDate', today); bal += 100; checkDaily(); update(); }
-function checkDaily() { let today = new Date().toDateString(); let btn = document.getElementById('dailyBtn'); if (localStorage.getItem('dailyDate') == today) { btn.textContent = '🎁 Günlük Bonus Alındı - Yarın 00:00'; btn.style.background = '#555'; btn.style.color = '#aaa'; btn.disabled = true; } else { btn.textContent = '🎁 Günlük Bonus +100 Jeton'; btn.style.background = '#f5c518'; btn.style.color = '#000'; btn.disabled = false; } }
-function update() { document.getElementById('bal').textContent = Math.floor(bal); document.getElementById('dia').textContent = dia; document.getElementById('usdTop').textContent = (dia * 0.00001).toFixed(8); document.getElementById('lvl').textContent = lvl; document.getElementById('per30').textContent = calcPer30(); document.getElementById('barNow').textContent = Math.floor(xp); document.getElementById('barNeed').textContent = xpNeed; document.getElementById('barFill').style.width = (xp / xpNeed * 100) + '%'; document.getElementById('adCount').textContent = adsToday; setAdBtn(); let price = getCurrentPrice(); let buyBtn = document.getElementById('buyBtn'); let petBtn = document.getElementById('petBtn'); let pet = levelPets[getStartLevel()]; if (bal >= price) { buyBtn.textContent = '✅ AL - Seviye ' + getStartLevel() + ' - ' + price + ' Jeton'; buyBtn.classList.remove('disabled'); buyBtn.disabled = false; } else { buyBtn.textContent = '🔒 AL - Seviye ' + getStartLevel() + ' - ' + price + ' Jeton'; buyBtn.classList.add('disabled'); buyBtn.disabled = true; } petBtn.textContent = pet + ' HAYVAN'; save(); }
-function restorePage() { try { let p = localStorage.getItem('esmin_page') || 'esas'; document.querySelectorAll('.page').forEach(x => x.classList.remove('active')); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); document.getElementById('p-' + p).classList.add('active'); let navBtn = document.getElementById('nav-' + p); if (navBtn) navBtn.classList.add('active'); } catch(e){} }
-window.addEventListener('pagehide', save);
-window.addEventListener('beforeunload', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-load(); loadAds(); loadFolderCounts(); checkDaily(); checkMonthlyReset(); update(); restorePage(); renderAllFolders(); renderLeaders(); renderReferrals(); updateRefLink();
-setInterval(() => { checkMidnight(); let per30 = calcPer30(); if (per30 > 0) { bal += per30 / 30; } update(); }, 1000);
-function go(id, btn) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('p-' + id).classList.add('active'); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); try { localStorage.setItem('esmin_page', id); } catch(e){} }
 </script>
 </body>
 </html>
