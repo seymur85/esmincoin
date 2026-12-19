@@ -128,6 +128,7 @@ let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
 let adsToday = 0;
 let adReady = false;
+let loaded = false;
 let baseEmojis = ['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 let baseNames = ['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 let tierNames = ['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -162,16 +163,20 @@ function getStartLevel() {
   return s;
 }
 function save() {
-  localStorage.setItem('esmin_save', JSON.stringify({bal:Math.floor(bal), dia, lvl, xp, unlocked, cells: cells.map(c=>parseInt(c.dataset.level||0))}));
+  if (!loaded) return;
+  try {
+    localStorage.setItem('esmin_save', JSON.stringify({bal:Math.floor(bal), dia, lvl, xp, unlocked, cells: cells.map(c=>parseInt(c.dataset.level||0))}));
+  } catch(e){}
 }
 function load() {
   try {
     let s = JSON.parse(localStorage.getItem('esmin_save') || 'null');
-    if (!s) return;
+    if (!s) { loaded = true; return; }
     bal = s.bal || 0; dia = s.dia || 0; lvl = s.lvl || 1; xp = s.xp || 0;
-    if (s.unlocked) unlocked = s.unlocked;
+    if (s.unlocked && s.unlocked.length) unlocked = s.unlocked;
     if (s.cells) s.cells.forEach((lv, i) => { if (cells[i] && lv>0) setCell(cells[i], lv); });
   } catch(e){}
+  loaded = true;
 }
 function loadAds() {
   let today = new Date().toDateString();
@@ -360,6 +365,13 @@ function update() {
   petBtn.textContent = pet + ' HAYVAN';
   save();
 }
+window.addEventListener('pagehide', save);
+window.addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+load();
+loadAds();
+checkDaily();
+update();
 setInterval(() => {
   checkMidnight();
   let per30 = calcPer30();
@@ -368,10 +380,6 @@ setInterval(() => {
 }, 1000);
 function copyLink() { navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent = 'Kopyalandı!'; }
 function go(id, btn) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('p-' + id).classList.add('active'); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-load();
-loadAds();
-checkDaily();
-update();
 </script>
 </body>
 </html>
