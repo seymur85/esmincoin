@@ -2,21 +2,84 @@
 <html lang="az">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EsminCoin</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box}
 body{background:#0a0a0a;color:#fff;font-family:Arial,sans-serif;height:100vh;overflow:hidden}
 .app{max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;padding:10px 12px 0}
-.top{display:flex;justify-content:space-between;align-items:center;padding:4px 2px}
-.logo{font-weight:900;font-size:20px}.logo span{color:#f5c518}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:20px}
+.logo span{color:#f5c518}
 .bal{background:#1a1a1a;border:1px solid #333;padding:6px 12px;border-radius:20px;font-weight:700;font-size:14px}
 .bal b{color:#f5c518}
-.price{text-align:center;font-size:13px;color:#aaa;margin:4px 0}
-.price b{color:#fff}
+.price{text-align:center;font-size:13px;color:#aaa;margin:6px 0}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
-.cell{background:#000;border:1px solid #333;border-radius:12px;height:64px;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:22px;font-weight:900;color:#fff;cursor:pointer;user-select:none}
-.cell:active{background:#222;transform:scale(.96)}
-.cell small{font-size:11px;color:#888;display:block;text-align:center;margin-top:2px}
+.cell{background:#000;border:1px solid #333;border-radius:12px;height:64px;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:22px;font-weight:900;cursor:pointer}
 .actions{display:flex;gap:8px;margin:6px 0}
-.actions button{flex:1;padding:12
+.actions button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:900;font-size:15px}
+.buy{background:#22c55e;color:#fff}
+.sell{background:#ef4444;color:#fff}
+.page{display:none;flex:1;overflow:auto}
+.page.active{display:block}
+.card{background:#111;border:1px solid #222;border-radius:14px;padding:14px;margin:8px 0;text-align:center}
+.card p{color:#aaa;font-size:13px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#f5c518;color:#000;font-weight:900;font-size:15px;margin-top:10px}
+.btn2{background:#222;color:#fff}
+.row{display:flex;justify-content:space-between;padding:10px;background:#111;border:1px solid #222;border-radius:10px;margin:6px 0;font-size:14px}
+.row b{color:#f5c518}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#000;color:#fff;margin-top:8px}
+.menu{display:flex;gap:4px;background:#111;border-top:1px solid #222;padding:6px 4px}
+.menu button{flex:1;background:transparent;border:0;color:#888;font-size:11px;font-weight:700;padding:8px 2px;border-radius:8px}
+.menu button.active{background:#f5c518;color:#000}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><div class="logo">Esmin<span>Coin</span></div><div class="bal">💰 <b id="bal">0</b> | 💎 <b id="dia">0</b></div></div>
+<div id="p-esas" class="page active">
+<div class="price">Fiyat: <b>1 = 1 Coin</b></div>
+<div class="grid" id="grid"></div>
+<div class="actions"><button class="buy" onclick="buy()">SATIN ALMAK</button><button class="sell" onclick="sell()">SAT</button></div>
+<div class="card"><p>Kvadrata bas + qazan. Qazan sehifesinden reklam izle, elmas qazan.</p></div>
+</div>
+<div id="p-qazan" class="page">
+<div class="card"><h3>Qazan</h3><p>Reklam izle, elmas qazan</p><button class="btn" onclick="watchAd()">Reklami Izle +10 Elmas</button><p id="adMsg"></p></div>
+<div class="card"><h3>Gunluk Bonus</h3><button class="btn btn2" onclick="daily()">+50 Al</button></div>
+</div>
+<div id="p-lider" class="page">
+<div class="card"><h3>Liderler</h3></div>
+<div class="row"><span>1. Seymur</span><b>12500</b></div>
+<div class="row"><span>2. Aysel</span><b>8200</b></div>
+<div class="row"><span>3. Elvin</span><b>5400</b></div>
+<div class="row"><span>4. Sen</span><b id="myScore">0</b></div>
+</div>
+<div id="p-yon" class="page">
+<div class="card"><h3>Yonlendirme</h3><p>Dostunu devet et, +100 qazan</p><input readonly value="https://seymur85.github.io/esmincoin/"><button class="btn" onclick="copyLink()">Linki Kopyala</button><p id="copyMsg"></p></div>
+</div>
+<div id="p-daha" class="page">
+<div class="card"><h3>Daha Fazla</h3><p>Para Cekme tezlikle</p><button class="btn btn2" onclick="alert('Tezlikle')">Para Cekme</button></div>
+</div>
+<div class="menu">
+<button class="active" onclick="go('esas',this)">Esas</button>
+<button onclick="go('qazan',this)">Qazan</button>
+<button onclick="go('lider',this)">Liderler</button>
+<button onclick="go('yon',this)">Yonlendirme</button>
+<button onclick="go('daha',this)">Daha Fazla</button>
+</div>
+</div>
+<script>
+let bal=0,dia=0;
+let grid=document.getElementById('grid');
+for(let i=0;i<12;i++){let d=document.createElement('div');d.className='cell';d.textContent='+';d.onclick=()=>{bal+=2;update();};grid.appendChild(d);}
+function update(){document.getElementById('bal').textContent=bal;document.getElementById('dia').textContent=dia;document.getElementById('myScore').textContent=bal;}
+function buy(){bal+=10;update();}
+function sell(){if(bal>=10){bal-=10;update();}else{alert('Balans 0-dir!');}}
+function watchAd(){document.getElementById('adMsg').textContent='Reklam izlenir...';setTimeout(()=>{dia+=10;update();document.getElementById('adMsg').textContent='+10 Elmas qazandin';},1500);}
+function daily(){bal+=50;update();alert('+50 elave olundu');}
+function copyLink(){navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/');document.getElementById('copyMsg').textContent='Kopyalandi!';}
+function go(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('p-'+id).classList.add('active');document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+update();
+</script>
+</body>
+</html>
