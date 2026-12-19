@@ -78,6 +78,22 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .petCard .lvlTxt { color:#f5c518; font-size:12px; font-weight:900; margin-top:4px; }
 .petCard .nameTxt { color:#fff; font-size:11px; font-weight:700; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .petCard.locked .lvlTxt { color:#d4a017; }
+/* LIDERLER - YENI */
+.leaderTop { display:flex; flex-direction:column; align-items:center; padding:12px 0 10px; }
+.leaderTopCircle { width:92px; height:92px; border-radius:50%; border:3px solid #f5c518; background:#1a0b33; display:flex; align-items:center; justify-content:center; font-size:38px; overflow:hidden; box-shadow:0 0 18px rgba(245,197,25,.5); }
+.leaderTopCircle img { width:100%; height:100%; object-fit:cover; }
+.leaderTopName { font-weight:900; font-size:15px; margin-top:6px; }
+.leaderTopDia { font-weight:900; color:#f5c518; font-size:14px; margin-top:2px; }
+.leaderTopCrown { font-size:22px; margin-bottom:2px; }
+.leaderList { display:flex; flex-direction:column; gap:6px; padding-bottom:10px; }
+.leaderRow { display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.35); border-radius:12px; padding:8px 10px; }
+.leaderRank { font-weight:900; font-size:13px; width:28px; text-align:center; color:#f5c518; }
+.leaderAvatar { width:44px; height:44px; min-width:44px; border-radius:50%; background:#1a0b33; border:2px solid #444; display:flex; align-items:center; justify-content:center; font-size:20px; overflow:hidden; }
+.leaderAvatar img { width:100%; height:100%; object-fit:cover; }
+.leaderName { flex:1; font-weight:900; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.leaderDia { font-weight:900; color:#f5c518; font-size:14px; white-space:nowrap; }
+.leaderDia small { color:#aaa; font-size:11px; font-weight:700; }
+.leaderEmpty { text-align:center; color:#aaa; font-size:12px; padding:14px; }
 </style>
 </head>
 <body>
@@ -115,11 +131,14 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="folderContent" id="content-youtube"></div>
 </div>
 <div id="p-lider" class="page">
-<div class="card"><h3>🏆 Liderler</h3></div>
-<div class="row"><span>1. Seymur</span><b>12500</b></div>
-<div class="row"><span>2. Aysel</span><b>8200</b></div>
-<div class="row"><span>3. Elvin</span><b>5400</b></div>
-<div class="row"><span>4. Sen</span><b id="myScore">0</b></div>
+<div class="leaderTop">
+<div class="leaderTopCrown">👑</div>
+<div class="leaderTopCircle" id="topAvatar">👤</div>
+<div class="leaderTopName" id="topName">@oyuncu_1</div>
+<div class="leaderTopDia">💎 <span id="topDia">12.500</span></div>
+</div>
+<div class="leaderList" id="leaderList"></div>
+<div class="leaderEmpty">Yaradıcı siyahıda görünmür - ancaq oyunçular</div>
 </div>
 <div id="p-yon" class="page">
 <div class="card"><h3>👥 Yönlendirme</h3><p>Arkadaşını davet et +100 kazan</p><input readonly value="https://seymur85.github.io/esmincoin/"><button class="btn" onclick="copyLink()">Linki Kopyala</button><p id="copyMsg"></p></div>
@@ -128,7 +147,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="card"><h3>⋯ Daha Fazla</h3><p>Para Çekme yakında</p><button class="btn btn2" onclick="alert('Yakında')">Para Çekme</button></div>
 </div>
 <div class="nav">
-<button class="active" id="nav-esas" onclick="go('esas',this)"><span>🏠</span>Ana</button>
+<button class="active" id="nav-esas" onclick="go('esas',this)"><span>🏠</span>Əsas</button>
 <button id="nav-qazan" onclick="go('qazan',this)"><span>🎁</span>Kazan</button>
 <button id="nav-lider" onclick="go('lider',this)"><span>🏆</span>Liderler</button>
 <button id="nav-yon" onclick="go('yon',this)"><span>👥</span>Yönlendirme</button>
@@ -146,6 +165,35 @@ let unlocked = [1];
 let adsToday = 0;
 let adReady = false;
 let loaded = false;
+// Liderler - NUMUNE, bot qoşulanda Telegram-dan gelecek, yaradıcı yoxdur
+let leaders = [
+  { name:'@oyuncu_1', dia:12500, emoji:'👤', photo:'' },
+  { name:'@oyuncu_2', dia:9500, emoji:'👤', photo:'' },
+  { name:'@oyuncu_3', dia:8200, emoji:'👤', photo:'' },
+  { name:'@oyuncu_4', dia:6500, emoji:'👤', photo:'' },
+  { name:'@oyuncu_5', dia:5400, emoji:'👤', photo:'' },
+  { name:'@oyuncu_6', dia:3200, emoji:'👤', photo:'' },
+  { name:'@oyuncu_7', dia:1800, emoji:'👤', photo:'' }
+];
+function renderLeaders() {
+  if (!leaders.length) return;
+  // 1-ci yuxarıda ortada böyük dairə
+  let top = leaders[0];
+  document.getElementById('topAvatar').innerHTML = top.photo ? '<img src="'+top.photo+'">' : top.emoji;
+  document.getElementById('topName').textContent = top.name;
+  document.getElementById('topDia').textContent = top.dia.toLocaleString('tr-TR');
+  // Qalanları soldan aşağı alt-alta
+  let list = document.getElementById('leaderList');
+  list.innerHTML = '';
+  leaders.slice(1).forEach((p,i)=>{
+    let rank = i+2;
+    let medal = rank==2 ? '🥈' : rank==3 ? '🥉' : rank;
+    let div = document.createElement('div');
+    div.className = 'leaderRow';
+    div.innerHTML = '<div class="leaderRank">'+medal+'</div><div class="leaderAvatar">'+(p.photo ? '<img src="'+p.photo+'">' : p.emoji)+'</div><div class="leaderName">'+p.name+'</div><div class="leaderDia">💎 '+p.dia.toLocaleString('tr-TR')+'</div>';
+    list.appendChild(div);
+  });
+}
 let baseEmojis = ['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 let baseNames = ['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 let tierNames = ['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -433,6 +481,7 @@ checkDaily();
 update();
 restorePage();
 renderAllFolders();
+renderLeaders();
 setInterval(() => {
   checkMidnight();
   let per30 = calcPer30();
