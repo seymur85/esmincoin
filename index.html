@@ -2,48 +2,49 @@
 <html lang="az">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>EsminCoin</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
-body { background:#2a1650; color:#fff; font-family:Arial; height:100dvh; overflow:hidden; }
-.app { max-width:430px; margin:0 auto; height:100dvh; display:flex; flex-direction:column; padding:10px 12px 0; background:linear-gradient(180deg,#3b1d6e,#1a0b33); }
+html,body { height:100%; overflow:hidden; }
+body { background:#2a1650; color:#fff; font-family:Arial; }
+.app { max-width:430px; margin:0 auto; height:100dvh; height:100svh; display:flex; flex-direction:column; padding:6px 10px 0; background:linear-gradient(180deg,#3b1d6e,#1a0b33); }
 .top { display:flex; justify-content:space-between; align-items:center; }
-.logo { font-weight:900; font-size:20px; }
+.logo { font-weight:900; font-size:17px; }
 .logo span { color:#f5c518; }
-.bal { background:rgba(0,0,0,.4); padding:7px 12px; border-radius:20px; font-weight:800; }
+.bal { background:rgba(0,0,0,.4); padding:5px 9px; border-radius:20px; font-weight:800; font-size:12px; }
 .bal b { color:#f5c518; }
-.lvlBox { background:rgba(0,0,0,.35); border-radius:14px; padding:10px; margin:10px 0; }
-.lvlTop { display:flex; justify-content:space-between; font-weight:900; }
-.per { color:#22ff88; font-size:13px; }
-.bar { height:10px; background:#222; border-radius:10px; margin-top:8px; overflow:hidden; }
+.lvlBox { background:rgba(0,0,0,.35); border-radius:10px; padding:6px 8px; margin:6px 0; }
+.lvlTop { display:flex; justify-content:space-between; font-weight:900; font-size:12px; }
+.per { color:#22ff88; font-size:11px; }
+.bar { height:6px; background:#222; border-radius:10px; margin-top:4px; overflow:hidden; }
 .barFill { height:100%; width:0%; background:#f5c518; }
-.barText { text-align:center; font-size:11px; color:#ccc; margin-top:4px; }
-.page { display:none; flex:1; flex-direction:column; }
+.barText { text-align:center; font-size:10px; color:#ccc; margin-top:2px; }
+.page { display:none; flex:1; flex-direction:column; min-height:0; }
 .page.active { display:flex; }
-.dailyBtn { width:100%; padding:10px; border:0; border-radius:12px; background:#f5c518; font-weight:900; font-size:14px; margin-bottom:6px; }
-.hint { text-align:center; font-size:12px; color:#ddd; margin-bottom:6px; }
-.grid { display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); gap:7px; flex:none; height:320px; margin:8px 0; }
-.cell { background:#000; border:1px solid #444; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:22px; font-weight:900; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
-.cell small { font-size:10px; color:#f5c518; }
+.dailyBtn { width:100%; padding:7px; border:0; border-radius:10px; background:#f5c518; font-weight:900; font-size:12px; margin-bottom:4px; }
+.hint { text-align:center; font-size:10px; color:#ddd; margin-bottom:4px; }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); gap:5px; flex:1; min-height:0; margin:4px 0; }
+.cell { background:#000; border:1px solid #444; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:18px; font-weight:900; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+.cell small { font-size:9px; color:#f5c518; }
 .cell.has { background:#1a1a1a; }
 .cell.dragOver { border:2px solid #f5c518; box-shadow:0 0 10px #f5c518; }
-.ghost { position:fixed; z-index:9999; pointer-events:none; width:70px; height:70px; background:#1a1a1a; border:2px solid #f5c518; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:32px; transform:translate(-50%,-50%); }
-.actions { display:flex; gap:10px; margin-bottom:10px; }
-.actions button { flex:1; padding:14px; border:0; border-radius:14px; font-weight:900; font-size:15px; }
+.ghost { position:fixed; z-index:9999; pointer-events:none; width:60px; height:60px; background:#1a1a1a; border:2px solid #f5c518; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:28px; transform:translate(-50%,-50%); }
+.actions { display:flex; gap:8px; margin-bottom:6px; }
+.actions button { flex:1; padding:10px; border:0; border-radius:12px; font-weight:900; font-size:13px; }
 .buy { background:#22c55e; color:#fff; }
-.buy.disabled { background:#555; color:#aaa; }
+.buy.disabled { background:#555; color:#aaa; opacity:.7; }
 .sell { background:#ef4444; color:#fff; }
 .sell.dragOver { background:#ff0000; box-shadow:0 0 12px #ff0000; }
-.card { background:rgba(0,0,0,.35); border-radius:14px; padding:14px; margin:8px 0; text-align:center; }
-.btn { width:100%; padding:13px; border:0; border-radius:12px; background:#f5c518; font-weight:900; margin-top:10px; }
+.card { background:rgba(0,0,0,.35); border-radius:12px; padding:10px; margin:6px 0; text-align:center; font-size:13px; }
+.btn { width:100%; padding:10px; border:0; border-radius:10px; background:#f5c518; font-weight:900; margin-top:8px; font-size:13px; }
 .btn2 { background:#222; color:#fff; }
-.row { display:flex; justify-content:space-between; padding:11px; background:rgba(0,0,0,.35); border-radius:10px; margin:6px 0; }
+.row { display:flex; justify-content:space-between; padding:8px; background:rgba(0,0,0,.35); border-radius:8px; margin:4px 0; font-size:13px; }
 .row b { color:#f5c518; }
-input { width:100%; padding:12px; border-radius:10px; border:1px solid #555; background:#000; color:#fff; margin-top:8px; }
-.nav { display:flex; background:#0f0a1e; border-top:1px solid #333; padding:6px 0 10px; }
-.nav button { flex:1; background:none; border:0; color:#888; font-size:11px; font-weight:700; }
-.nav button span { font-size:20px; display:block; }
+input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; background:#000; color:#fff; margin-top:6px; font-size:12px; }
+.nav { display:flex; background:#0f0a1e; border-top:1px solid #333; padding:5px 0 6px; }
+.nav button { flex:1; background:none; border:0; color:#888; font-size:10px; font-weight:700; line-height:1.2; }
+.nav button span { font-size:18px; display:block; }
 .nav button.active { color:#fff; }
 </style>
 </head>
@@ -60,7 +61,7 @@ input { width:100%; padding:12px; border-radius:10px; border:1px solid #555; bac
 </div>
 <div id="p-esas" class="page active">
 <button class="dailyBtn" id="dailyBtn" onclick="daily()">🎁 Günlük Bonus +100 Coin</button>
-<div class="hint">Heyvanı barmağınla sürüşdürüb eyni heyvanın üstünə at - birləşsin</div>
+<div class="hint">Heyvanı sürüşdürüb eyni heyvanın üstünə at - birləşsin</div>
 <div class="grid" id="grid"></div>
 <div class="actions">
 <button class="buy" id="buyBtn" onclick="buyAnimal()">SATIN ALMAK</button>
@@ -94,7 +95,6 @@ input { width:100%; padding:12px; border-radius:10px; border:1px solid #555; bac
 </div>
 <script>
 let bal = 0, dia = 0, lvl = 0, barNow = 0, barNeed = 100;
-let firstFreeUsed = false;
 let levelPets = {1:'🐶',2:'🐱',3:'🐰',4:'🦊',5:'🐻',6:'🐼',7:'🦁',8:'🐯',9:'🐨',10:'🐵'};
 let priceMap = {1:100,2:2000,3:5000,4:10000,5:20000,6:80000,7:100000,8:150000,9:250000,10:500000};
 let earnMap = {1:100,2:200,3:350,4:500,5:700,6:1000,7:1500,8:2000,9:3000,10:5000};
@@ -161,10 +161,7 @@ function setCell(cell, level) {
   else { cell.classList.add('has'); cell.innerHTML = levelPets[level] + '<small>Lvl ' + level + ' • ' + priceMap[level] + '</small>'; }
 }
 function getStartLevel() { let s = 1 + Math.floor(lvl / 5); if (s > maxLevel) s = maxLevel; return s; }
-function getCurrentPrice() {
-  if (!firstFreeUsed) return 0;
-  return priceMap[getStartLevel()];
-}
+function getCurrentPrice() { return priceMap[getStartLevel()]; }
 function calcPer30() { let total = 0; cells.forEach(c => { let lv = parseInt(c.dataset.level || 0); if (lv > 0) total += earnMap[lv]; }); return total; }
 function buyAnimal() {
   let price = getCurrentPrice();
@@ -172,7 +169,6 @@ function buyAnimal() {
   let empty = cells.find(c => c.dataset.level == 0);
   if (!empty) return;
   bal -= price;
-  if (!firstFreeUsed) firstFreeUsed = true;
   setCell(empty, getStartLevel());
   update();
 }
@@ -217,10 +213,15 @@ function update() {
   document.getElementById('barFill').style.width = (barNow / barNeed * 100) + '%';
   let price = getCurrentPrice();
   let buyBtn = document.getElementById('buyBtn');
-  if (price == 0) buyBtn.textContent = 'SATIN ALMAK - PULSUZ';
-  else buyBtn.textContent = 'SATIN ALMAK - ' + price + ' Coin';
-  if (bal >= price) { buyBtn.classList.remove('disabled'); }
-  else { buyBtn.classList.add('disabled'); }
+  if (bal >= price) {
+    buyBtn.textContent = '✅ AL - ' + price + ' Coin';
+    buyBtn.classList.remove('disabled');
+    buyBtn.disabled = false;
+  } else {
+    buyBtn.textContent = '🔒 AL - ' + price + ' Coin';
+    buyBtn.classList.add('disabled');
+    buyBtn.disabled = true;
+  }
 }
 setInterval(() => {
   let per30 = calcPer30();
