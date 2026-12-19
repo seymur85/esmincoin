@@ -127,11 +127,11 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="card"><h3>⋯ Daha Fazla</h3><p>Para Çekme yakında</p><button class="btn btn2" onclick="alert('Yakında')">Para Çekme</button></div>
 </div>
 <div class="nav">
-<button class="active" onclick="go('esas',this)"><span>🏠</span>Ana</button>
-<button onclick="go('qazan',this)"><span>🎁</span>Kazan</button>
-<button onclick="go('lider',this)"><span>🏆</span>Liderler</button>
-<button onclick="go('yon',this)"><span>👥</span>Yönlendirme</button>
-<button onclick="go('daha',this)"><span>💰</span>Daha Fazla</button>
+<button class="active" id="nav-esas" onclick="go('esas',this)"><span>🏠</span>Ana</button>
+<button id="nav-qazan" onclick="go('qazan',this)"><span>🎁</span>Kazan</button>
+<button id="nav-lider" onclick="go('lider',this)"><span>🏆</span>Liderler</button>
+<button id="nav-yon" onclick="go('yon',this)"><span>👥</span>Yönlendirme</button>
+<button id="nav-daha" onclick="go('daha',this)"><span>💰</span>Daha Fazla</button>
 </div>
 </div>
 <div class="modal" id="petModal">
@@ -229,14 +229,22 @@ function setAdBtn() {
 function toggleYoutube() {
   let g = document.getElementById('videoGrid');
   let a = document.getElementById('folderArrow');
-  if (g.classList.contains('open')) { g.classList.remove('open'); a.textContent = '▼ Aç'; }
-  else { g.classList.add('open'); a.textContent = '▲ Bağla'; }
+  if (g.classList.contains('open')) { g.classList.remove('open'); a.textContent = '▼ Aç'; localStorage.setItem('esmin_yt', '0'); }
+  else { g.classList.add('open'); a.textContent = '▲ Bağla'; localStorage.setItem('esmin_yt', '1'); }
+}
+function refreshYoutube() {
+  try {
+    localStorage.setItem('esmin_page', 'qazan');
+    localStorage.setItem('esmin_yt', '1');
+    save();
+  } catch(e){}
+  location.reload();
 }
 function renderVideos() {
   let wrap = document.getElementById('videoGrid');
   wrap.innerHTML = '';
   if (videos.length == 0) {
-    wrap.innerHTML = '<div class="videoEmpty"><div class="big">📁</div><p>Hələ video yoxdur</p><button onclick="location.reload()">🔄 Yenilə</button></div>';
+    wrap.innerHTML = '<div class="videoEmpty"><div class="big">📁</div><p>Hələ video yoxdur</p><button onclick="refreshYoutube()">🔄 Yenilə</button></div>';
     return;
   }
   videos.forEach((v, idx) => {
@@ -398,6 +406,21 @@ function update() {
   petBtn.textContent = pet + ' HAYVAN';
   save();
 }
+function restorePage() {
+  try {
+    let p = localStorage.getItem('esmin_page') || 'esas';
+    let yt = localStorage.getItem('esmin_yt') || '0';
+    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('p-' + p).classList.add('active');
+    let navBtn = document.getElementById('nav-' + p);
+    if (navBtn) navBtn.classList.add('active');
+    if (p == 'qazan' && yt == '1') {
+      document.getElementById('videoGrid').classList.add('open');
+      document.getElementById('folderArrow').textContent = '▲ Bağla';
+    }
+  } catch(e){}
+}
 window.addEventListener('pagehide', save);
 window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -406,6 +429,7 @@ loadAds();
 checkDaily();
 renderVideos();
 update();
+restorePage();
 setInterval(() => {
   checkMidnight();
   let per30 = calcPer30();
@@ -413,7 +437,13 @@ setInterval(() => {
   update();
 }, 1000);
 function copyLink() { navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent = 'Kopyalandı!'; }
-function go(id, btn) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('p-' + id).classList.add('active'); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function go(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  try { localStorage.setItem('esmin_page', id); if (id != 'qazan') localStorage.setItem('esmin_yt', '0'); } catch(e){}
+}
 </script>
 </body>
 </html>
