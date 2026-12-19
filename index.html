@@ -56,11 +56,13 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .closeBtn { background:#fff; color:#000; border:0; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:16px; }
 .unlockedText { text-align:center; font-size:18px; margin:6px 0 12px; color:#fff; }
 .petGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; overflow-y:auto; flex:1; align-content:start; padding-bottom:10px; }
-.petCard { background:#2a7ad1; border-radius:14px; padding:10px 2px 8px; text-align:center; }
-.petCard.locked { background:#1a0b33; opacity:.9; }
-.petCard .emoji { font-size:28px; line-height:1; }
-.petCard .q { font-size:28px; color:#ff2222; font-weight:900; line-height:1; }
-.petCard .lvlTxt { color:#f5c518; font-size:11px; font-weight:900; margin-top:4px; }
+.petCard { background:#2a7ad1; border-radius:14px; padding:8px 2px 7px; text-align:center; }
+.petCard.locked { background:#1a0b33; opacity:.95; }
+.petCard.final { background:linear-gradient(180deg,#ff0000,#7b0000); border:2px solid #f5c518; }
+.petCard .emoji { font-size:26px; line-height:1; }
+.petCard .q { font-size:22px; color:#ff2222; font-weight:900; line-height:1; }
+.petCard .lvlTxt { color:#f5c518; font-size:11px; font-weight:900; margin-top:3px; }
+.petCard .nameTxt { color:#fff; font-size:10px; font-weight:700; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .petCard.locked .lvlTxt { color:#d4a017; }
 </style>
 </head>
@@ -77,7 +79,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 </div>
 <div id="p-esas" class="page active">
 <button class="dailyBtn" id="dailyBtn" onclick="daily()">🎁 Günlük Bonus +100 Jeton</button>
-<div class="hint">İlk kez yeni hayvana geçince +100 XP</div>
+<div class="hint">İlk kez yeni hayvana geçince +50 XP</div>
 <div class="grid" id="grid"></div>
 <div class="actions">
 <button class="buy" id="buyBtn" onclick="buyAnimal()">AL</button>
@@ -112,31 +114,36 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 </div>
 <div class="modal" id="petModal">
 <div class="modalTop"><div style="width:32px"></div><h3>📖 Hayvan Koleksiyonu</h3><button class="closeBtn" onclick="closePets()">✕</button></div>
-<div class="unlockedText"><span id="unlockedCount">1</span>/50 açıldı</div>
+<div class="unlockedText"><span id="unlockedCount">1</span>/1000 açıldı</div>
 <div class="petGrid" id="petList"></div>
 </div>
 <script>
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
-let petEmojis = ['','🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐆','🐅','🦒'];
+let baseEmojis = ['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
+let baseNames = ['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
+let tierNames = ['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
 let levelPets = {};
+let petNames = {};
 let priceMap = {};
 let earnMap = {};
-for (let i = 1; i <= 50; i++) {
-  levelPets[i] = petEmojis[i];
-  if (i==1) { priceMap[i]=100; earnMap[i]=100; }
-  else if (i==2) { priceMap[i]=2000; earnMap[i]=200; }
-  else if (i==3) { priceMap[i]=5000; earnMap[i]=350; }
-  else if (i==4) { priceMap[i]=10000; earnMap[i]=500; }
-  else if (i==5) { priceMap[i]=20000; earnMap[i]=700; }
-  else if (i==6) { priceMap[i]=80000; earnMap[i]=1000; }
-  else if (i==7) { priceMap[i]=100000; earnMap[i]=1500; }
-  else if (i==8) { priceMap[i]=200000; earnMap[i]=2000; }
-  else if (i==9) { priceMap[i]=250000; earnMap[i]=3000; }
-  else if (i==10) { priceMap[i]=500000; earnMap[i]=5000; }
-  else { priceMap[i]=500000 + (i-10)*250000; earnMap[i]=5000 + (i-10)*1000; }
+for (let i = 1; i <= 1000; i++) {
+  if (i == 1000) { levelPets[i]='🐉'; petNames[i]='Efsane Ejderha - Son Hayvan'; priceMap[i]=1000000000; earnMap[i]=100000000; continue; }
+  let base = (i-1) % 30;
+  let tier = Math.floor((i-1) / 30);
+  levelPets[i] = baseEmojis[base];
+  let tierTxt = tier==0 ? '' : ' ' + (tierNames[tier] || ('Mega ' + tier));
+  petNames[i] = baseNames[base] + tierTxt;
+  if (i<=10) {
+    let p = [0,100,2000,5000,10000,20000,80000,100000,200000,250000,500000];
+    let e = [0,100,200,350,500,700,1000,1500,2000,3000,5000];
+    priceMap[i]=p[i]; earnMap[i]=e[i];
+  } else {
+    priceMap[i] = Math.floor(500000 * Math.pow(1.12, i-10));
+    earnMap[i] = Math.floor(5000 * Math.pow(1.10, i-10));
+  }
 }
-let maxLevel = 50;
+let maxLevel = 1000;
 let grid = document.getElementById('grid');
 let cells = [];
 function save() {
@@ -155,12 +162,12 @@ function openPets() {
   let list = document.getElementById('petList');
   list.innerHTML = '';
   document.getElementById('unlockedCount').textContent = unlocked.length;
-  for (let i = 1; i <= 50; i++) {
+  for (let i = 1; i <= 1000; i++) {
     let isOpen = unlocked.includes(i);
     let div = document.createElement('div');
-    div.className = 'petCard' + (isOpen ? '' : ' locked');
-    if (isOpen) div.innerHTML = '<div class="emoji">' + levelPets[i] + '</div><div class="lvlTxt">Seviye ' + i + '</div>';
-    else div.innerHTML = '<div class="q">?</div><div class="lvlTxt">Seviye ' + i + '</div>';
+    div.className = 'petCard' + (isOpen ? '' : ' locked') + (i==1000 ? ' final' : '');
+    if (isOpen) div.innerHTML = '<div class="emoji">' + levelPets[i] + '</div><div class="lvlTxt">Seviye ' + i + '</div><div class="nameTxt">' + petNames[i] + '</div>';
+    else div.innerHTML = '<div class="q">?</div><div class="lvlTxt">Seviye ' + i + '</div><div class="nameTxt">' + petNames[i] + '</div>';
     list.appendChild(div);
   }
   document.getElementById('petModal').classList.add('open');
@@ -218,7 +225,7 @@ for (let i = 0; i < 16; i++) {
         setCell(target, newLv); setCell(dragCell, 0);
         if (!unlocked.includes(newLv)) {
           unlocked.push(newLv);
-          addXp(100, t.clientX, t.clientY);
+          addXp(50, t.clientX, t.clientY);
         }
       }
     }
