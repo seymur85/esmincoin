@@ -55,14 +55,14 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .modalTop h3 { font-size:22px; font-weight:900; text-align:center; flex:1; }
 .closeBtn { background:#fff; color:#000; border:0; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:16px; }
 .unlockedText { text-align:center; font-size:18px; margin:6px 0 12px; color:#fff; }
-.petGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; overflow-y:auto; flex:1; align-content:start; padding-bottom:10px; }
-.petCard { background:#2a7ad1; border-radius:14px; padding:8px 2px 7px; text-align:center; }
+.petGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; overflow-y:auto; flex:1; align-content:start; padding-bottom:10px; }
+.petCard { background:#2a7ad1; border-radius:14px; padding:10px 2px 9px; text-align:center; }
 .petCard.locked { background:#1a0b33; opacity:.95; }
 .petCard.final { background:linear-gradient(180deg,#ff0000,#7b0000); border:2px solid #f5c518; }
-.petCard .emoji { font-size:26px; line-height:1; }
-.petCard .q { font-size:22px; color:#ff2222; font-weight:900; line-height:1; }
-.petCard .lvlTxt { color:#f5c518; font-size:11px; font-weight:900; margin-top:3px; }
-.petCard .nameTxt { color:#fff; font-size:10px; font-weight:700; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.petCard .emoji { font-size:30px; line-height:1; }
+.petCard .q { font-size:26px; color:#ff2222; font-weight:900; line-height:1; }
+.petCard .lvlTxt { color:#f5c518; font-size:12px; font-weight:900; margin-top:4px; }
+.petCard .nameTxt { color:#fff; font-size:11px; font-weight:700; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .petCard.locked .lvlTxt { color:#d4a017; }
 </style>
 </head>
@@ -79,7 +79,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 </div>
 <div id="p-esas" class="page active">
 <button class="dailyBtn" id="dailyBtn" onclick="daily()">🎁 Günlük Bonus +100 Jeton</button>
-<div class="hint">İlk kez yeni hayvana geçince +50 XP</div>
+<div class="hint">Yeni hayvan açınca +50 XP • 1000 XP = Seviye atla</div>
 <div class="grid" id="grid"></div>
 <div class="actions">
 <button class="buy" id="buyBtn" onclick="buyAnimal()">AL</button>
@@ -146,6 +146,13 @@ for (let i = 1; i <= 1000; i++) {
 let maxLevel = 1000;
 let grid = document.getElementById('grid');
 let cells = [];
+function getMaxUnlocked() { return Math.max(...unlocked); }
+function getStartLevel() {
+  let m = getMaxUnlocked();
+  let s = 1 + Math.floor((m - 1) / 5);
+  if (s > maxLevel) s = maxLevel;
+  return s;
+}
 function save() {
   localStorage.setItem('esmin_save', JSON.stringify({bal:Math.floor(bal), dia, lvl, xp, unlocked, cells: cells.map(c=>parseInt(c.dataset.level||0))}));
 }
@@ -223,9 +230,17 @@ for (let i = 0; i < 16; i++) {
       if (lv1>0 && lv1==lv2 && lv1 < maxLevel) {
         let newLv = lv1 + 1;
         setCell(target, newLv); setCell(dragCell, 0);
-        if (!unlocked.includes(newLv)) {
+        let isNew = !unlocked.includes(newLv);
+        if (isNew) {
           unlocked.push(newLv);
-          addXp(50, t.clientX, t.clientY);
+          xp += 50;
+          while (xp >= xpNeed) { xp -= xpNeed; lvl++; }
+          let p = document.createElement('div');
+          p.className = 'xpPop';
+          p.textContent = 'Yeni Hayvan! +50 XP';
+          p.style.left = t.clientX + 'px'; p.style.top = t.clientY + 'px';
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 1200);
         }
       }
     }
@@ -234,25 +249,11 @@ for (let i = 0; i < 16; i++) {
   grid.appendChild(d);
   cells.push(d);
 }
-function addXp(amount, x, y) {
-  xp += amount;
-  while (xp >= xpNeed) { xp -= xpNeed; lvl++; }
-  if (x && y) {
-    let p = document.createElement('div');
-    p.className = 'xpPop';
-    p.textContent = 'Yeni Hayvan! +' + amount + ' XP';
-    p.style.left = x + 'px'; p.style.top = y + 'px';
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 1200);
-  }
-  update();
-}
 function setCell(cell, level) {
   cell.dataset.level = level;
   if (level == 0) { cell.classList.remove('has'); cell.innerHTML = '+'; }
   else { cell.classList.add('has'); cell.innerHTML = levelPets[level] + '<small>Seviye ' + level + ' • ' + priceMap[level] + '</small>'; }
 }
-function getStartLevel() { let s = 1 + Math.floor((lvl - 1) / 5); if (s > maxLevel) s = maxLevel; return s; }
 function getCurrentPrice() { return priceMap[getStartLevel()]; }
 function calcPer30() { let total = 0; cells.forEach(c => { let lv = parseInt(c.dataset.level || 0); if (lv > 0) total += earnMap[lv]; }); return total; }
 function buyAnimal() {
@@ -307,14 +308,15 @@ function update() {
   let buyBtn = document.getElementById('buyBtn');
   let petBtn = document.getElementById('petBtn');
   let pet = levelPets[getStartLevel()];
-  if (bal >= price) { buyBtn.textContent = '✅ AL - ' + price + ' Jeton'; buyBtn.classList.remove('disabled'); buyBtn.disabled = false; }
-  else { buyBtn.textContent = '🔒 AL - ' + price + ' Jeton'; buyBtn.classList.add('disabled'); buyBtn.disabled = true; }
+  if (bal >= price) { buyBtn.textContent = '✅ AL - Seviye ' + getStartLevel() + ' - ' + price + ' Jeton'; buyBtn.classList.remove('disabled'); buyBtn.disabled = false; }
+  else { buyBtn.textContent = '🔒 AL - Seviye ' + getStartLevel() + ' - ' + price + ' Jeton'; buyBtn.classList.add('disabled'); buyBtn.disabled = true; }
   petBtn.textContent = pet + ' HAYVAN';
   save();
 }
 setInterval(() => {
   let per30 = calcPer30();
-  if (per30 > 0) { bal += per30 / 30; update(); } else { update(); }
+  if (per30 > 0) { bal += per30 / 30; }
+  update();
 }, 1000);
 function watchAd() { document.getElementById('adMsg').textContent = 'Reklam izleniyor...'; setTimeout(() => { dia += 10; update(); document.getElementById('adMsg').textContent = '+10 Elmas kazandın'; }, 1500); }
 function copyLink() { navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent = 'Kopyalandı!'; }
