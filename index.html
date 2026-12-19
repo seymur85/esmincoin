@@ -3,244 +3,154 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Elmas Bot v74000</title>
+<title>EsminCoin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#0f0f1a;color:#fff;padding-bottom:90px}
-.top{background:#1a1a2e;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
-.top b{font-size:22px;color:#FFD700}
-.tabs{display:flex;gap:8px;padding:10px}
-.tab{flex:1;padding:12px;border-radius:12px;background:#222;border:none;color:#fff;font-weight:bold;cursor:pointer}
-.tab.active{background:#FFD700;color:#000}
-.page{display:none;padding:0 12px}.page.active{display:block}
-.folder{background:#1e1e32;border:1px solid #333;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.folder b{font-size:16px}.folder span{font-size:13px;color:#aaa}
-.folder .reward{color:#FFD700;font-weight:bold;font-size:14px}
-.back{background:#333;color:#fff;border:none;padding:8px 14px;border-radius:10px;margin-bottom:10px;cursor:pointer}
-.btn{background:#FFD700;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;width:100%;cursor:pointer;margin-top:10px}
-.btn:disabled{background:#555;color:#aaa}
-.card{background:#1e1e32;border-radius:14px;padding:14px;margin-bottom:10px}
-.ref-link{background:#111;padding:12px;border-radius:10px;word-break:break-all;font-size:13px;color:#FFD700;margin:10px 0}
-.ref-btns{display:flex;gap:8px}.ref-btns button{flex:1;padding:11px;border-radius:10px;border:none;font-weight:bold;cursor:pointer}
-.copy{background:#FFD700}.send{background:#0088cc;color:#fff}
-.two{display:flex;gap:10px;margin:12px 0}
-.sq{flex:1;background:#1e1e32;border:1px solid #333;border-radius:14px;padding:14px;text-align:center}
-.sq b{font-size:22px;color:#FFD700;display:block}.sq span{font-size:13px;color:#aaa}
-.friend{display:flex;align-items:center;gap:10px;background:#1e1e32;padding:10px;border-radius:12px;margin-bottom:8px}
-.friend img{width:40px;height:40px;border-radius:50%;object-fit:cover}
-.friend .n{flex:1}.friend .n b{display:block;font-size:14px}.friend .n small{color:#aaa}
-.friend .d{color:#FFD700;font-weight:bold}
-.empty{text-align:center;color:#888;padding:30px 10px}
-/* OYUN */
-.game-info{background:#1e1e32;border-radius:14px;padding:12px;margin-bottom:10px;text-align:center}
-.game-info b{color:#FFD700}
-#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:360px;margin:12px auto}
-.cell{aspect-ratio:1;background:#2a2a45;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;border:2px solid transparent}
-.cell.sel{border-color:#FFD700;background:#3a3a5a;transform:scale(1.05)}
-.hud{display:flex;justify-content:space-between;background:#1e1e32;padding:10px;border-radius:10px;font-size:14px}
-.hud b{color:#FFD700}
-.timer{color:#ff6b6b;font-weight:bold}
+body{background:linear-gradient(180deg,#2b1a5e,#1a0f3d);color:white;padding:16px;padding-bottom:100px;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.logo{font-size:24px;font-weight:900}
+.logo span{color:#ffd700}
+.bal{display:flex;gap:8px;align-items:center;font-weight:bold}
+.bal .usd{color:#00ff88}
+.card{background:rgba(0,0,0,0.25);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{font-size:16px;margin-bottom:4px}
+.card p{font-size:13px;color:#ccc}
+.btn{background:#ffd700;border:none;width:100%;padding:13px;border-radius:12px;font-weight:900;font-size:15px;margin-top:12px;cursor:pointer}
+input{width:100%;padding:13px;border-radius:12px;border:none;background:#111;color:white;margin-top:10px;font-size:14px}
+.task{background:rgba(0,0,0,0.25);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.task button{background:#ffd700;border:none;padding:9px 14px;border-radius:10px;font-weight:bold;cursor:pointer}
+.task.game{border:2px solid #ffd700}
+.section{display:none}
+.section.active{display:block}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#0f0a25;display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid #333;z-index:99}
+.bottom div{text-align:center;font-size:11px;color:#aaa;cursor:pointer;flex:1}
+.bottom div.active{color:#ffd700}
+.bottom div i{font-size:20px;display:block;margin-bottom:3px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+.cell{aspect-ratio:1;background:#3a2a6d;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+.cell.sel{outline:2px solid #ffd700}
+.small{font-size:12px;color:#bbb;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
 
-<div class="top">💎 <b id="balance">1250 Elmas</b> <div style="font-size:12px;color:#aaa">@username • 3 haqq / gün • 00:00 sıfırlanır</div></div>
-
-<div class="tabs">
-<button class="tab active" onclick="show('qazan',this)">💰 Qazan</button>
-<button class="tab" onclick="show('referral',this)">👥 Referral</button>
-<button class="tab" onclick="show('lider',this)">🏆 Liderlər</button>
+<div class="header">
+  <div class="logo">Esmin<span>Coin</span></div>
+  <div class="bal">💰 <span id="balance">0</span> &nbsp; 💎 <span id="diamond">0</span> &nbsp; <span class="usd">USD <span id="usd">0.00000000</span></span></div>
 </div>
 
-<!-- QAZAN -->
-<div id="qazan" class="page active">
-  <div class="folder" onclick="openFolder('monetag')"><div><b>📁 Monetag</b><br><span>Reklam izlə</span></div><div class="reward">20 reklam / 30 💎</div></div>
-  <div class="folder" onclick="openFolder('aads')"><div><b>📁 A-Ads</b><br><span>Reklam izlə</span></div><div class="reward">20 reklam / 30 💎</div></div>
-  <div class="folder" onclick="openFolder('offerwall')"><div><b>📁 Offerwall</b><br><span>Tapşırıq</span></div><div class="reward">20 reklam / 30 💎</div></div>
-  <div class="folder" onclick="openFolder('youtube')"><div><b>📁 YouTube</b><br><span>Video izlə</span></div><div class="reward">50 video / 15 💎</div></div>
-  <div class="folder" onclick="openFolder('oyunlar')" style="border-color:#FFD700"><div><b>📁 Oyunlar</b><br><span>Pawfect Crush • Gündə 3 haqq • 00:00 sıfırlanır</span></div><div class="reward">10 - 100+ 💎</div></div>
-
-  <!-- Papka içi -->
-  <div id="folderView" style="display:none">
-    <button class="back" onclick="closeFolder()">← Geri</button>
-    <div id="folderContent"></div>
-  </div>
+<!-- ESAS -->
+<div id="esas" class="section active">
+  <div class="card"><h3>👋 Xoş gəldin!</h3><p id="uname">@username</p><p style="margin-top:8px">Gündəlik tapşırıqları tamamla, Elmas qazan!</p></div>
+  <div class="card"><h3>💎 Balansın</h3><p><span id="balance2">0</span> Elmas • <span id="playsLeft">3</span> oyun haqqı qalıb</p><button class="btn" onclick="go('kazan')">Qazanmağa Başla</button></div>
 </div>
 
-<!-- REFERRAL -->
-<div id="referral" class="page">
-  <div class="card">
-    <b>🔗 Referral Linkin</b>
-    <div class="ref-link" id="refLink">https://t.me/ElmasBot?start=123456</div>
-    <div class="ref-btns"><button class="copy" onclick="copyRef()">📋 Kopyala</button><button class="send" onclick="sendRef()">✈️ Göndər</button></div>
-    <p style="font-size:12px;color:#aaa;margin-top:8px">Dostun linklə girsə, onun qazancının %10-u sənə gəlir. Onun dostu girsə, %5-i sənə gəlir.</p>
+<!-- KAZAN -->
+<div id="kazan" class="section">
+  <div class="task"><div><h3>📺 Monetag</h3><p>20 reklam / 30 💎</p></div><button onclick="watchAd('Monetag',20,30)">İzlə</button></div>
+  <div class="task"><div><h3>📢 A-Ads</h3><p>20 reklam / 30 💎</p></div><button onclick="watchAd('A-Ads',20,30)">İzlə</button></div>
+  <div class="task"><div><h3>🧩 Offerwall</h3><p>20 reklam / 30 💎</p></div><button onclick="watchAd('Offerwall',20,30)">İzlə</button></div>
+  <div class="task"><div><h3>▶️ YouTube</h3><p>50 video / 15 💎</p></div><button onclick="watchAd('YouTube',50,15)">İzlə</button></div>
+  <div class="task game"><div><h3>🎮 Oyunlar - Pawfect Crush</h3><p>Match-3 • Gündə 3 haqq • 00:00 sıfırlanır<br>Qalan: <b id="playsLeft2">3</b> • Xal: <b id="score">0</b></p></div><button onclick="startGame()">Oyna</button></div>
+  <div id="gameArea" class="card" style="display:none">
+    <h3>Pawfect Crush - Xal: <span id="score2">0</span></h3>
+    <div class="grid" id="grid"></div>
+    <button class="btn" onclick="finishGame()">Oyunu Bitir + Elmas Qazan</button>
+    <p class="small">3 eyni heyvanı yan-yana düz - 100 xal = 10 💎</p>
   </div>
-  <div class="two">
-    <div class="sq"><b>12</b><span>👥 Arkadaşlarım</span><div style="font-size:12px;color:#FFD700;margin-top:4px">+340 💎</div></div>
-    <div class="sq"><b>28</b><span>👥👥 Arkadaşlarımın Arkadaşı</span><div style="font-size:12px;color:#FFD700;margin-top:4px">+180 💎</div></div>
-  </div>
-  <div class="friend"><img src="https://i.pravatar.cc/100?img=12"><div class="n"><b>Ali M.</b><small>2 saat əvvəl</small></div><div class="d">+45 💎</div></div>
-  <div class="friend"><img src="https://i.pravatar.cc/100?img=32"><div class="n"><b>Ayse K.</b><small>5 saat əvvəl</small></div><div class="d">+30 💎</div></div>
-  <div class="friend"><img src="https://i.pravatar.cc/100?img=5"><div class="n"><b>Elvin R.</b><small>Dünən</small></div><div class="d">+25 💎</div></div>
 </div>
 
 <!-- LIDERLER -->
-<div id="lider" class="page"><div class="empty">🏆<br><br>Hələ lider yoxdur<br><small>İlk qazanan sən ol!</small></div></div>
+<div id="lider" class="section">
+  <div class="card"><h3>🏆 Liderlər</h3><p>Hələ heç kim yoxdur. İlk sən ol!</p></div>
+</div>
+
+<!-- YONLENDIRME -->
+<div id="yonlendirme" class="section">
+  <div class="card" style="text-align:center">
+    <h3>👥 Yönləndirmə</h3>
+    <p>Arkadaşını davət et +100 kazan</p>
+    <input id="refInput" readonly value="https://seymur85.github.io/esmincoin/">
+    <button class="btn" onclick="copyRef()">Linki Kopyala</button>
+    <p class="small">Dəvət etdiyin dostlar: <b id="refCount">0</b> nəfər</p>
+  </div>
+</div>
+
+<!-- DAHA FAZLA -->
+<div id="daha" class="section">
+  <div class="card"><h3>⚙️ Daha Fazla</h3><p>Profil, Ayarlar, Dəstək tezliklə...</p></div>
+  <div class="card"><h3>👤 Profil</h3><p id="uname2">@username</p><p>Balans: <span id="balance3">0</span> 💎</p></div>
+</div>
+
+<div class="bottom">
+  <div class="active" onclick="go('esas',this)">🏠<br>Əsas</div>
+  <div onclick="go('kazan',this)">🎁<br>Qazan</div>
+  <div onclick="go('lider',this)">🏆<br>Liderlər</div>
+  <div onclick="go('yonlendirme',this)">👥<br>Yönləndirmə</div>
+  <div onclick="go('daha',this)">💰<br>Daha Fazla</div>
+</div>
 
 <script>
-let balance=1250;
-let currentLevel=1;
-let score=0, moves=0, target=200, maxMoves=20, selected=null;
-let board=[];
-
-function show(id,el){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById(id).classList.add('active'); el.classList.add('active');
-  closeFolder();
+let balance = parseInt(localStorage.getItem('esmin_balance')||'0');
+let plays = parseInt(localStorage.getItem('esmin_plays')||'3');
+let lastDay = localStorage.getItem('esmin_day')||'';
+let today = new Date().toDateString();
+if(lastDay!==today){plays=3;localStorage.setItem('esmin_day',today);localStorage.setItem('esmin_plays','3');}
+let score=0, board=[], sel=null;
+const emojis=['🐶','🐱','🐰','🦊','🐻','🐼'];
+function updateUI(){
+  document.getElementById('balance').innerText=balance;
+  document.getElementById('balance2').innerText=balance;
+  document.getElementById('balance3').innerText=balance;
+  document.getElementById('diamond').innerText=balance;
+  document.getElementById('usd').innerText=(balance*0.0001).toFixed(8);
+  document.getElementById('playsLeft').innerText=plays;
+  document.getElementById('playsLeft2').innerText=plays;
+  document.getElementById('score').innerText=score;
+  document.getElementById('score2').innerText=score;
+  localStorage.setItem('esmin_balance',balance);
+  localStorage.setItem('esmin_plays',plays);
 }
-
-// --- GÜNLÜK HAQQ SİSTEMİ - 00:00 SIFIRLANIR ---
-function getToday(){let d=new Date();return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
-function getPlays(game){
-  let key="plays_"+game+"_"+getToday();
-  return parseInt(localStorage.getItem(key)||"0");
+function go(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.bottom div').forEach(d=>d.classList.remove('active'));
+  if(el) el.classList.add('active');
+  else document.querySelectorAll('.bottom div').forEach(d=>{if(d.innerText.includes('Qazan'))d.classList.add('active')});
 }
-function usePlay(game){
-  let key="plays_"+game+"_"+getToday();
-  let c=getPlays(game)+1; localStorage.setItem(key,c); return c;
+function watchAd(name,limit,reward){
+  let k='esmin_'+name; let c=parseInt(localStorage.getItem(k)||'0');
+  if(c>=limit){alert(name+' üçün bu günkü limit dolub! Sabah 00:00 sıfırlanacaq.');return;}
+  c++; localStorage.setItem(k,c); balance+=reward; updateUI();
+  alert(name+' izləndi! +'+reward+' 💎 ('+c+'/'+limit+')');
 }
-function leftPlays(game){return Math.max(0,3-getPlays(game));}
-function resetIfNewDay(){
-  // Hər gün 00:00-da avtomatik sıfırlanır, çünki açar tarixlə bağlıdır
-  // Köhnə günün açarı işləmir
-}
-
-function openFolder(name){
-  let v=document.getElementById('folderView');
-  let c=document.getElementById('folderContent');
-  v.style.display='block';
-  if(name=='oyunlar'){
-    let left=leftPlays('pawfect');
-    c.innerHTML=`
-    <div class="card"><b>🐶 Pawfect Crush</b><br><small>Pawfect kimi - 3-ü yan-yana gətir, partlat!</small>
-    <div style="margin-top:10px;display:flex;justify-content:space-between"><span>🎮 Qalan haqq: <b style="color:#FFD700">${left} / 3</b></span><span>🕛 Sıfırlanma: 00:00</span></div>
-    <div style="font-size:12px;color:#aaa;margin-top:6px">1 səv. 10💎 • 2 səv. 50💎 • 3 səv. 100💎 • Sonra hər səv. +50💎</div>
-    <button class="btn" onclick="startGame()" ${left<=0?'disabled':''}>${left<=0?'❌ Haqqın bitib - Sabah 00:00-da gəl':'▶ Oyuna Başla'}</button>
-    ${left<=0?'<p style="text-align:center;font-size:13px;color:#ff6b6b;margin-top:8px">Bu günkü 3 haqqın bitdi. Sabah 00:00-da yenidən 3 haqqın olacaq.</p>':''}
-    </div>
-    <div id="gameArea"></div>
-    <div class="card"><b>🎮 Tezliklə gələcək oyunlar</b><br><small>Hər oyun - gündə 3 haqq, 00:00 sıfırlanır</small><br><br>
-    <div class="folder"><b>🐱 Oyun 2 - Tezliklə</b><span>3 haqq / gün</span></div>
-    <div class="folder"><b>🍓 Oyun 3 - Tezliklə</b><span>3 haqq / gün</span></div>
-    </div>`;
-  } else if(name=='youtube'){
-    c.innerHTML=`<div class="card"><b>📺 YouTube</b><br>50 video izlə - 15 💎<br><button class="btn">▶ Video İzlə</button></div>`;
-  } else {
-    c.innerHTML=`<div class="card"><b>📁 ${name}</b><br>20 reklam izlə - 30 💎<br><button class="btn">▶ Reklam İzlə</button></div>`;
-  }
-  window.scrollTo(0,0);
-}
-function closeFolder(){document.getElementById('folderView').style.display='none';}
-
-// --- OYUN MƏNTİQİ ---
-const EMOJIS=['🐶','🐱','🐰','🦊','🐻','🐼'];
-function rewardFor(level){if(level==1)return 10; if(level==2)return 50; return 100+(level-3)*50;}
-function levelConfig(level){
-  if(level==1) return {target:200,moves:20,desc:'Asan'};
-  if(level==2) return {target:500,moves:15,desc:'Orta'};
-  if(level==3) return {target:1000,moves:12,desc:'Çox Çətin'};
-  return {target:1000+(level-3)*300,moves:11,desc:'Daha Çətin'};
-}
-
 function startGame(){
-  if(leftPlays('pawfect')<=0){alert('Haqqın bitib! Sabah 00:00-da gəl.');return;}
-  usePlay('pawfect');
-  currentLevel=1;
-  startLevel();
-  // Haqq sayını yenilə
-  openFolder('oyunlar');
-  // Oyunu yenidən aç ki, sahə görünsün
-  setTimeout(()=>{document.getElementById('gameArea').innerHTML=document.getElementById('gameArea').innerHTML;},10);
-  // Əslində startLevel gameArea-ya yazır, openFolder sildi - yenidən çağır
-  startLevel();
+  if(plays<=0){alert('Bu günkü 3 haqqın bitib! Sabah 00:00 sıfırlanacaq.');return;}
+  plays--; score=0; updateUI();
+  go('kazan'); document.getElementById('gameArea').style.display='block';
+  board=[]; for(let i=0;i<36;i++) board.push(emojis[Math.floor(Math.random()*emojis.length)]);
+  renderBoard();
 }
-function startLevel(){
-  let cfg=levelConfig(currentLevel);
-  score=0; moves=cfg.moves; target=cfg.target;
-  board=[];
-  for(let i=0;i<36;i++) board.push(EMOJIS[Math.floor(Math.random()*EMOJIS.length)]);
-  renderGame();
+function renderBoard(){
+  let g=document.getElementById('grid'); g.innerHTML='';
+  board.forEach((e,i)=>{let d=document.createElement('div');d.className='cell'+(sel===i?' sel':'');d.innerText=e;d.onclick=()=>{if(sel===null)sel=i;else{let t=board[sel];board[sel]=board[i];board[i]=t;sel=null;score+=10;updateUI();}renderBoard();};g.appendChild(d);});
 }
-function renderGame(){
-  let cfg=levelConfig(currentLevel);
-  let left=leftPlays('pawfect');
-  let html=`
-  <div class="game-info">🐶 Pawfect Crush - <b>${currentLevel}. Səviyyə (${cfg.desc})</b><br>Mükafat: <b>${rewardFor(currentLevel)} 💎</b> • Qalan haqq: ${left}/3</div>
-  <div class="hud"><span>🎯 Hədəf: <b>${target}</b></span><span>⭐ Xal: <b id="scoreEl">${score}</b></span><span>🎮 Hərəkət: <b id="movesEl">${moves}</b></span></div>
-  <div id="grid">${board.map((e,i)=>`<div class="cell" onclick="selectCell(${i},this)">${e}</div>`).join('')}</div>
-  <p style="text-align:center;font-size:12px;color:#aaa">2 eyni heyvanı seç - yan-yana gətir, 3-ü düzülsə partlayır!</p>
-  <button class="btn" onclick="openFolder('oyunlar')">❌ Oyundan Çıx</button>`;
-  document.getElementById('gameArea').innerHTML=html;
+function finishGame(){
+  let r=Math.floor(score/100)*10;
+  if(r>0){balance+=r;alert('Təbriklər! '+score+' xal = +'+r+' 💎');}else alert('Xalın az oldu, bir az daha oyna!');
+  document.getElementById('gameArea').style.display='none'; updateUI();
 }
-function selectCell(i,el){
-  if(selected===null){selected=i; el.classList.add('sel'); return;}
-  if(selected===i){selected=null; el.classList.remove('sel'); return;}
-  // Yalnız yan-yana dəyişmək olar
-  let r1=Math.floor(selected/6), c1=selected%6, r2=Math.floor(i/6), c2=i%6;
-  if(Math.abs(r1-r2)+Math.abs(c1-c2)!==1){selected=null; renderGame(); return;}
-  let tmp=board[selected]; board[selected]=board[i]; board[i]=tmp;
-  moves--;
-  // Sadə yoxlama: 3 eyni yan-yana varsa partlat
-  let gained=checkMatches();
-  if(gained==0){
-    // Uyğun gəlmədi, geri qaytar
-    let t2=board[selected]; board[selected]=board[i]; board[i]=t2;
-  } else {
-    score+=gained;
-  }
-  selected=null;
-  if(score>=target){
-    let rew=rewardFor(currentLevel);
-    balance+=rew;
-    document.getElementById('balance').innerText=balance+' Elmas';
-    alert(`🎉 ${currentLevel}. səviyyəni keçdin! +${rew} Elmas qazandın!`);
-    currentLevel++;
-    if(confirm('Növbəti səviyyəyə keçmək istəyirsən? (1 haqq gedir)')){
-      if(leftPlays('pawfect')<=0){alert('Haqqın bitdi! Sabah 00:00-da gəl.'); openFolder('oyunlar'); return;}
-      usePlay('pawfect'); startLevel();
-    } else { openFolder('oyunlar'); }
-    return;
-  }
-  if(moves<=0){
-    alert('😢 Hərəkətin bitdi! Uduzdun. Sabah 00:00-da yenidən 3 haqqın olacaq.');
-    openFolder('oyunlar'); return;
-  }
-  renderGame();
+function copyRef(){let i=document.getElementById('refInput');i.select();document.execCommand('copy');alert('Link kopyalandı!');}
+if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user){
+  let u=Telegram.WebApp.initDataUnsafe.user;
+  let name='@'+(u.username||u.first_name);
+  document.getElementById('uname').innerText=name;
+  document.getElementById('uname2').innerText=name;
+  document.getElementById('refInput').value='https://t.me/EsminCoinBot?start='+u.id;
+  Telegram.WebApp.expand();
 }
-function checkMatches(){
-  let toClear=new Set();
-  // Sətir
-  for(let r=0;r<6;r++) for(let c=0;c<4;c++){
-    let idx=r*6+c;
-    if(board[idx]==board[idx+1] && board[idx]==board[idx+2]){toClear.add(idx);toClear.add(idx+1);toClear.add(idx+2);}
-  }
-  // Sütun
-  for(let c=0;c<6;c++) for(let r=0;r<4;r++){
-    let idx=r*6+c;
-    if(board[idx]==board[idx+6] && board[idx]==board[idx+12]){toClear.add(idx);toClear.add(idx+6);toClear.add(idx+12);}
-  }
-  toClear.forEach(idx=>{board[idx]=EMOJIS[Math.floor(Math.random()*EMOJIS.length)]});
-  return toClear.size*30;
-}
-function copyRef(){
-  let t=document.getElementById('refLink').innerText;
-  navigator.clipboard.writeText(t); alert('Kopyalandı! ✅');
-}
-function sendRef(){
-  let t=document.getElementById('refLink').innerText;
-  window.open('https://t.me/share/url?url='+encodeURIComponent(t)+'&text='+encodeURIComponent('Gəl Elmas qazan! 💎'),' _blank');
-}
+updateUI();
 </script>
 </body>
 </html>
