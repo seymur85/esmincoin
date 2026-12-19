@@ -24,7 +24,7 @@ body { background:#2a1650; color:#fff; font-family:Arial; }
 .barWrap { flex:1; position:relative; height:22px; background:#3a2a5a; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,.2); }
 .barFill { height:100%; width:0%; background:linear-gradient(90deg,#a8ff78,#00c6ff,#7b2fff); transition:width .3s; border-radius:20px; }
 .barText { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; text-shadow:0 1px 2px #000; }
-.page { display:none; flex:1; flex-direction:column; min-height:0; }
+.page { display:none; flex:1; flex-direction:column; min-height:0; overflow-y:auto; }
 .page.active { display:flex; }
 .dailyBtn { width:100%; padding:7px; border:0; border-radius:10px; background:#f5c518; font-weight:900; font-size:12px; margin-bottom:4px; }
 .hint { text-align:center; font-size:10px; color:#ddd; margin-bottom:4px; }
@@ -45,6 +45,13 @@ body { background:#2a1650; color:#fff; font-family:Arial; }
 .btn { width:100%; padding:10px; border:0; border-radius:10px; background:#f5c518; font-weight:900; margin-top:8px; font-size:13px; }
 .btn.off { background:#555 !important; color:#aaa !important; opacity:.7; }
 .adCount { font-size:16px; font-weight:900; margin:8px 0; color:#f5c518; }
+.videoGrid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:8px; }
+.videoCard { background:#1a0b33; border:1px solid #444; border-radius:12px; padding:10px 8px; text-align:center; }
+.videoCard .yt { font-size:28px; }
+.videoCard .vTitle { font-size:11px; font-weight:800; margin:4px 0; line-height:1.3; min-height:28px; }
+.videoCard .vMeta { font-size:11px; color:#f5c518; font-weight:800; margin:2px 0; }
+.videoCard .vBtn { width:100%; padding:8px 2px; border:0; border-radius:8px; background:#f5c518; font-weight:900; font-size:11px; margin-top:6px; }
+.videoCard .vBtn.off { background:#555; color:#aaa; }
 .row { display:flex; justify-content:space-between; padding:8px; background:rgba(0,0,0,.35); border-radius:8px; margin:4px 0; font-size:13px; }
 .row b { color:#f5c518; }
 input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; background:#000; color:#fff; margin-top:6px; font-size:12px; }
@@ -69,6 +76,14 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .petCard .lvlTxt { color:#f5c518; font-size:12px; font-weight:900; margin-top:4px; }
 .petCard .nameTxt { color:#fff; font-size:11px; font-weight:700; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .petCard.locked .lvlTxt { color:#d4a017; }
+.videoModal { display:none; position:fixed; inset:0; background:#000; z-index:20000; flex-direction:column; padding:12px; }
+.videoModal.open { display:flex; }
+.videoModal iframe { width:100%; height:240px; border:0; border-radius:12px; background:#000; }
+.vTimer { text-align:center; font-size:36px; font-weight:900; color:#f5c518; margin:10px 0; }
+.vClaim { padding:12px; border:0; border-radius:12px; font-weight:900; font-size:15px; }
+.vClaim.off { background:#555; color:#aaa; }
+.vClaim.on { background:#22c55e; color:#fff; }
+.vClose { padding:10px; border:0; border-radius:10px; background:#333; color:#fff; font-weight:800; margin-top:8px; }
 </style>
 </head>
 <body>
@@ -95,7 +110,8 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 </div>
 </div>
 <div id="p-qazan" class="page">
-<div class="card"><h3>🎁 Kazan</h3><p>Reklam izle, elmas kazan</p><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn off" id="adBtn" disabled>📺 Reklam Yoxdur</button><p id="adMsg"></p></div>
+<div class="card"><h3>🎁 Kazan - Video İzle</h3><p>YouTube videosu izle, elmas kazan</p><div class="adCount">Günlük <span id="adCount">0</span>/20</div></div>
+<div class="videoGrid" id="videoGrid"></div>
 </div>
 <div id="p-lider" class="page">
 <div class="card"><h3>🏆 Liderler</h3></div>
@@ -123,12 +139,30 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="unlockedText"><span id="unlockedCount">1</span>/1000 açıldı</div>
 <div class="petGrid" id="petList"></div>
 </div>
+<div class="videoModal" id="videoModal">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3 id="vModalTitle">Video</h3><button class="closeBtn" onclick="closeVideo(false)">✕</button></div>
+<div id="vFrameWrap" style="margin-top:10px"></div>
+<div class="vTimer" id="vTimer">20</div>
+<p style="text-align:center;font-size:12px" id="vHint">Videonu tam izle, ödülü al</p>
+<button class="vClaim off" id="vClaimBtn" onclick="claimVideo()" disabled>⏳ Bekle...</button>
+<button class="vClose" onclick="closeVideo(false)">Bağla - Ödül Yoxdur</button>
+</div>
 <script>
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
 let adsToday = 0;
-let adReady = false;
 let loaded = false;
+let videos = [
+  {id:'dQw4w9WgXcQ', title:'Video 1 - Müzik', sec:5, reward:30},
+  {id:'LXb3EKWsInQ', title:'Video 2 - Eğlence', sec:20, reward:30},
+  {id:'kJQP7kiw5Fk', title:'Video 3 - Müzik', sec:5, reward:30},
+  {id:'RgKAFK5djSk', title:'Video 4 - Eğlence', sec:20, reward:30},
+  {id:'9bZkp7q19f0', title:'Video 5 - Müzik', sec:5, reward:30},
+  {id:'eKFTSSKCzWA', title:'Video 6 - Eğlence', sec:20, reward:30}
+];
+let currentVideo = null;
+let vLeft = 0;
+let vInt = null;
 let baseEmojis = ['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 let baseNames = ['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 let tierNames = ['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -164,9 +198,7 @@ function getStartLevel() {
 }
 function save() {
   if (!loaded) return;
-  try {
-    localStorage.setItem('esmin_save', JSON.stringify({bal:Math.floor(bal), dia, lvl, xp, unlocked, cells: cells.map(c=>parseInt(c.dataset.level||0))}));
-  } catch(e){}
+  try { localStorage.setItem('esmin_save', JSON.stringify({bal:Math.floor(bal), dia, lvl, xp, unlocked, cells: cells.map(c=>parseInt(c.dataset.level||0))})); } catch(e){}
 }
 function load() {
   try {
@@ -189,30 +221,67 @@ function checkMidnight() {
     localStorage.setItem('adsDate', today);
     localStorage.setItem('adsCount', '0');
     adsToday = 0;
-    document.getElementById('adMsg').textContent = '';
     checkDaily();
+    renderVideos();
     update();
   }
-  if (localStorage.getItem('dailyDate') != today && document.getElementById('dailyBtn').disabled) {
-    checkDaily();
-    update();
-  }
+  if (localStorage.getItem('dailyDate') != today && document.getElementById('dailyBtn').disabled) { checkDaily(); update(); }
 }
-function setAdBtn() {
-  let adBtn = document.getElementById('adBtn');
-  if (adsToday >= 20) {
-    adBtn.textContent = '✅ Günlük Limit Doldu - Yarın 00:00';
-    adBtn.classList.add('off');
-    adBtn.disabled = true;
-  } else if (!adReady) {
-    adBtn.textContent = '📺 Reklam Yoxdur';
-    adBtn.classList.add('off');
-    adBtn.disabled = true;
-  } else {
-    adBtn.textContent = '▶️ Reklamı İzle +30 Elmas';
-    adBtn.classList.remove('off');
-    adBtn.disabled = false;
-  }
+function renderVideos() {
+  let wrap = document.getElementById('videoGrid');
+  wrap.innerHTML = '';
+  videos.forEach((v, idx) => {
+    let div = document.createElement('div');
+    div.className = 'videoCard';
+    let off = adsToday >= 20;
+    div.innerHTML = '<div class="yt">▶️ 📺</div><div class="vTitle">' + v.title + '</div><div class="vMeta">⏱ ' + v.sec + ' sec</div><div class="vMeta">💎 +' + v.reward + ' Elmas</div><button class="vBtn' + (off ? ' off' : '') + '" ' + (off ? 'disabled' : '') + ' onclick="openVideo(' + idx + ')">' + (off ? 'Limit Doldu' : 'Videoya Bax') + '</button>';
+    wrap.appendChild(div);
+  });
+}
+function openVideo(idx) {
+  if (adsToday >= 20) return;
+  currentVideo = videos[idx];
+  vLeft = currentVideo.sec;
+  document.getElementById('vModalTitle').textContent = currentVideo.title;
+  document.getElementById('vFrameWrap').innerHTML = '<iframe src="https://www.youtube.com/embed/' + currentVideo.id + '?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+  document.getElementById('vTimer').textContent = vLeft;
+  document.getElementById('vHint').textContent = 'Videonu tam izle, ödülü al';
+  let btn = document.getElementById('vClaimBtn');
+  btn.textContent = '⏳ Bekle... ' + vLeft;
+  btn.className = 'vClaim off';
+  btn.disabled = true;
+  document.getElementById('videoModal').classList.add('open');
+  clearInterval(vInt);
+  vInt = setInterval(() => {
+    vLeft--;
+    document.getElementById('vTimer').textContent = vLeft;
+    if (vLeft > 0) { btn.textContent = '⏳ Bekle... ' + vLeft; }
+    else {
+      clearInterval(vInt);
+      btn.textContent = '✅ Ödülü Al +' + currentVideo.reward + ' Elmas';
+      btn.className = 'vClaim on';
+      btn.disabled = false;
+      document.getElementById('vHint').textContent = 'Video bitti, ödülü al!';
+    }
+  }, 1000);
+}
+function closeVideo(gotReward) {
+  clearInterval(vInt);
+  document.getElementById('vFrameWrap').innerHTML = '';
+  document.getElementById('videoModal').classList.remove('open');
+  currentVideo = null;
+}
+function claimVideo() {
+  if (vLeft > 0 || !currentVideo) return;
+  clearInterval(vInt);
+  document.getElementById('vFrameWrap').innerHTML = '';
+  document.getElementById('videoModal').classList.remove('open');
+  adsToday++;
+  localStorage.setItem('adsCount', adsToday.toString());
+  dia += currentVideo.reward;
+  currentVideo = null;
+  renderVideos();
+  update();
 }
 function openPets() {
   let list = document.getElementById('petList');
@@ -355,7 +424,6 @@ function update() {
   document.getElementById('barNeed').textContent = xpNeed;
   document.getElementById('barFill').style.width = (xp / xpNeed * 100) + '%';
   document.getElementById('adCount').textContent = adsToday;
-  setAdBtn();
   let price = getCurrentPrice();
   let buyBtn = document.getElementById('buyBtn');
   let petBtn = document.getElementById('petBtn');
@@ -371,6 +439,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 load();
 loadAds();
 checkDaily();
+renderVideos();
 update();
 setInterval(() => {
   checkMidnight();
