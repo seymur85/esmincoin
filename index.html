@@ -54,6 +54,8 @@ body { background:#2a1650; color:#fff; font-family:Arial; }
 .folderEmpty p { color:#aaa; font-size:12px; margin:8px 0; line-height:1.5; }
 .folderEmpty button { padding:9px 18px; border:0; border-radius:10px; background:#f5c518; font-weight:900; font-size:12px; margin-top:6px; }
 .folderEmpty .refreshTime { font-size:11px; color:#888; margin-top:8px; }
+.folderLimit { text-align:center; font-size:14px; font-weight:900; color:#f5c518; margin:6px 0; }
+.folderReward { text-align:center; font-size:12px; color:#fff; margin-bottom:6px; }
 .row { display:flex; justify-content:space-between; padding:8px; background:rgba(0,0,0,.35); border-radius:8px; margin:4px 0; font-size:13px; }
 .row b { color:#f5c518; }
 input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; background:#000; color:#fff; margin-top:6px; font-size:12px; }
@@ -134,9 +136,9 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="leaderMonth">🏆 Bu ayın liderləri • Sıfırlanma: <b id="resetDate">Ayın 1-i 00:00</b></div>
 <div class="leaderTop">
 <div class="leaderTopCrown">👑</div>
-<div class="leaderTopCircle" id="topAvatar">👤</div>
-<div class="leaderTopName" id="topName">@oyuncu_1</div>
-<div class="leaderTopDia">💎 <span id="topDia">12.500</span></div>
+<div class="leaderTopCircle" id="topAvatar">🏆</div>
+<div class="leaderTopName" id="topName">Bu ay hələ lider yoxdur</div>
+<div class="leaderTopDia">💎 <span id="topDia">0</span></div>
 </div>
 <div class="leaderList" id="leaderList"></div>
 </div>
@@ -165,15 +167,25 @@ let unlocked = [1];
 let adsToday = 0;
 let adReady = false;
 let loaded = false;
-let leaders = [
-  { name:'@oyuncu_1', dia:12500, emoji:'👤', photo:'' },
-  { name:'@oyuncu_2', dia:9500, emoji:'👤', photo:'' },
-  { name:'@oyuncu_3', dia:8200, emoji:'👤', photo:'' },
-  { name:'@oyuncu_4', dia:6500, emoji:'👤', photo:'' },
-  { name:'@oyuncu_5', dia:5400, emoji:'👤', photo:'' },
-  { name:'@oyuncu_6', dia:3200, emoji:'👤', photo:'' },
-  { name:'@oyuncu_7', dia:1800, emoji:'👤', photo:'' }
-];
+let leaders = [];
+// QAZAN - HER PAPKAYA AYRI LIMIT + ELMAS
+let folderConfig = {
+  monetag: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
+  aads: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
+  offer: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
+  youtube: { limit:50, reward:15, label:'Video', unit:'video' }
+};
+let folderCounts = { monetag:0, aads:0, offer:0, youtube:0 };
+function loadFolderCounts() {
+  let today = new Date().toDateString();
+  if (localStorage.getItem('folderDate') != today) {
+    localStorage.setItem('folderDate', today);
+    folderCounts = { monetag:0, aads:0, offer:0, youtube:0 };
+    try { localStorage.setItem('folderCounts', JSON.stringify(folderCounts)); } catch(e){}
+  } else {
+    try { folderCounts = JSON.parse(localStorage.getItem('folderCounts') || '{"monetag":0,"aads":0,"offer":0,"youtube":0}'); } catch(e){}
+  }
+}
 function getCurrentMonthKey() {
   let d = new Date();
   return d.getFullYear() + '-' + (d.getMonth()+1);
@@ -192,9 +204,7 @@ function checkMonthlyReset() {
     let saved = localStorage.getItem('esmin_leader_month');
     if (!saved) { localStorage.setItem('esmin_leader_month', key); return; }
     if (saved !== key) {
-      // AY DEYISDI - AYIN 1-i 00:00 - SIFIRLA
       localStorage.setItem('esmin_leader_month', key);
-      localStorage.setItem('esmin_leader_reset', new Date().toLocaleString());
       leaders = [];
       try { localStorage.removeItem('esmin_leaders'); } catch(e){}
     }
@@ -287,9 +297,10 @@ function checkMidnight() {
     update();
   }
   if (localStorage.getItem('dailyDate') != today && document.getElementById('dailyBtn').disabled) { checkDaily(); update(); }
-  // Ay deyisibse liderleri de yoxla
+  loadFolderCounts();
   checkMonthlyReset();
   renderLeaders();
+  renderAllFolders();
 }
 function setAdBtn() {
   let adBtn = document.getElementById('adBtn');
@@ -330,9 +341,13 @@ function refreshFolder(name) {
 }
 function renderFolder(name) {
   let wrap = document.getElementById('content-' + name);
+  let cfg = folderConfig[name];
+  let cnt = folderCounts[name] || 0;
   let rt = '';
   try { rt = localStorage.getItem('esmin_refresh') || ''; } catch(e){}
-  wrap.innerHTML = '<div class="folderEmpty"><div class="big">📁</div><p>Hələ ' + folderNames[name] + ' qoşulmayıb<br>Pul verməyən reklam yüklənmir</p><button onclick="refreshFolder(\'' + name + '\')">🔄 Yenilə</button><div class="refreshTime">Son yeniləmə: ' + (rt || '—') + '</div></div>';
+  let btnTxt = cnt >= cfg.limit ? '✅ Günlük Limit Doldu' : '📺 Reklam Yoxdur';
+  if (name=='youtube') btnTxt = cnt >= cfg.limit ? '✅ Günlük Limit Doldu' : '▶️ Video Yoxdur';
+  wrap.innerHTML = '<div class="folderEmpty"><div class="big">📁</div><div class="folderLimit">Günlük '+cnt+'/'+cfg.limit+' '+cfg.unit+'</div><div class="folderReward">Hər '+cfg.unit+' +'+cfg.reward+' Elmas 💎</div><p>Hələ ' + folderNames[name] + ' qoşulmayıb<br>Pul verməyən reklam yüklənmir</p><button class="btn off" disabled style="width:auto;padding:9px 18px;">'+btnTxt+'</button><br><button onclick="refreshFolder(\'' + name + '\')">🔄 Yenilə</button><div class="refreshTime">Son yeniləmə: ' + (rt || '—') + '</div></div>';
 }
 function renderAllFolders() {
   ['monetag','aads','offer','youtube'].forEach(n => {
@@ -510,6 +525,7 @@ window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 load();
 loadAds();
+loadFolderCounts();
 checkDaily();
 checkMonthlyReset();
 update();
