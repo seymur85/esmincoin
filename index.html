@@ -65,18 +65,18 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .nav button.active { color:#fff; }
 .xpPop { position:fixed; z-index:9999; font-weight:900; color:#7CFF00; font-size:18px; text-shadow:0 2px 4px #000; pointer-events:none; animation:pop 1s forwards; }
 @keyframes pop { 0%{opacity:1; transform:translate(-50%,0);} 100%{opacity:0; transform:translate(-50%,-40px);} }
-.modal { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#5b2ee5,#1a0b33); z-index:10000; flex-direction:column; padding:14px 12px 10px; }
+.modal { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#5b2ee5,#1a0b33); z-index:10000; flex-direction:column; padding:14px 10px 10px; }
 .modal.open { display:flex; }
 .modalTop { display:flex; justify-content:space-between; align-items:center; }
 .modalTop h3 { font-size:22px; font-weight:900; text-align:center; flex:1; }
 .closeBtn { background:#fff; color:#000; border:0; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:16px; }
 .unlockedText { text-align:center; font-size:18px; margin:6px 0 12px; color:#fff; }
-.petGrid { display:grid !important; grid-template-columns:repeat(4,1fr) !important; gap:6px; flex:1; width:100%; overflow-y:auto; padding-bottom:8px; align-content:start; }
-.petCard { background:#2a7ad1; border-radius:12px; padding:8px 2px 7px; text-align:center; display:flex !important; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100% !important; height:auto; aspect-ratio:0.85; min-height:0; }
+.petGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; width:100%; overflow-y:auto; flex:1; padding-bottom:8px; align-content:start; }
+.petCard { background:#2a7ad1; border-radius:14px; padding:8px 2px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%; min-height:88px; }
 .petCard.locked { background:#1a0b33; opacity:.95; }
-.petCard.final { background:linear-gradient(180deg,#ff0000,#7b0000) !important; border:2px solid #f5c518; }
-.petCard .emoji { font-size:24px; line-height:1; }
-.petCard .q { font-size:24px; color:#ff2222; font-weight:900; line-height:1; }
+.petCard.final { background:linear-gradient(180deg,#ff0000,#7b0000); border:2px solid #f5c518; }
+.petCard .emoji { font-size:26px; line-height:1; }
+.petCard .q { font-size:26px; color:#ff2222; font-weight:900; line-height:1; }
 .petCard .lvlTxt { color:#f5c518; font-size:10px; font-weight:900; }
 .petCard .nameTxt { color:#fff; font-size:9px; font-weight:700; line-height:1.1; max-width:100%; overflow:hidden; }
 .petCard.locked .lvlTxt { color:#d4a017; }
