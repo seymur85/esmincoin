@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -30,12 +30,13 @@ body { background:#2a1650; color:#fff; font-family:Arial; }
 .cell.has { background:#1a1a1a; }
 .cell.dragOver { border:2px solid #f5c518; box-shadow:inset 0 0 10px #f5c518; }
 .ghost { position:fixed; z-index:9999; pointer-events:none; width:60px; height:60px; background:#1a1a1a; border:2px solid #f5c518; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:28px; transform:translate(-50%,-50%); }
-.actions { display:flex; gap:8px; margin:6px 0 6px; }
-.actions button { flex:1; padding:10px; border:0; border-radius:12px; font-weight:900; font-size:13px; }
+.actions { display:flex; gap:6px; margin:6px 0 6px; }
+.actions button { flex:1; padding:10px 2px; border:0; border-radius:12px; font-weight:900; font-size:12px; }
 .buy { background:#22c55e; color:#fff; }
 .buy.disabled { background:#555; color:#aaa; opacity:.7; }
 .sell { background:#ef4444; color:#fff; }
 .sell.dragOver { background:#ff0000; box-shadow:0 0 12px #ff0000; }
+.petBtn { background:#f5c518; color:#000; }
 .card { background:rgba(0,0,0,.35); border-radius:12px; padding:10px; margin:6px 0; text-align:center; font-size:13px; }
 .btn { width:100%; padding:10px; border:0; border-radius:10px; background:#f5c518; font-weight:900; margin-top:8px; font-size:13px; }
 .btn2 { background:#222; color:#fff; }
@@ -48,6 +49,19 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .nav button.active { color:#fff; }
 .xpPop { position:fixed; z-index:9999; font-weight:900; color:#7CFF00; font-size:18px; text-shadow:0 2px 4px #000; pointer-events:none; animation:pop 1s forwards; }
 @keyframes pop { 0%{opacity:1; transform:translate(-50%,0);} 100%{opacity:0; transform:translate(-50%,-40px);} }
+.modal { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#5b2ee5,#1a0b33); z-index:10000; flex-direction:column; padding:14px 12px 10px; }
+.modal.open { display:flex; }
+.modalTop { display:flex; justify-content:space-between; align-items:center; }
+.modalTop h3 { font-size:22px; font-weight:900; text-align:center; flex:1; }
+.closeBtn { background:#fff; color:#000; border:0; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:16px; }
+.unlockedText { text-align:center; font-size:18px; margin:6px 0 12px; color:#fff; }
+.petGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; overflow-y:auto; flex:1; align-content:start; padding-bottom:10px; }
+.petCard { background:#2a7ad1; border-radius:14px; padding:10px 2px 8px; text-align:center; }
+.petCard.locked { background:#1a0b33; opacity:.9; }
+.petCard .emoji { font-size:28px; line-height:1; }
+.petCard .q { font-size:28px; color:#ff2222; font-weight:900; line-height:1; }
+.petCard .lvlTxt { color:#f5c518; font-size:11px; font-weight:900; margin-top:4px; }
+.petCard.locked .lvlTxt { color:#d4a017; }
 </style>
 </head>
 <body>
@@ -57,22 +71,23 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="bal">💰 <b id="bal">0</b> | 💎 <b id="dia">0</b></div>
 </div>
 <div class="lvlBox">
-<div class="lvlNum">Lvl <span id="lvl">1</span></div>
+<div class="lvlNum">Seviye <span id="lvl">1</span></div>
 <div class="barWrap"><div class="barFill" id="barFill"></div><div class="barText"><span id="barNow">0</span>/<span id="barNeed">1000</span></div></div>
-<div class="per">🪙 +<span id="per30">0</span>/30s</div>
+<div class="per">🪙 +<span id="per30">0</span>/30sn</div>
 </div>
 <div id="p-esas" class="page active">
-<button class="dailyBtn" id="dailyBtn" onclick="daily()">🎁 Günlük Bonus +100 Coin</button>
-<div class="hint">İlk dəfə yeni heyvana keçəndə +100 XP</div>
+<button class="dailyBtn" id="dailyBtn" onclick="daily()">🎁 Günlük Bonus +100 Jeton</button>
+<div class="hint">İlk kez yeni hayvana geçince +100 XP</div>
 <div class="grid" id="grid"></div>
 <div class="actions">
-<button class="buy" id="buyBtn" onclick="buyAnimal()">SATIN ALMAK</button>
-<button class="sell" id="sellBtn">SİL</button>
+<button class="buy" id="buyBtn" onclick="buyAnimal()">AL</button>
+<button class="sell" id="sellBtn">SAT</button>
+<button class="petBtn" id="petBtn" onclick="openPets()">🐶 HAYVAN</button>
 </div>
 </div>
 <div id="p-qazan" class="page">
-<div class="card"><h3>🎁 Qazan</h3><p>Reklam izle, elmas qazan</p><button class="btn" onclick="watchAd()">▶️ Reklami Izle +10 Elmas</button><p id="adMsg"></p></div>
-<div class="card"><h3>Gunluk Bonus</h3><button class="btn btn2" onclick="daily()">+100 Al</button></div>
+<div class="card"><h3>🎁 Kazan</h3><p>Reklam izle, elmas kazan</p><button class="btn" onclick="watchAd()">▶️ Reklamı İzle +10 Elmas</button><p id="adMsg"></p></div>
+<div class="card"><h3>Günlük Bonus</h3><button class="btn btn2" onclick="daily()">+100 Al</button></div>
 </div>
 <div id="p-lider" class="page">
 <div class="card"><h3>🏆 Liderler</h3></div>
@@ -82,26 +97,46 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="row"><span>4. Sen</span><b id="myScore">0</b></div>
 </div>
 <div id="p-yon" class="page">
-<div class="card"><h3>👥 Yonlendirme</h3><p>Dostunu devet et +100 qazan</p><input readonly value="https://seymur85.github.io/esmincoin/"><button class="btn" onclick="copyLink()">Linki Kopyala</button><p id="copyMsg"></p></div>
+<div class="card"><h3>👥 Yönlendirme</h3><p>Arkadaşını davet et +100 kazan</p><input readonly value="https://seymur85.github.io/esmincoin/"><button class="btn" onclick="copyLink()">Linki Kopyala</button><p id="copyMsg"></p></div>
 </div>
 <div id="p-daha" class="page">
-<div class="card"><h3>⋯ Daha Fazla</h3><p>Para Cekme tezlikle</p><button class="btn btn2" onclick="alert('Tezlikle')">Para Cekme</button></div>
+<div class="card"><h3>⋯ Daha Fazla</h3><p>Para Çekme yakında</p><button class="btn btn2" onclick="alert('Yakında')">Para Çekme</button></div>
 </div>
 <div class="nav">
-<button class="active" onclick="go('esas',this)"><span>🏠</span>Əsas</button>
-<button onclick="go('qazan',this)"><span>🎁</span>Qazan</button>
-<button onclick="go('lider',this)"><span>🏆</span>Liderlər</button>
-<button onclick="go('yon',this)"><span>👥</span>Yönləndirmə</button>
+<button class="active" onclick="go('esas',this)"><span>🏠</span>Ana</button>
+<button onclick="go('qazan',this)"><span>🎁</span>Kazan</button>
+<button onclick="go('lider',this)"><span>🏆</span>Liderler</button>
+<button onclick="go('yon',this)"><span>👥</span>Yönlendirme</button>
 <button onclick="go('daha',this)"><span>💰</span>Daha Fazla</button>
 </div>
+</div>
+<div class="modal" id="petModal">
+<div class="modalTop"><div style="width:32px"></div><h3>📖 Hayvan Koleksiyonu</h3><button class="closeBtn" onclick="closePets()">✕</button></div>
+<div class="unlockedText"><span id="unlockedCount">1</span>/50 açıldı</div>
+<div class="petGrid" id="petList"></div>
 </div>
 <script>
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
-let levelPets = {1:'🐶',2:'🐱',3:'🐰',4:'🦊',5:'🐻',6:'🐼',7:'🦁',8:'🐯',9:'🐨',10:'🐵'};
-let priceMap = {1:100,2:2000,3:5000,4:10000,5:20000,6:80000,7:100000,8:150000,9:250000,10:500000};
-let earnMap = {1:100,2:200,3:350,4:500,5:700,6:1000,7:1500,8:2000,9:3000,10:5000};
-let maxLevel = 10;
+let petEmojis = ['','🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐆','🐅','🦒'];
+let levelPets = {};
+let priceMap = {};
+let earnMap = {};
+for (let i = 1; i <= 50; i++) {
+  levelPets[i] = petEmojis[i];
+  if (i==1) { priceMap[i]=100; earnMap[i]=100; }
+  else if (i==2) { priceMap[i]=2000; earnMap[i]=200; }
+  else if (i==3) { priceMap[i]=5000; earnMap[i]=350; }
+  else if (i==4) { priceMap[i]=10000; earnMap[i]=500; }
+  else if (i==5) { priceMap[i]=20000; earnMap[i]=700; }
+  else if (i==6) { priceMap[i]=80000; earnMap[i]=1000; }
+  else if (i==7) { priceMap[i]=100000; earnMap[i]=1500; }
+  else if (i==8) { priceMap[i]=200000; earnMap[i]=2000; }
+  else if (i==9) { priceMap[i]=250000; earnMap[i]=3000; }
+  else if (i==10) { priceMap[i]=500000; earnMap[i]=5000; }
+  else { priceMap[i]=500000 + (i-10)*250000; earnMap[i]=5000 + (i-10)*1000; }
+}
+let maxLevel = 50;
 let grid = document.getElementById('grid');
 let cells = [];
 function save() {
@@ -116,6 +151,21 @@ function load() {
     if (s.cells) s.cells.forEach((lv, i) => { if (cells[i] && lv>0) setCell(cells[i], lv); });
   } catch(e){}
 }
+function openPets() {
+  let list = document.getElementById('petList');
+  list.innerHTML = '';
+  document.getElementById('unlockedCount').textContent = unlocked.length;
+  for (let i = 1; i <= 50; i++) {
+    let isOpen = unlocked.includes(i);
+    let div = document.createElement('div');
+    div.className = 'petCard' + (isOpen ? '' : ' locked');
+    if (isOpen) div.innerHTML = '<div class="emoji">' + levelPets[i] + '</div><div class="lvlTxt">Seviye ' + i + '</div>';
+    else div.innerHTML = '<div class="q">?</div><div class="lvlTxt">Seviye ' + i + '</div>';
+    list.appendChild(div);
+  }
+  document.getElementById('petModal').classList.add('open');
+}
+function closePets() { document.getElementById('petModal').classList.remove('open'); }
 let dragCell = null, ghost = null, isDragging = false;
 for (let i = 0; i < 16; i++) {
   let d = document.createElement('div');
@@ -183,7 +233,7 @@ function addXp(amount, x, y) {
   if (x && y) {
     let p = document.createElement('div');
     p.className = 'xpPop';
-    p.textContent = 'Yeni Heyvan! +' + amount + ' XP';
+    p.textContent = 'Yeni Hayvan! +' + amount + ' XP';
     p.style.left = x + 'px'; p.style.top = y + 'px';
     document.body.appendChild(p);
     setTimeout(() => p.remove(), 1200);
@@ -193,7 +243,7 @@ function addXp(amount, x, y) {
 function setCell(cell, level) {
   cell.dataset.level = level;
   if (level == 0) { cell.classList.remove('has'); cell.innerHTML = '+'; }
-  else { cell.classList.add('has'); cell.innerHTML = levelPets[level] + '<small>Lvl ' + level + ' • ' + priceMap[level] + '</small>'; }
+  else { cell.classList.add('has'); cell.innerHTML = levelPets[level] + '<small>Seviye ' + level + ' • ' + priceMap[level] + '</small>'; }
 }
 function getStartLevel() { let s = 1 + Math.floor((lvl - 1) / 5); if (s > maxLevel) s = maxLevel; return s; }
 function getCurrentPrice() { return priceMap[getStartLevel()]; }
@@ -226,12 +276,12 @@ function checkDaily() {
   let today = new Date().toDateString();
   let btn = document.getElementById('dailyBtn');
   if (localStorage.getItem('dailyDate') == today) {
-    btn.textContent = '🎁 Günlük Bonus Alındı - Sabah 00:00';
+    btn.textContent = '🎁 Günlük Bonus Alındı - Yarın 00:00';
     btn.style.background = '#555';
     btn.style.color = '#aaa';
     btn.disabled = true;
   } else {
-    btn.textContent = '🎁 Günlük Bonus +100 Coin';
+    btn.textContent = '🎁 Günlük Bonus +100 Jeton';
     btn.style.background = '#f5c518';
     btn.style.color = '#000';
     btn.disabled = false;
@@ -248,16 +298,19 @@ function update() {
   document.getElementById('barFill').style.width = (xp / xpNeed * 100) + '%';
   let price = getCurrentPrice();
   let buyBtn = document.getElementById('buyBtn');
-  if (bal >= price) { buyBtn.textContent = '✅ AL - ' + price + ' Coin'; buyBtn.classList.remove('disabled'); buyBtn.disabled = false; }
-  else { buyBtn.textContent = '🔒 AL - ' + price + ' Coin'; buyBtn.classList.add('disabled'); buyBtn.disabled = true; }
+  let petBtn = document.getElementById('petBtn');
+  let pet = levelPets[getStartLevel()];
+  if (bal >= price) { buyBtn.textContent = '✅ AL - ' + price + ' Jeton'; buyBtn.classList.remove('disabled'); buyBtn.disabled = false; }
+  else { buyBtn.textContent = '🔒 AL - ' + price + ' Jeton'; buyBtn.classList.add('disabled'); buyBtn.disabled = true; }
+  petBtn.textContent = pet + ' HAYVAN';
   save();
 }
 setInterval(() => {
   let per30 = calcPer30();
   if (per30 > 0) { bal += per30 / 30; update(); } else { update(); }
 }, 1000);
-function watchAd() { document.getElementById('adMsg').textContent = 'Reklam izlenir...'; setTimeout(() => { dia += 10; update(); document.getElementById('adMsg').textContent = '+10 Elmas qazandin'; }, 1500); }
-function copyLink() { navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent = 'Kopyalandi!'; }
+function watchAd() { document.getElementById('adMsg').textContent = 'Reklam izleniyor...'; setTimeout(() => { dia += 10; update(); document.getElementById('adMsg').textContent = '+10 Elmas kazandın'; }, 1500); }
+function copyLink() { navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent = 'Kopyalandı!'; }
 function go(id, btn) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('p-' + id).classList.add('active'); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
 load();
 checkDaily();
