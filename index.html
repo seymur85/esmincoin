@@ -69,12 +69,6 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .petCard .lvlTxt { color:#f5c518; font-size:12px; font-weight:900; margin-top:4px; }
 .petCard .nameTxt { color:#fff; font-size:11px; font-weight:700; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .petCard.locked .lvlTxt { color:#d4a017; }
-.adModal { display:none; position:fixed; inset:0; background:#000; z-index:20000; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; }
-.adModal.open { display:flex; }
-.adModal .adTimer { font-size:48px; font-weight:900; color:#f5c518; margin:10px 0; }
-.adModal .adClose { padding:12px 24px; border:0; border-radius:12px; font-weight:900; font-size:15px; margin-top:16px; }
-.adModal .adClose.off { background:#555; color:#aaa; }
-.adModal .adClose.on { background:#22c55e; color:#fff; }
 </style>
 </head>
 <body>
@@ -101,7 +95,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 </div>
 </div>
 <div id="p-qazan" class="page">
-<div class="card"><h3>🎁 Kazan</h3><p>Reklam izle, elmas kazan</p><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn" id="adBtn" onclick="watchAd()">▶️ Reklamı İzle +30 Elmas</button><p id="adMsg"></p></div>
+<div class="card"><h3>🎁 Kazan</h3><p>Reklam izle, elmas kazan</p><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn off" id="adBtn" disabled>📺 Reklam Yoxdur</button><p id="adMsg"></p></div>
 </div>
 <div id="p-lider" class="page">
 <div class="card"><h3>🏆 Liderler</h3></div>
@@ -129,17 +123,11 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="unlockedText"><span id="unlockedCount">1</span>/1000 açıldı</div>
 <div class="petGrid" id="petList"></div>
 </div>
-<div class="adModal" id="adModal">
-<div style="font-size:50px">📺</div><h2>Reklam</h2><p id="adModalTxt">Reklam izleniyor, kapatma...</p><div class="adTimer" id="adTimer">15</div><p>15 saniye tam izle, +30 Elmas al</p><button class="adClose off" id="adCloseBtn" onclick="closeAd()" disabled>⏳ Bekle...</button>
-</div>
 <script>
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
 let adsToday = 0;
-let adWatching = false;
-let adReady = true;
-let adTimerInt = null;
-let adSecondsLeft = 15;
+let adReady = false;
 let baseEmojis = ['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 let baseNames = ['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 let tierNames = ['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -213,10 +201,6 @@ function setAdBtn() {
     adBtn.disabled = true;
   } else if (!adReady) {
     adBtn.textContent = '📺 Reklam Yoxdur';
-    adBtn.classList.add('off');
-    adBtn.disabled = true;
-  } else if (adWatching) {
-    adBtn.textContent = '⏳ Reklam İzleniyor...';
     adBtn.classList.add('off');
     adBtn.disabled = true;
   } else {
@@ -382,44 +366,6 @@ setInterval(() => {
   if (per30 > 0) { bal += per30 / 30; }
   update();
 }, 1000);
-function watchAd() {
-  if (adsToday >= 20 || adWatching || !adReady) {
-    document.getElementById('adMsg').textContent = 'Reklam yoxdur';
-    return;
-  }
-  adWatching = true;
-  setAdBtn();
-  adSecondsLeft = 15;
-  document.getElementById('adTimer').textContent = '15';
-  document.getElementById('adModalTxt').textContent = 'Reklam izleniyor, kapatma...';
-  let closeBtn = document.getElementById('adCloseBtn');
-  closeBtn.textContent = '⏳ Bekle...';
-  closeBtn.className = 'adClose off';
-  closeBtn.disabled = true;
-  document.getElementById('adModal').classList.add('open');
-  adTimerInt = setInterval(() => {
-    adSecondsLeft--;
-    document.getElementById('adTimer').textContent = adSecondsLeft;
-    if (adSecondsLeft <= 0) {
-      clearInterval(adTimerInt);
-      closeBtn.textContent = '✅ Ödülü Al +30 Elmas';
-      closeBtn.className = 'adClose on';
-      closeBtn.disabled = false;
-      document.getElementById('adModalTxt').textContent = 'Reklam bitti, ödülü al!';
-    }
-  }, 1000);
-}
-function closeAd() {
-  if (adSecondsLeft > 0) return;
-  clearInterval(adTimerInt);
-  document.getElementById('adModal').classList.remove('open');
-  adWatching = false;
-  adsToday++;
-  localStorage.setItem('adsCount', adsToday.toString());
-  dia += 30;
-  update();
-  document.getElementById('adMsg').textContent = '+30 Elmas kazandın';
-}
 function copyLink() { navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent = 'Kopyalandı!'; }
 function go(id, btn) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('p-' + id).classList.add('active'); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
 load();
