@@ -206,6 +206,13 @@ let folderConfig = {
   games: { limit:50, reward:15, label:'Oyun', unit:'oyun' }
 };
 let folderCounts = { monetag:0, ads:0, offer:0, youtube:0, games:0 };
+let emptyTexts = {
+  monetag: 'Hələlik reklam yoxdur',
+  ads: 'Hələlik reklam yoxdur',
+  offer: 'Hələlik tapşırıq yoxdur',
+  youtube: 'Hələlik video yoxdur',
+  games: 'Hələlik oyun yoxdur'
+};
 function loadFolderCounts() {
   let today = new Date().toDateString();
   if (localStorage.getItem('folderDate') != today) {
@@ -373,7 +380,7 @@ function renderFolderPage(name) {
   let content = document.getElementById('folderPageContent');
   let list = folderAds[name] || [];
   if (!list.length) {
-    content.innerHTML = '<div class="folderCenter"><button class="refreshBig" onclick="refreshFolder()">🔄 Yenilə</button><div style="font-size:12px;color:#ddd;">Hələlik reklam / video / oyun yoxdur</div></div>';
+    content.innerHTML = '<div class="folderCenter"><button class="refreshBig" onclick="refreshFolder()">🔄 Yenilə</button><div style="font-size:14px;color:#fff;">' + (emptyTexts[name] || 'Hələlik reklam yoxdur') + '</div></div>';
     return;
   }
   let cfg = folderConfig[name];
