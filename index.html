@@ -120,6 +120,18 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .spinner { width:44px; height:44px; border:4px solid rgba(255,255,255,.25); border-top:4px solid #f5c518; border-radius:50%; animation:spin 0.8s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 .loadingTxt { font-weight:900; font-size:15px; color:#fff; }
+.placeAdBanner { margin-top:10px; background:linear-gradient(90deg,#f5c518,#ff8a00); color:#000; border-radius:12px; padding:13px 10px; font-weight:900; font-size:14px; text-align:center; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 4px 14px rgba(245,197,25,.45); }
+.placeAdBanner small { display:block; font-size:11px; font-weight:700; margin-top:2px; color:#222; }
+.placeAdModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:10002; align-items:flex-end; justify-content:center; }
+.placeAdModal.open { display:flex; }
+.placeAdBox { width:100%; max-width:430px; background:linear-gradient(180deg,#3b1d6e,#1a0b33); border-radius:18px 18px 0 0; padding:16px 14px 18px; }
+.placeAdBox h3 { text-align:center; font-size:17px; font-weight:900; margin-bottom:4px; }
+.placeAdBox p { text-align:center; font-size:12px; color:#ddd; margin-bottom:10px; }
+.placeAdBox input { margin-top:10px; }
+.sendBtn { width:100%; padding:12px; border:0; border-radius:10px; font-weight:900; font-size:14px; margin-top:14px; background:#f5c518; color:#000; }
+.sendBtn.disabled { background:#555 !important; color:#aaa !important; opacity:.6; }
+.sendMsg { text-align:center; font-size:12px; margin-top:8px; min-height:16px; color:#ff6b6b; font-weight:700; }
+.sendMsg.ok { color:#22ff88; }
 </style>
 </head>
 <body>
@@ -154,6 +166,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="folder" onclick="openFolder('youtube')"><span>📁 ▶️ YouTube</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('games')"><span>📁 🎮 Oyunlar</span><span>› Gir</span></div>
 </div>
+<div class="placeAdBanner" onclick="openPlaceAd()">📢 Reklam yerləşdir - 10.000 💎<small>Reklam vermək üçün vur</small></div>
 </div>
 <div id="p-lider" class="page">
 <div class="leaderMonth">🏆 Bu ayın liderləri • Sıfırlanma: <b id="resetDate">Ayın 1-i 00:00</b></div>
@@ -188,6 +201,15 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="folderPageTop"><div style="width:32px"></div><h3 id="folderTitle">📁 Papka</h3><button class="closeBtn" onclick="closeFolder()">✕</button></div>
 <div id="folderTopLimit" class="folderTopLimit"><div class="l1" id="folderTopL1">Günlük limit 0/20</div><div class="l2" id="folderTopL2">Hər reklam 30 elmas</div></div>
 <div id="folderPageContent" style="flex:1; overflow-y:auto; display:flex; flex-direction:column;"></div>
+</div>
+<div class="placeAdModal" id="placeAdModal" onclick="if(event.target==this) closePlaceAd()">
+<div class="placeAdBox">
+<div style="display:flex;justify-content:space-between;align-items:center;"><div style="width:32px"></div><h3 style="flex:1;">📢 Reklam yerləşdir</h3><button class="closeBtn" onclick="closePlaceAd()">✕</button></div>
+<p>Reklam vermək üçün 10.000 💎 • Balans: <b id="placeAdBal" style="color:#f5c518">0</b> 💎</p>
+<input id="adLinkInput" placeholder="Linki bura yapışdır...">
+<div class="sendMsg" id="sendMsg"></div>
+<button class="sendBtn" id="sendAdBtn" onclick="sendAd()">Göndər</button>
+</div>
 </div>
 <script>
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
@@ -426,6 +448,33 @@ function refreshFolder() {
     renderFolderPage(folder);
   }, 1000);
 }
+function openPlaceAd() {
+  document.getElementById('placeAdModal').classList.add('open');
+  document.getElementById('placeAdBal').textContent = dia;
+  document.getElementById('sendMsg').textContent = '';
+  document.getElementById('sendMsg').className = 'sendMsg';
+  updateSendBtn();
+}
+function closePlaceAd() { document.getElementById('placeAdModal').classList.remove('open'); }
+function updateSendBtn() {
+  let btn = document.getElementById('sendAdBtn');
+  if (!btn) return;
+  if (dia < 10000) { btn.classList.add('disabled'); btn.disabled = true; }
+  else { btn.classList.remove('disabled'); btn.disabled = false; }
+}
+function sendAd() {
+  let msg = document.getElementById('sendMsg');
+  let link = document.getElementById('adLinkInput').value.trim();
+  if (!link) { msg.textContent = 'Lütfən link yapışdır'; msg.className = 'sendMsg'; return; }
+  if (dia < 10000) { msg.textContent = 'Balansınızda kifayət qədər elmas yoxdur'; msg.className = 'sendMsg'; return; }
+  dia -= 10000;
+  update();
+  msg.textContent = '✅ Reklamınız göndərildi! 10.000 💎 çıxıldı';
+  msg.className = 'sendMsg ok';
+  document.getElementById('adLinkInput').value = '';
+  updateSendBtn();
+  setTimeout(function(){ closePlaceAd(); }, 1200);
+}
 function openPets() {
   let list = document.getElementById('petList');
   list.innerHTML = '';
@@ -576,6 +625,7 @@ function update() {
   if (bal >= price) { buyBtn.textContent = '✅ AL - Seviye ' + getStartLevel() + ' - ' + price + ' Jeton'; buyBtn.classList.remove('disabled'); buyBtn.disabled = false; }
   else { buyBtn.textContent = '🔒 AL - Seviye ' + getStartLevel() + ' - ' + price + ' Jeton'; buyBtn.classList.add('disabled'); buyBtn.disabled = true; }
   petBtn.textContent = pet + ' HAYVAN';
+  updateSendBtn();
   save();
 }
 function restorePage() {
