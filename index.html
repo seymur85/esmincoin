@@ -52,8 +52,6 @@ body { background:#2a1650; color:#fff; font-family:Arial; }
 .folder { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:14px 12px; font-weight:900; font-size:15px; cursor:pointer; text-align:left; }
 .folder span:first-child { text-align:left; }
 .folder span:last-child { font-size:12px; color:#aaa; }
-.folder.esminFolder { background:linear-gradient(90deg,#f5c518,#ff8a00); color:#000; border:2px solid #fff; }
-.folder.esminFolder span:last-child { color:#222; }
 .folderLimit { text-align:center; font-size:14px; font-weight:900; color:#f5c518; margin:6px 0; }
 .folderReward { text-align:center; font-size:12px; color:#fff; margin-bottom:6px; }
 .row { display:flex; justify-content:space-between; padding:8px; background:rgba(0,0,0,.35); border-radius:8px; margin:4px 0; font-size:13px; }
@@ -164,7 +162,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div id="p-qazan" class="page">
 <div class="card kazanTop"><h3>🎁 Kazan</h3><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn off" id="adBtn" disabled>📺 Reklam Yoxdur</button><p id="adMsg"></p></div>
 <div class="folderList">
-<div class="folder esminFolder" onclick="openFolder('esmin')"><span>📢 EsminCoin Reklamı</span><span>› Gir</span></div>
+<div class="folder" onclick="openFolder('esmin')"><span>📁 📢 EsminCoin Reklamı</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('monetag')"><span>📁 💰 Monetag</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('ads')"><span>📁 📺 Ads</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('offer')"><span>📁 🎯 Offerwall / Tapşırıq</span><span>› Gir</span></div>
@@ -226,7 +224,7 @@ let leaders = [];
 let currentFolder = null;
 let folderAds = { esmin:[], monetag:[], ads:[], offer:[], youtube:[], games:[] };
 let folderConfig = {
-  esmin: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
+  esmin: { limit:100, reward:20, label:'Reklam', unit:'reklam' },
   monetag: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
   ads: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
   offer: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
@@ -421,7 +419,8 @@ function openFolder(name) {
     let cfg = folderConfig[name];
     let cnt = folderCounts[name] || 0;
     document.getElementById('folderTopL1').textContent = 'Günlük limit ' + cnt + '/' + cfg.limit;
-    if (name=='youtube') document.getElementById('folderTopL2').textContent = 'Hər izləmə 15 elmas';
+    if (name=='esmin') document.getElementById('folderTopL2').textContent = 'Hər reklam 20 elmas';
+    else if (name=='youtube') document.getElementById('folderTopL2').textContent = 'Hər izləmə 15 elmas';
     else document.getElementById('folderTopL2').textContent = 'Hər reklam 30 elmas';
   }
   renderFolderPage(name);
