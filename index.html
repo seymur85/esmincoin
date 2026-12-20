@@ -134,24 +134,43 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .sendBtn.disabled { background:#555 !important; color:#aaa !important; opacity:.6; }
 .sendMsg { text-align:center; font-size:12px; margin-top:8px; min-height:16px; color:#ff6b6b; font-weight:700; }
 .sendMsg.ok { color:#22ff88; }
-.tileModal { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#3b1d6e,#1a0b33); z-index:10005; flex-direction:column; padding:12px 12px 10px; }
-.tileModal.open { display:flex; }
-.tileTop { display:flex; justify-content:space-between; align-items:center; }
-.tileTop h3 { font-size:18px; font-weight:900; flex:1; text-align:center; }
-.tileInfo { background:rgba(0,0,0,.35); border-radius:12px; padding:12px; margin:8px 0; font-size:13px; line-height:1.6; text-align:center; }
-.tileReward { background:#fef3c7; color:#92400e; border-radius:10px; padding:10px; margin-top:8px; font-weight:900; }
-.tileOyna { position:fixed; left:0; right:0; bottom:0; background:#111827; padding:12px 14px 16px; border-top:1px solid #333; z-index:10006; }
-.tileOyna button { width:100%; padding:15px; border:0; border-radius:14px; background:#22c55e; font-weight:900; font-size:18px; }
-.tileOyna button:disabled { background:#555; color:#aaa; }
-.tileOyna .adBtn2 { background:#38bdf8; margin-top:8px; font-size:14px; padding:12px; }
-.tileBoard { display:grid; gap:5px; justify-content:center; margin:8px 0; }
-.tileBtn { width:50px; height:50px; border-radius:10px; border:0; font-size:24px; background:#1a0b33; box-shadow:0 3px 0 #000; }
-.tileBtn:disabled { opacity:0; pointer-events:none; }
-.tileTray { background:rgba(0,0,0,.4); border-radius:14px; padding:8px; min-height:64px; display:flex; gap:5px; flex-wrap:wrap; justify-content:center; align-items:center; border:2px dashed #666; }
-.tileTray span { font-size:26px; background:#000; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:8px; }
-.tileProgress { background:#333; height:10px; border-radius:20px; overflow:hidden; margin:6px 0; }
-.tileProgress div { height:100%; background:#22c55e; width:0%; }
-.tileAdBox { background:#fff; color:#000; border-radius:16px; padding:16px; width:100%; max-width:360px; text-align:center; }
+/* ===== PAWFECT CRUSH - ŞƏKİLDƏKİ KİMİ ===== */
+.pawModal { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#b8f06a,#8ed94a 45%,#6fc32e); z-index:10005; flex-direction:column; }
+.pawModal.open { display:flex; }
+.pawHead { padding:10px 12px 0; text-align:center; position:relative; }
+.pawHead .back { position:absolute; left:10px; top:12px; font-size:22px; background:none; border:0; color:#fff; text-shadow:0 2px 4px #000; }
+.pawHead .kurallar { position:absolute; right:10px; top:10px; background:rgba(255,255,255,.35); border:0; padding:5px 10px; border-radius:12px; font-weight:700; font-size:12px; color:#fff; }
+.pawTitle { font-size:30px; font-weight:900; color:#ffcc00; -webkit-text-stroke:1.5px #8a4b00; text-shadow:0 3px 0 #8a4b00, 0 4px 8px rgba(0,0,0,.3); letter-spacing:-.5px; }
+.pawSub { font-size:20px; font-weight:900; color:#fff; text-shadow:0 2px 0 #2e7d00; margin-top:2px; }
+.pawSub b { color:#ff3b30; background:#fff; padding:0 6px; border-radius:8px; }
+.pawTopRow { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:6px; }
+.pawTimer { background:#fff; border-radius:20px; padding:4px 10px; font-weight:900; color:#333; font-size:13px; box-shadow:0 2px 0 #ccc; }
+.pawLevelTrack { display:flex; align-items:center; gap:0; }
+.pawLevelDot { width:28px; height:28px; border-radius:50%; background:#ff3b30; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; border:3px solid #fff; box-shadow:0 2px 4px rgba(0,0,0,.3); z-index:2; }
+.pawLevelDot.off { background:#999; }
+.pawLevelLine { width:44px; height:8px; background:#2e7d00; margin:0 -4px; }
+.pawLevelLabel { display:flex; justify-content:center; gap:38px; font-size:12px; font-weight:900; color:#2e7d00; margin-top:2px; }
+.pawBoardWrap { flex:1; display:flex; align-items:center; justify-content:center; padding:10px; }
+.pawBoard { display:grid; grid-template-columns:repeat(5,58px); grid-template-rows:repeat(5,58px); gap:4px; }
+.pawTile { background:#fff; border-radius:6px; border:2px solid #d9d9d9; box-shadow:0 4px 0 #b8b8b8, inset 0 -3px 0 #eee; font-size:30px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.pawTile:active { transform:scale(.94); }
+.pawTile:disabled { opacity:0; pointer-events:none; }
+.pawTile.empty { background:transparent; border:none; box-shadow:none; pointer-events:none; }
+.pawTray { background:#2e7d00; margin:0 14px; border-radius:12px; padding:10px; min-height:58px; display:flex; gap:6px; justify-content:center; align-items:center; box-shadow:inset 0 2px 6px rgba(0,0,0,.4); }
+.pawTray span { background:#fff; width:48px; height:48px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 3px 0 #bbb; }
+.pawHintBar { background:#2e7d00; margin:12px 14px 0; border-radius:10px; padding:13px 10px; text-align:center; font-weight:900; font-size:16px; color:#fff; box-shadow:0 3px 0 #1e5200; }
+.pawBoosters { display:flex; justify-content:center; gap:14px; padding:10px 14px 14px; }
+.pawBoost { flex:1; max-width:110px; position:relative; text-align:center; }
+.pawBoost i { position:absolute; top:-8px; left:2px; background:#ff3b30; color:#fff; font-style:normal; font-weight:900; font-size:12px; padding:3px 8px; border-radius:12px; border:2px solid #fff; z-index:2; }
+.pawBoost button { width:100%; background:#fff; border:3px solid #2b7fff; border-radius:14px; padding:8px; font-size:30px; box-shadow:0 4px 0 #1a5fc0; }
+.pawInfo { background:#fff; color:#333; margin:10px 12px; border-radius:14px; padding:12px; text-align:center; font-size:13px; line-height:1.6; }
+.pawInfo b { color:#000; }
+.pawInfo .rew { background:#fef3c7; color:#92400e; border-radius:10px; padding:8px; margin-top:8px; font-weight:900; }
+.pawOyna { padding:0 12px 12px; }
+.pawOyna button { width:100%; padding:15px; border:0; border-radius:14px; background:#22c55e; color:#fff; font-weight:900; font-size:18px; box-shadow:0 4px 0 #15803d; }
+.pawOyna button:disabled { background:#888; box-shadow:none; }
+.pawOyna .adB { background:#2b7fff; box-shadow:0 4px 0 #1a5fc0; margin-top:8px; font-size:14px; }
+.pawAdBox { background:#fff; color:#000; border-radius:16px; padding:16px; width:100%; max-width:360px; text-align:center; }
 </style>
 </head>
 <body>
@@ -232,48 +251,68 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <button class="sendBtn" id="sendAdBtn" onclick="sendAd()">Göndər</button>
 </div>
 </div>
-<div class="tileModal" id="tileModal">
-<div class="tileTop"><div style="width:32px"></div><h3 id="tileTitle">🧩 Daş Eşləşdirmə</h3><button class="closeBtn" onclick="closeTile()">✕</button></div>
-<div id="tileInfoBox">
-<div class="tileInfo">
-<b>Necə oynanır?</b><br>Daşlara vur, aşağıda 7 yerə yığ. Eyni 3 daş gəlsə yox olur.<br>
-<b>Məqsəd:</b> Daşların hamısını <b>bitir</b> və növbəti oyuna keç.<br>
-<b>Uduzma:</b> Yer dolsa yanırsan, qaldığın leveldən başlayırsan.<br>
-<div class="tileReward">🎁 Hər Level = 10 Elmas<br>Level 1 = 10💎 &nbsp; Level 2 = 20💎 &nbsp; Level 3 = 30💎 ...</div>
-<div style="margin-top:8px;text-align:left">
-<div>Level 1 - <b style="color:#22ff88">ASAN</b></div>
-<div>Level 2 - <b style="color:#f5c518">ORTA</b></div>
-<div>Level 3 - <b style="color:#ff6b6b">ÇƏTİN</b></div>
-<div>Level 4+ - <b style="color:#ff6b6b">LAP ÇƏTİN</b></div>
-</div>
-<p style="margin-top:8px">❤️ Günlük 3 haqq + 📺 Reklamla əlavə 3 haqq<br>Reklama görə elmas yox, yalnız +1 haqq.</p>
-<p id="tileAdInfo" style="font-weight:900;color:#f5c518">Bu gün reklam: 0/3</p>
+
+<!-- ===== PAWFECT CRUSH - OYUNLAR PAPKASININ İÇİNDƏ ===== -->
+<div class="pawModal" id="pawModal">
+<div class="pawHead">
+<button class="back" onclick="closePaw()">‹</button>
+<button class="kurallar" onclick="alert('Kurallar: Aynı 3 taşı eşleştirerek kaldır. 7 yer dolarsa yanarsın.')">Kurallar</button>
+<div class="pawTitle">Pawfect Crush</div>
+<div class="pawSub">2 görevi tamamla, <b>400g 💧</b> kazan</div>
+<div class="pawTopRow">
+<span class="pawTimer">⏰ <span id="pawTimer">00:29:57</span></span>
+<div>
+<div class="pawLevelTrack"><div class="pawLevelDot" id="pawDot1">1</div><div class="pawLevelLine"></div><div class="pawLevelDot off" id="pawDot2">2</div></div>
+<div class="pawLevelLabel"><span>Kolay</span><span>Zor</span></div>
 </div>
 </div>
-<div id="tileGameBox" style="display:none;flex:1;overflow-y:auto;padding-bottom:110px">
-<div style="display:flex;justify-content:space-between;font-weight:900;margin:6px 0"><span id="tileLevelText">Level 1 - ASAN</span><span>❤️ <span id="tileLivesText">3</span></span></div>
-<div style="font-size:12px" id="tileLeftText">Qaldı: 0</div>
-<div class="tileProgress"><div id="tileProgressBar"></div></div>
-<div class="tileBoard" id="tileBoard"></div>
-<div class="tileTray" id="tileTray"></div>
-<div id="tileMsg" style="text-align:center;font-weight:900;margin-top:10px;min-height:22px"></div>
+</div>
+
+<div id="pawInfoBox">
+<div class="pawInfo">
+<b>🧩 Daş Eşləşdirmə - Pawfect Crush</b><br>
+Daşlara vur, aşağıda 7 yerə yığ. Eyni 3 daş gəlsə yox olur.<br>
+Daşların hamısını <b>bitir</b> → növbəti oyuna keç.<br>
+<div class="rew">🎁 Hər Level = 10 Elmas<br>Level 1 = 10💎 &nbsp; Level 2 = 20💎 &nbsp; Level 3 = 30💎</div>
+<div style="text-align:left;margin-top:8px">
+<div>Level 1 - <b style="color:#22aa00">ASAN / Kolay</b></div>
+<div>Level 2 - <b style="color:#f59e0b">ORTA</b></div>
+<div>Level 3 - <b style="color:#ef4444">ÇƏTİN / Zor</b></div>
+</div>
+<p style="margin-top:8px">❤️ Günlük 3 haqq + 📺 Reklamla 3 haqq<br>Reklama görə elmas yox, yalnız +1 haqq.<br><span id="pawAdInfo" style="font-weight:900;color:#f59e0b">Bu gün reklam: 0/3 • Haqq: 3</span></p>
+</div>
+<div class="pawOyna">
+<button id="pawPlayBtn" onclick="startPawGame()">▶ OYNA</button>
+<button class="adB" id="pawAdBtn" onclick="watchPawAd()" style="display:none">📺 REKLAM İZLƏ +1 HAQQ QAZAN</button>
 </div>
 </div>
-<div class="tileOyna" id="tileOynaBanner" style="display:none">
-<button id="tilePlayBtn" onclick="startTileGame()">▶ OYNA</button>
-<button class="adBtn2" id="tileAdBtn" onclick="watchTileAd()" style="display:none">📺 REKLAM İZLƏ +1 HAQQ QAZAN</button>
+
+<div id="pawGameBox" style="display:none;flex:1;flex-direction:column">
+<div class="pawBoardWrap"><div class="pawBoard" id="pawBoard"></div></div>
+<div style="text-align:center;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;font-size:13px" id="pawLeft">Qaldı: 0 • Level 1 - ASAN</div>
+<div class="pawHintBar">Aynı 3 taşı eşleştirerek kaldır.</div>
+<div class="pawTray" id="pawTray"></div>
+<div class="pawBoosters">
+<div class="pawBoost"><i>5</i><button onclick="pawHint()">👆</button></div>
+<div class="pawBoost"><i>1</i><button onclick="pawUndo()">↩️</button></div>
+<div class="pawBoost"><i>10</i><button onclick="pawShuffle()">⭐</button></div>
 </div>
-<div class="placeAdModal" id="tileAdModal" style="align-items:center">
-<div class="tileAdBox">
+<div id="pawMsg" style="text-align:center;font-weight:900;color:#fff;min-height:22px"></div>
+</div>
+</div>
+
+<div class="placeAdModal" id="pawAdModal" style="align-items:center">
+<div class="pawAdBox">
 <h2>📺 Reklam İzləyirsən...</h2>
-<p style="font-size:12px;color:#555;margin-top:6px">Reklam oyunun içində açılır. Pul bizə, sənə +1 HAQQ. Elmas yox.</p>
+<p style="font-size:12px;color:#555;margin-top:6px">Reklam oyunun içində açılır. Elmas yox, yalnız +1 HAQQ.</p>
 <div style="background:#1a0b33;color:#fff;border-radius:12px;padding:16px;margin-top:10px">
 <b>🔥 REKLAM YÜKLƏNİR...</b>
-<div style="font-size:38px;font-weight:900" id="tileAdTimer">5</div>
+<div style="font-size:38px;font-weight:900" id="pawAdTimer">5</div>
 </div>
-<button class="sendBtn" id="tileAdCloseBtn" disabled onclick="finishTileAd()">Bağla</button>
+<button class="sendBtn" id="pawAdCloseBtn" disabled onclick="finishPawAd()">Bağla</button>
 </div>
 </div>
+
 <script>
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
@@ -282,7 +321,7 @@ let adReady = false;
 let loaded = false;
 let leaders = [];
 let currentFolder = null;
-let folderAds = { esmin:[], monetag:[], ads:[], offer:[], youtube:[], games:[{title:'Daş Eşləşdirmə', icon:'🧩'}] };
+let folderAds = { esmin:[], monetag:[], ads:[], offer:[], youtube:[], games:[{title:'Pawfect Crush', icon:'🐾'}] };
 let folderConfig = {
   esmin: { limit:100, reward:20, label:'Reklam', unit:'reklam' },
   monetag: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
@@ -501,7 +540,7 @@ function renderFolderPage(name) {
   if (name=='games') {
     html += '<div class="gamesGrid">';
     list.forEach((g,i)=>{
-      html += '<div class="gameCard"><div class="gameIcon">'+(g.icon||'🎮')+'</div><div class="gameTitle">'+(g.title||('Oyun '+(i+1)))+'</div><div class="gameReward">Hər Level +10 💎</div><button onclick="openTileInfo()">'+btnLabel+'</button></div>';
+      html += '<div class="gameCard"><div class="gameIcon">'+(g.icon||'🎮')+'</div><div class="gameTitle">'+(g.title||('Oyun '+(i+1)))+'</div><div class="gameReward">Hər Level +10 💎</div><button onclick="openPawInfo()">'+btnLabel+'</button></div>';
     });
     html += '</div>';
   } else {
@@ -763,130 +802,166 @@ function go(id, btn) {
   btn.classList.add('active');
   try { localStorage.setItem('esmin_page', id); } catch(e){}
 }
-let tileLevel = parseInt(localStorage.getItem('tileLevel') || '1');
-let tileLives, tileAdsWatched;
-let tileToday = new Date().toDateString();
-if(localStorage.getItem('tileDate') !== tileToday){
-  localStorage.setItem('tileDate', tileToday);
-  localStorage.setItem('tileLives','3'); localStorage.setItem('tileAds','0');
-  tileLives=3; tileAdsWatched=0;
+/* ===== PAWFECT CRUSH OYUNU ===== */
+let pawLevel = parseInt(localStorage.getItem('pawLevel') || '1');
+let pawLives, pawAdsWatched;
+let pawToday = new Date().toDateString();
+if(localStorage.getItem('pawDate') !== pawToday){
+  localStorage.setItem('pawDate', pawToday);
+  localStorage.setItem('pawLives','3'); localStorage.setItem('pawAds','0');
+  pawLives=3; pawAdsWatched=0;
 } else {
-  tileLives = parseInt(localStorage.getItem('tileLives') || '3');
-  tileAdsWatched = parseInt(localStorage.getItem('tileAds') || '0');
+  pawLives = parseInt(localStorage.getItem('pawLives') || '3');
+  pawAdsWatched = parseInt(localStorage.getItem('pawAds') || '0');
 }
-let tileTray=[]; let tileRemaining=0; let tileTotal=0;
-const tileEmojis=['🍎','🍋','🍇','🍓','🥝','🍊','🍒','🥥','🍑','🍉','🍍','🥭'];
-function updateTileUI(){
-  document.getElementById('tileLivesText').textContent = tileLives;
-  document.getElementById('tileAdInfo').textContent = 'Bu gün reklam: '+tileAdsWatched+'/3';
-  let playBtn = document.getElementById('tilePlayBtn');
-  let adBtn = document.getElementById('tileAdBtn');
-  if(tileLives<=0){
+let pawTray=[]; let pawRemaining=0; let pawTotal=0; let pawLastPicked=null; let pawHintCount=5, pawUndoCount=1, pawShuffleCount=10;
+const pawEmojis=['🥫','🎀','🥑','🐟','🧶','🦴'];
+function updatePawUI(){
+  document.getElementById('pawAdInfo').textContent = 'Bu gün reklam: '+pawAdsWatched+'/3 • Haqq: '+pawLives;
+  let playBtn = document.getElementById('pawPlayBtn');
+  let adBtn = document.getElementById('pawAdBtn');
+  if(pawLives<=0){
     playBtn.textContent='❌ HAQQIN BİTDİ - REKLAM İZLƏ'; playBtn.disabled=true;
     adBtn.style.display='block';
-    if(tileAdsWatched>=3){ adBtn.textContent='❌ Bu günlük 3 reklam da bitdi'; adBtn.disabled=true; }
-    else { adBtn.disabled=false; adBtn.textContent='📺 REKLAM İZLƏ +1 HAQQ QAZAN ('+(3-tileAdsWatched)+' qaldı)'; }
+    if(pawAdsWatched>=3){ adBtn.textContent='❌ Bu günlük 3 reklam da bitdi'; adBtn.disabled=true; }
+    else { adBtn.disabled=false; adBtn.textContent='📺 REKLAM İZLƏ +1 HAQQ QAZAN ('+(3-pawAdsWatched)+' qaldı)'; }
   } else {
     playBtn.textContent='▶ OYNA'; playBtn.disabled=false; adBtn.style.display='none';
   }
+  document.getElementById('pawDot1').className = 'pawLevelDot';
+  document.getElementById('pawDot2').className = 'pawLevelDot' + (pawLevel>=2 ? '' : ' off');
 }
-function openTileInfo(){
-  document.getElementById('tileInfoBox').style.display='block';
-  document.getElementById('tileGameBox').style.display='none';
-  document.getElementById('tileModal').classList.add('open');
-  document.getElementById('tileOynaBanner').style.display='block';
-  updateTileUI();
+function openPawInfo(){
+  document.getElementById('pawInfoBox').style.display='block';
+  document.getElementById('pawGameBox').style.display='none';
+  document.getElementById('pawModal').classList.add('open');
+  updatePawUI();
 }
-function closeTile(){
-  document.getElementById('tileModal').classList.remove('open');
-  document.getElementById('tileOynaBanner').style.display='none';
+function closePaw(){
+  document.getElementById('pawModal').classList.remove('open');
 }
-function getTileDiff(level){
-  if(level===1) return {name:'ASAN', pairs:8, cols:4};
-  if(level===2) return {name:'ORTA', pairs:12, cols:5};
-  if(level===3) return {name:'ÇƏTİN', pairs:18, cols:6};
-  return {name:'LAP ÇƏTİN', pairs:24+(level-4)*3, cols:6};
+function getPawDiff(level){
+  if(level===1) return {name:'ASAN / Kolay', pairs:7, shape:'cross'};
+  if(level===2) return {name:'ORTA', pairs:10, shape:'full'};
+  if(level===3) return {name:'ÇƏTİN / Zor', pairs:12, shape:'full'};
+  return {name:'LAP ÇƏTİN / Zor', pairs:12+(level-3)*2, shape:'full'};
 }
-function startTileGame(){
-  if(tileLives<=0){ alert('Haqqın bitib! Reklam izlə +1 haqq qazan.'); return; }
-  document.getElementById('tileInfoBox').style.display='none';
-  document.getElementById('tileGameBox').style.display='block';
-  document.getElementById('tileOynaBanner').style.display='none';
-  startTileLevel(tileLevel);
+function startPawGame(){
+  if(pawLives<=0){ alert('Haqqın bitib! Reklam izlə +1 haqq qazan.'); return; }
+  document.getElementById('pawInfoBox').style.display='none';
+  let gb=document.getElementById('pawGameBox'); gb.style.display='flex';
+  startPawLevel(pawLevel);
 }
-function startTileLevel(level){
-  let diff = getTileDiff(level);
-  document.getElementById('tileLevelText').textContent = 'Level '+level+' - '+diff.name;
-  document.getElementById('tileMsg').textContent='';
-  tileTray=[];
+function startPawLevel(level){
+  let diff = getPawDiff(level);
+  document.getElementById('pawLeft').textContent='Qaldı: 0 • Level '+level+' - '+diff.name;
+  document.getElementById('pawMsg').textContent='';
+  pawTray=[]; pawLastPicked=null;
   let tiles=[];
-  for(let i=0;i<diff.pairs;i++){ let e=tileEmojis[i%tileEmojis.length]; tiles.push(e,e,e); }
+  for(let i=0;i<diff.pairs;i++){ let e=pawEmojis[i%pawEmojis.length]; tiles.push(e,e,e); }
   tiles.sort(()=>Math.random()-0.5); tiles.sort(()=>Math.random()-0.5);
   if(level>=3) tiles.sort(()=>Math.random()-0.5);
-  tileTotal=tiles.length; tileRemaining=tileTotal;
-  document.getElementById('tileLeftText').textContent='Qaldı: '+tileRemaining;
-  document.getElementById('tileProgressBar').style.width='0%';
-  let board=document.getElementById('tileBoard');
-  board.innerHTML=''; board.style.gridTemplateColumns='repeat('+diff.cols+', 50px)';
-  tiles.forEach((emoji)=>{
-    let btn=document.createElement('button'); btn.className='tileBtn'; btn.textContent=emoji;
-    btn.onclick=()=>pickTile(btn,emoji); board.appendChild(btn);
-  });
-  renderTileTray(); updateTileUI();
-}
-function pickTile(btn,emoji){
-  if(tileTray.length>=7) return;
-  btn.disabled=true; tileTray.push(emoji);
-  let count=tileTray.filter(t=>t===emoji).length;
-  if(count===3){
-    tileTray=tileTray.filter(t=>t!==emoji); tileRemaining-=3;
-    document.getElementById('tileLeftText').textContent='Qaldı: '+tileRemaining;
-    document.getElementById('tileProgressBar').style.width=((tileTotal-tileRemaining)/tileTotal*100)+'%';
-    if(tileRemaining===0){ winTileLevel(); return; }
+  pawTotal=tiles.length; pawRemaining=pawTotal;
+  document.getElementById('pawLeft').textContent='Qaldı: '+pawRemaining+' • Level '+level+' - '+diff.name;
+  let board=document.getElementById('pawBoard');
+  board.innerHTML='';
+  // Şəkildəki kimi çarpaz düzülüş - Level 1-də künclər boş, Level 2+ dolu
+  let emptyCells = (diff.shape==='cross') ? [0,4,20,24,1,3,21,23] : [];
+  let ti=0;
+  for(let i=0;i<25;i++){
+    let btn=document.createElement('button');
+    if(emptyCells.includes(i)){ btn.className='pawTile empty'; btn.disabled=true; board.appendChild(btn); continue; }
+    if(ti>=tiles.length){ btn.className='pawTile empty'; btn.disabled=true; board.appendChild(btn); continue; }
+    let emoji=tiles[ti++];
+    btn.className='pawTile'; btn.textContent=emoji;
+    btn.onclick=()=>pickPaw(btn,emoji);
+    board.appendChild(btn);
   }
-  renderTileTray();
-  if(tileTray.length>=7){
-    document.getElementById('tileMsg').textContent='😭 YANDIN! Yer doldu!'; document.getElementById('tileMsg').style.color='#ff6b6b';
-    tileLives--; localStorage.setItem('tileLives',tileLives); updateTileUI();
+  renderPawTray(); updatePawUI();
+}
+function pickPaw(btn,emoji){
+  if(pawTray.length>=7) return;
+  pawLastPicked={btn:btn, emoji:emoji};
+  btn.disabled=true; pawTray.push(emoji);
+  let count=pawTray.filter(t=>t===emoji).length;
+  if(count===3){
+    pawTray=pawTray.filter(t=>t!==emoji); pawRemaining-=3;
+    document.getElementById('pawLeft').textContent='Qaldı: '+pawRemaining+' • Level '+pawLevel+' - '+getPawDiff(pawLevel).name;
+    if(pawRemaining===0){ winPawLevel(); return; }
+  }
+  renderPawTray();
+  if(pawTray.length>=7){
+    document.getElementById('pawMsg').textContent='😭 YANDIN! Yer doldu!';
+    pawLives--; localStorage.setItem('pawLives',pawLives); updatePawUI();
     setTimeout(()=>{
-      alert('Yandın! Qaldığın Level '+tileLevel+'-dən başlayırsan. Qalan haqq: '+tileLives);
-      if(tileLives<=0){ openTileInfo(); }
-      else startTileLevel(tileLevel);
+      alert('Yandın! Qaldığın Level '+pawLevel+'-dən başlayırsan. Qalan haqq: '+pawLives);
+      if(pawLives<=0){ openPawInfo(); }
+      else startPawLevel(pawLevel);
     },600);
   }
 }
-function renderTileTray(){
-  document.getElementById('tileTray').innerHTML = tileTray.map(t=>'<span>'+t+'</span>').join('') || '<span style="color:#aaa;font-size:13px;background:none;width:auto">Daşlara vur, bura yığ...</span>';
+function renderPawTray(){
+  document.getElementById('pawTray').innerHTML = pawTray.map(t=>'<span>'+t+'</span>').join('') || '<span style="background:none;box-shadow:none;color:#fff;font-size:13px;width:auto">Daşlara vur...</span>';
 }
-function winTileLevel(){
-  renderTileTray();
-  document.getElementById('tileMsg').textContent='🎉 Leveli Bitirdin!'; document.getElementById('tileMsg').style.color='#22ff88';
-  let reward = tileLevel*10;
+function winPawLevel(){
+  renderPawTray();
+  document.getElementById('pawMsg').textContent='🎉 Leveli Bitirdin!';
+  let reward = pawLevel*10;
   dia += reward; update();
   setTimeout(()=>{
-    alert('Təbriklər! Level '+tileLevel+'-i bitirdin!\n+'+reward+' 💎 avtomatik balansına yatdı!\nBalans: '+dia+' 💎');
-    tileLevel++; localStorage.setItem('tileLevel',tileLevel);
-    startTileLevel(tileLevel);
+    alert('Təbriklər! Level '+pawLevel+'-i bitirdin!\n+'+reward+' 💎 avtomatik balansına yatdı!\nBalans: '+dia+' 💎');
+    pawLevel++; localStorage.setItem('pawLevel',pawLevel);
+    startPawLevel(pawLevel);
   },500);
 }
-function watchTileAd(){
-  if(tileAdsWatched>=3){ alert('Bu gün 3 reklam haqqın bitib!'); return; }
-  document.getElementById('tileAdModal').classList.add('open');
-  let sec=5; document.getElementById('tileAdTimer').textContent=sec;
-  document.getElementById('tileAdCloseBtn').disabled=true; document.getElementById('tileAdCloseBtn').textContent='Reklam gedir...';
+function pawHint(){
+  if(pawHintCount<=0){ alert('İpucu qalmadı!'); return; }
+  pawHintCount--;
+  alert('İpucu: Eyni 3 daşı tapıb vur! Qalan ipucu: '+pawHintCount);
+}
+function pawUndo(){
+  if(pawUndoCount<=0 || !pawLastPicked || pawTray.length===0){ alert('Geri almaq olmur!'); return; }
+  pawUndoCount--;
+  pawTray.pop();
+  pawLastPicked.btn.disabled=false;
+  renderPawTray();
+}
+function pawShuffle(){
+  if(pawShuffleCount<=0){ alert('Qarışdırma qalmadı!'); return; }
+  pawShuffleCount--;
+  let board=document.getElementById('pawBoard');
+  let active=[...board.querySelectorAll('.pawTile:not(.empty)')];
+  let emojis=active.map(b=>b.textContent);
+  emojis.sort(()=>Math.random()-0.5);
+  active.forEach((b,i)=>{ b.textContent=emojis[i]; let em=emojis[i]; b.onclick=()=>pickPaw(b,em); });
+  alert('Daşlar qarışdırıldı! Qalan: '+pawShuffleCount);
+}
+function watchPawAd(){
+  if(pawAdsWatched>=3){ alert('Bu gün 3 reklam haqqın bitib!'); return; }
+  document.getElementById('pawAdModal').classList.add('open');
+  let sec=5; document.getElementById('pawAdTimer').textContent=sec;
+  document.getElementById('pawAdCloseBtn').disabled=true; document.getElementById('pawAdCloseBtn').textContent='Reklam gedir...';
   let timer=setInterval(()=>{
-    sec--; document.getElementById('tileAdTimer').textContent=sec;
-    if(sec<=0){ clearInterval(timer); document.getElementById('tileAdCloseBtn').disabled=false; document.getElementById('tileAdCloseBtn').textContent='✅ Reklam Bitdi - +1 Haqq Al'; }
+    sec--; document.getElementById('pawAdTimer').textContent=sec;
+    if(sec<=0){ clearInterval(timer); document.getElementById('pawAdCloseBtn').disabled=false; document.getElementById('pawAdCloseBtn').textContent='✅ Reklam Bitdi - +1 Haqq Al'; }
   },1000);
 }
-function finishTileAd(){
-  document.getElementById('tileAdModal').classList.remove('open');
-  tileAdsWatched++; tileLives++;
-  localStorage.setItem('tileAds',tileAdsWatched);
-  localStorage.setItem('tileLives',tileLives);
-  updateTileUI();
-  alert('🎉 +1 OYUN HAQQI qazandın!\nElmas verilmədi.\nİndi haqqın: '+tileLives+'\nBu gün reklam: '+tileAdsWatched+'/3');
+function finishPawAd(){
+  document.getElementById('pawAdModal').classList.remove('open');
+  pawAdsWatched++; pawLives++;
+  localStorage.setItem('pawAds',pawAdsWatched);
+  localStorage.setItem('pawLives',pawLives);
+  updatePawUI();
+  alert('🎉 +1 OYUN HAQQI qazandın!\nElmas verilmədi.\nİndi haqqın: '+pawLives+'\nBu gün reklam: '+pawAdsWatched+'/3');
 }
+// Timer - şəkildəki kimi
+let pawSec = 29*60+57;
+setInterval(()=>{
+  if(pawSec>0) pawSec--;
+  let m=Math.floor(pawSec/60), s=pawSec%60;
+  let el=document.getElementById('pawTimer');
+  if(el) el.textContent='00:'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+},1000);
 </script>
 </body>
 </html>
