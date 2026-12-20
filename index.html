@@ -52,11 +52,6 @@ body { background:#2a1650; color:#fff; font-family:Arial; }
 .folder { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:14px 12px; font-weight:900; font-size:15px; cursor:pointer; text-align:left; }
 .folder span:first-child { text-align:left; }
 .folder span:last-child { font-size:12px; color:#aaa; }
-.folderEmpty { text-align:center; padding:20px 10px; background:rgba(0,0,0,.35); border-radius:12px; }
-.folderEmpty .big { font-size:28px; }
-.folderEmpty p { color:#aaa; font-size:12px; margin:8px 0; line-height:1.5; }
-.folderEmpty button { padding:9px 18px; border:0; border-radius:10px; background:#f5c518; font-weight:900; font-size:12px; margin-top:6px; }
-.folderEmpty .refreshTime { font-size:11px; color:#888; margin-top:8px; }
 .folderLimit { text-align:center; font-size:14px; font-weight:900; color:#f5c518; margin:6px 0; }
 .folderReward { text-align:center; font-size:12px; color:#fff; margin-bottom:6px; }
 .row { display:flex; justify-content:space-between; padding:8px; background:rgba(0,0,0,.35); border-radius:8px; margin:4px 0; font-size:13px; }
@@ -106,6 +101,15 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .folderPageTop h3 { font-size:20px; font-weight:900; text-align:center; flex:1; }
 .folderCenter { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; }
 .refreshBig { padding:12px 28px; border:0; border-radius:12px; background:#f5c518; font-weight:900; font-size:15px; }
+.folderTopLimit { text-align:center; background:rgba(0,0,0,.35); border-radius:10px; padding:10px; margin:8px 0 0; }
+.folderTopLimit .l1 { font-weight:900; font-size:14px; color:#f5c518; }
+.folderTopLimit .l2 { font-size:12px; color:#fff; margin-top:4px; }
+.adsGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; padding:8px 0; align-content:start; }
+.adCard { background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:12px 6px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:110px; }
+.adCard .adIcon { font-size:28px; line-height:1; }
+.adCard .adTitle { font-size:12px; font-weight:900; }
+.adCard .adReward { font-size:11px; color:#f5c518; font-weight:900; }
+.adCard button { padding:8px 12px; border:0; border-radius:8px; background:#f5c518; font-weight:900; font-size:12px; width:100%; }
 </style>
 </head>
 <body>
@@ -132,7 +136,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 </div>
 </div>
 <div id="p-qazan" class="page">
-<div class="card kazanTop"><h3>🎁 Kazan</h3><p>Ancaq pul verən reklamlar yüklənir</p><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn off" id="adBtn" disabled>📺 Reklam Yoxdur</button><p id="adMsg"></p></div>
+<div class="card kazanTop"><h3>🎁 Kazan</h3><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn off" id="adBtn" disabled>📺 Reklam Yoxdur</button><p id="adMsg"></p></div>
 <div class="folderList">
 <div class="folder" onclick="openFolder('monetag')"><span>📁 💰 Monetag</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('ads')"><span>📁 📺 Ads</span><span>› Gir</span></div>
@@ -172,6 +176,7 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 </div>
 <div class="folderPage" id="folderPage">
 <div class="folderPageTop"><div style="width:32px"></div><h3 id="folderTitle">📁 Papka</h3><button class="closeBtn" onclick="closeFolder()">✕</button></div>
+<div id="folderTopLimit" class="folderTopLimit"><div class="l1" id="folderTopL1">Günlük limit 0/20</div><div class="l2" id="folderTopL2">Hər reklam 30 elmas</div></div>
 <div id="folderPageContent" style="flex:1; overflow-y:auto; display:flex; flex-direction:column;"></div>
 </div>
 <script>
@@ -182,6 +187,7 @@ let adReady = false;
 let loaded = false;
 let leaders = [];
 let currentFolder = null;
+let folderAds = { monetag:[], ads:[], offer:[], youtube:[], games:[] };
 let folderConfig = {
   monetag: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
   ads: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
@@ -337,21 +343,49 @@ let folderIcons = { monetag:'💰', ads:'📺', offer:'🎯', youtube:'▶️', 
 function openFolder(name) {
   currentFolder = name;
   document.getElementById('folderTitle').textContent = folderIcons[name] + ' ' + folderNames[name];
+  let cfg = folderConfig[name];
+  let cnt = folderCounts[name] || 0;
+  document.getElementById('folderTopL1').textContent = 'Günlük limit ' + cnt + '/' + cfg.limit;
+  if (name=='youtube') document.getElementById('folderTopL2').textContent = 'Hər izləmə 15 elmas';
+  else if (name=='games') document.getElementById('folderTopL2').textContent = 'Hər oyun 15 elmas';
+  else document.getElementById('folderTopL2').textContent = 'Hər reklam 30 elmas';
   renderFolderPage(name);
   document.getElementById('folderPage').classList.add('open');
   try { localStorage.setItem('esmin_page', 'qazan'); } catch(e){}
 }
 function renderFolderPage(name) {
-  let cfg = folderConfig[name];
-  let cnt = folderCounts[name] || 0;
   let content = document.getElementById('folderPageContent');
-  content.innerHTML = '<div class="folderCenter"><div style="font-size:44px;">📁</div><div class="folderLimit">Günlük '+cnt+'/'+cfg.limit+' '+cfg.unit+'</div><div class="folderReward">Hər '+cfg.unit+' +'+cfg.reward+' Elmas 💎</div><p style="color:#ddd;font-size:13px;">Reklam yoxdur</p><button class="refreshBig" onclick="refreshFolder()">🔄 Yenilə</button><div class="refreshTime">Son yeniləmə: ' + (localStorage.getItem('esmin_refresh') || '—') + '</div></div>';
+  let list = folderAds[name] || [];
+  if (!list.length) {
+    content.innerHTML = '<div class="folderCenter"><button class="refreshBig" onclick="refreshFolder()">🔄 Yenilə</button></div>';
+    return;
+  }
+  let cfg = folderConfig[name];
+  let html = '<div class="adsGrid">';
+  list.forEach((ad,i)=>{
+    html += '<div class="adCard"><div class="adIcon">'+(ad.icon||'📺')+'</div><div class="adTitle">'+(ad.title||('Reklam '+(i+1)))+'</div><div class="adReward">+'+cfg.reward+' 💎</div><button onclick="watchAd(\''+name+'\','+i+')">İzlə</button></div>';
+  });
+  html += '</div>';
+  content.innerHTML = html;
+}
+function watchAd(folder, idx) {
+  let cfg = folderConfig[folder];
+  if ((folderCounts[folder]||0) >= cfg.limit) return;
+  folderCounts[folder] = (folderCounts[folder]||0) + 1;
+  dia += cfg.reward;
+  adsToday += 1;
+  try { localStorage.setItem('folderCounts', JSON.stringify(folderCounts)); } catch(e){}
+  document.getElementById('folderTopL1').textContent = 'Günlük limit ' + folderCounts[folder] + '/' + cfg.limit;
+  update();
+  renderFolderPage(folder);
 }
 function closeFolder() { document.getElementById('folderPage').classList.remove('open'); currentFolder = null; }
 function refreshFolder() {
   if (!currentFolder) return;
-  let t = new Date().toLocaleTimeString();
-  try { localStorage.setItem('esmin_refresh', t); localStorage.setItem('esmin_page', 'qazan'); } catch(e){}
+  try { localStorage.setItem('esmin_page', 'qazan'); } catch(e){}
+  let cfg = folderConfig[currentFolder];
+  let cnt = folderCounts[currentFolder] || 0;
+  document.getElementById('folderTopL1').textContent = 'Günlük limit ' + cnt + '/' + cfg.limit;
   renderFolderPage(currentFolder);
 }
 function openPets() {
