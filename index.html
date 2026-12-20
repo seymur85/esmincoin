@@ -110,6 +110,12 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .adCard .adTitle { font-size:12px; font-weight:900; }
 .adCard .adReward { font-size:11px; color:#f5c518; font-weight:900; }
 .adCard button { padding:8px 12px; border:0; border-radius:8px; background:#f5c518; font-weight:900; font-size:12px; width:100%; }
+.gamesGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; padding:8px 0; align-content:start; }
+.gameCard { background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:12px 6px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:110px; }
+.gameCard .gameIcon { font-size:28px; line-height:1; }
+.gameCard .gameTitle { font-size:12px; font-weight:900; }
+.gameCard .gameReward { font-size:11px; color:#f5c518; font-weight:900; }
+.gameCard button { padding:8px 12px; border:0; border-radius:8px; background:#f5c518; font-weight:900; font-size:12px; width:100%; }
 </style>
 </head>
 <body>
@@ -343,15 +349,19 @@ let folderIcons = { monetag:'💰', ads:'📺', offer:'🎯', youtube:'▶️', 
 function openFolder(name) {
   currentFolder = name;
   document.getElementById('folderTitle').textContent = folderIcons[name] + ' ' + folderNames[name];
-  let cfg = folderConfig[name];
-  let cnt = folderCounts[name] || 0;
-  document.getElementById('folderTopL1').textContent = 'Günlük limit ' + cnt + '/' + cfg.limit;
-  if (name=='youtube') document.getElementById('folderTopL2').textContent = 'Hər izləmə 15 elmas';
-  else if (name=='games') document.getElementById('folderTopL2').textContent = 'Hər oyun 15 elmas';
-  else document.getElementById('folderTopL2').textContent = 'Hər reklam 30 elmas';
+  let topBox = document.getElementById('folderTopLimit');
+  if (name=='games') { topBox.style.display = 'none'; }
+  else {
+    topBox.style.display = 'block';
+    let cfg = folderConfig[name];
+    let cnt = folderCounts[name] || 0;
+    document.getElementById('folderTopL1').textContent = 'Günlük limit ' + cnt + '/' + cfg.limit;
+    if (name=='youtube') document.getElementById('folderTopL2').textContent = 'Hər izləmə 15 elmas';
+    else document.getElementById('folderTopL2').textContent = 'Hər reklam 30 elmas';
+  }
   renderFolderPage(name);
   document.getElementById('folderPage').classList.add('open');
-  try { localStorage.setItem('esmin_page', 'qazan'); } catch(e){}
+  try { localStorage.setItem('esmin_page', 'qazan'); localStorage.removeItem('esmin_open_folder'); } catch(e){}
 }
 function renderFolderPage(name) {
   let content = document.getElementById('folderPageContent');
@@ -361,6 +371,15 @@ function renderFolderPage(name) {
     return;
   }
   let cfg = folderConfig[name];
+  if (name=='games') {
+    let html = '<div class="gamesGrid">';
+    list.forEach((g,i)=>{
+      html += '<div class="gameCard"><div class="gameIcon">'+(g.icon||'🎮')+'</div><div class="gameTitle">'+(g.title||('Oyun '+(i+1)))+'</div><div class="gameReward">+'+cfg.reward+' 💎</div><button onclick="watchAd(\''+name+'\','+i+')">Oyna</button></div>';
+    });
+    html += '</div>';
+    content.innerHTML = html;
+    return;
+  }
   let html = '<div class="adsGrid">';
   list.forEach((ad,i)=>{
     html += '<div class="adCard"><div class="adIcon">'+(ad.icon||'📺')+'</div><div class="adTitle">'+(ad.title||('Reklam '+(i+1)))+'</div><div class="adReward">+'+cfg.reward+' 💎</div><button onclick="watchAd(\''+name+'\','+i+')">İzlə</button></div>';
@@ -375,18 +394,20 @@ function watchAd(folder, idx) {
   dia += cfg.reward;
   adsToday += 1;
   try { localStorage.setItem('folderCounts', JSON.stringify(folderCounts)); } catch(e){}
-  document.getElementById('folderTopL1').textContent = 'Günlük limit ' + folderCounts[folder] + '/' + cfg.limit;
+  let topL1 = document.getElementById('folderTopL1');
+  if (topL1) topL1.textContent = 'Günlük limit ' + folderCounts[folder] + '/' + cfg.limit;
   update();
   renderFolderPage(folder);
 }
-function closeFolder() { document.getElementById('folderPage').classList.remove('open'); currentFolder = null; }
+function closeFolder() { document.getElementById('folderPage').classList.remove('open'); currentFolder = null; try { localStorage.removeItem('esmin_open_folder'); } catch(e){} }
 function refreshFolder() {
   if (!currentFolder) return;
-  try { localStorage.setItem('esmin_page', 'qazan'); } catch(e){}
-  let cfg = folderConfig[currentFolder];
-  let cnt = folderCounts[currentFolder] || 0;
-  document.getElementById('folderTopL1').textContent = 'Günlük limit ' + cnt + '/' + cfg.limit;
-  renderFolderPage(currentFolder);
+  try {
+    save();
+    localStorage.setItem('esmin_page', 'qazan');
+    localStorage.setItem('esmin_open_folder', currentFolder);
+  } catch(e){}
+  window.location.reload();
 }
 function openPets() {
   let list = document.getElementById('petList');
@@ -561,6 +582,10 @@ checkMonthlyReset();
 update();
 restorePage();
 renderLeaders();
+try {
+  let reopen = localStorage.getItem('esmin_open_folder');
+  if (reopen && folderConfig[reopen]) { openFolder(reopen); }
+} catch(e){}
 setInterval(() => {
   checkMidnight();
   let per30 = calcPer30();
