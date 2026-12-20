@@ -142,8 +142,10 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .zarPip{width:10px;height:10px;background:#111;border-radius:50%;place-self:center}
 .domTimer{font-weight:900;font-size:18px;padding:6px 12px;border-radius:20px;background:#fff;color:#111}
 .domTimer.low{background:#ff2222;color:#fff}
-.domStartBtn{padding:14px;border:0;border-radius:12px;font-weight:900;font-size:18px;color:#000;background:#f5c518}
+.domStartBtn{padding:14px;border:0;border-radius:12px;font-weight:900;font-size:18px;color:#000;background:#f5c518;flex-shrink:0;margin-top:10px}
 .domStartBtn.off{background:#555 !important;color:#aaa !important;opacity:.6}
+.infoBox{flex:1;display:flex;flex-direction:column;gap:10px;padding:10px 0;min-height:0}
+.infoCard{flex:1;overflow-y:auto;background:rgba(0,0,0,.35);border-radius:14px;padding:12px;line-height:1.6}
 .durakCard{width:52px;height:74px;background:#fff;border:2px solid #222;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#111;flex-shrink:0;cursor:pointer;position:relative}
 .durakCard.red{color:#d00}
 .durakCard.small{width:44px;height:62px;font-size:15px}
@@ -245,8 +247,8 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div style="text-align:center;flex:1"><div style="font-weight:900;font-size:22px">🎲 Domino</div><div id="domStatus" style="font-size:12px;color:#ffd93d;font-weight:900">Açıqlama</div></div>
 <div id="domTimer" class="domTimer">⏰ 01:00</div>
 </div>
-<div id="domInfoBox" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:10px 0">
-<div style="background:rgba(0,0,0,.35);border-radius:14px;padding:14px;line-height:1.7">
+<div id="domInfoBox" class="infoBox">
+<div class="infoCard">
 <div style="font-weight:900;font-size:18px;text-align:center;margin-bottom:8px">🎲 Domino - Canlı Oyun</div>
 <div style="font-size:14px">🏆 <b>Uduş: 200 💎</b></div>
 <div style="font-size:14px">👥 2 nəfər qoşulur</div>
@@ -254,7 +256,6 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div style="font-size:14px">🚪 Oyundan çıxan, 1 dəqiqədə daş oynamayan uduzur</div>
 <div id="domInfoMsg" style="font-size:13px;color:#ffd93d;font-weight:900;margin-top:8px;min-height:18px"></div>
 </div>
-<div style="flex:1"></div>
 <button id="domStartBtn" class="domStartBtn" onclick="domStartSearch()">▶ BAŞLA</button>
 </div>
 <div id="domSearchBox" style="display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center">
@@ -283,8 +284,8 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div style="text-align:center;flex:1"><div style="font-weight:900;font-size:22px">🎲 Zər</div><div id="zarStatus" style="font-size:12px;color:#ffd93d;font-weight:900">Açıqlama</div></div>
 <div id="zarTimer" class="domTimer">⏰ 01:00</div>
 </div>
-<div id="zarInfoBox" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:10px 0">
-<div style="background:rgba(0,0,0,.35);border-radius:14px;padding:14px;line-height:1.7">
+<div id="zarInfoBox" class="infoBox">
+<div class="infoCard">
 <div style="font-weight:900;font-size:18px;text-align:center;margin-bottom:8px">🎲 Zər - Canlı Oyun</div>
 <div style="font-size:14px">🏆 <b>Uduş: 200 💎</b></div>
 <div style="font-size:14px">🎲 <b>2 zər atılır • Cəm 2-dən 12-yə qədərdir</b></div>
@@ -294,7 +295,6 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div style="font-size:14px">🚪 Oyundan çıxan, 1 dəqiqədə zər atmayan uduzur</div>
 <div id="zarInfoMsg" style="font-size:13px;color:#ffd93d;font-weight:900;margin-top:8px;min-height:18px"></div>
 </div>
-<div style="flex:1"></div>
 <button id="zarStartBtn" class="domStartBtn" onclick="zarStartSearch()">▶ BAŞLA</button>
 </div>
 <div id="zarSearchBox" style="display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center">
@@ -326,27 +326,15 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div style="text-align:center;flex:1"><div style="font-weight:900;font-size:22px">🃏 Durak</div><div id="durakStatus" style="font-size:12px;color:#ffd93d;font-weight:900">Açıqlama</div></div>
 <div id="durakTimer" class="domTimer">⏰ 01:00</div>
 </div>
-<div id="durakInfoBox" style="flex:1;display:flex;flex-direction:column;gap:10px;padding:10px 0">
-<div style="background:rgba(0,0,0,.35);border-radius:14px;padding:14px;line-height:1.7;overflow-y:auto">
-<div style="font-weight:900;font-size:18px;text-align:center;margin-bottom:8px">🃏 Durak - Canlı Oyun • Tam 36 kart</div>
+<div id="durakInfoBox" class="infoBox">
+<div class="infoCard">
+<div style="font-weight:900;font-size:18px;text-align:center;margin-bottom:8px">🃏 Durak - Canlı Oyun</div>
 <div style="font-size:14px">🏆 <b>Uduş: 200 💎</b></div>
-<div style="font-size:14px">👥 2 nəfər qoşulur • BAŞLA basanda hər ikisindən 100 💎 çıxır, udan 200 💎 alır</div>
-<div style="font-size:14px">🃏 <b>36 kart</b> - 6,7,8,9,10,J,Q,K,A • 4 məstə</div>
-<div style="font-size:14px">🃏 Hər adamda <b>7 kart</b> • Qalanı bazarda</div>
-<div style="font-size:14px">🃏 <b>Kozır avtomatik açılır</b>, sonra kartlar paylanır</div>
-<div style="font-size:14px">🃏 Qalan kartlar <b>kozır kartın üstündədir</b>, kozırın <b>yarısı görünür, yarısı bazarın altındadır</b></div>
-<div style="font-size:14px">⚔️ <b>Hücum:</b> Hücum edən kart atır. Masada olan ranklardan əlavə kart da ata bilər</div>
-<div style="font-size:14px">🛡️ <b>Müdafiə:</b> Eyni məstədən böyük kartla və ya kozırla bağlamalısan. Kozırı ancaq böyük kozır bağlayır</div>
-<div style="font-size:14px">⬜ <b>Boz kart = Yoxdur:</b> Rəqibin gəldiyi karta qarşılaya bilmirsənsə kartın boz olur, basa bilmirsən</div>
-<div style="font-size:14px">🟨 <b>Sarı kart = Var:</b> Bağlaya bildiyin kart sarı yanır, fərqlənir ki, bu kartla bağlaya bilərsən</div>
-<div style="font-size:14px">🤲 <b>Götür:</b> Bağlaya bilməsə Götür basır, masadakı bütün kartları götürür, növbə hücum edəndə qalır</div>
-<div style="font-size:14px">✅ <b>Bitdi:</b> Hamısını bağlasa hücum edən Bitdi basır, kartlar atılır, növbə keçir - müdafiə edən indi hücum edir</div>
-<div style="font-size:14px">📥 <b>Bazar:</b> Bitdi / Götür-dən sonra bazardan kartın üstünə vuranda kart gəlir kartlarının yanına. 7-yə çatana kimi tək-tək vurursan</div>
-<div style="font-size:14px">🏆 <b>Uduş:</b> Əlində kart qalmayan + bazarda kart qalmayan udur</div>
+<div style="font-size:14px">👥 2 nəfər qoşulur</div>
+<div style="font-size:14px">🏆 Kim udsa 200 💎 onun balansına köçür</div>
 <div style="font-size:14px">🚪 Oyundan çıxan, 1 dəqiqədə oynamayan uduzur</div>
 <div id="durakInfoMsg" style="font-size:13px;color:#ffd93d;font-weight:900;margin-top:8px;min-height:18px"></div>
 </div>
-<div style="flex:1"></div>
 <button id="durakStartBtn" class="domStartBtn" onclick="durakStartSearch()">▶ BAŞLA</button>
 </div>
 <div id="durakSearchBox" style="display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center">
