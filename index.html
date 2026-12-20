@@ -5,92 +5,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="google" content="notranslate">
 <title>EsminCoin</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 html,body { height:100%; overflow:hidden; }
 body { background:#2a1650; color:#fff; font-family:Arial; }
-.app { max-width:430px; margin:0 auto; height:100dvh; height:100svh; display:flex; flex-direction:column; padding:6px 10px 0; background:linear-gradient(180deg,#3b1d6e,#1a0b33); }
-.top { display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:nowrap; }
-.logo { font-weight:900; font-size:15px; white-space:nowrap; flex-shrink:0; }
+.app { max-width:430px; margin:0 auto; height:100dvh; display:flex; flex-direction:column; padding:6px 10px 0; background:linear-gradient(180deg,#3b1d6e,#1a0b33); }
+.top { display:flex; justify-content:space-between; align-items:center; gap:4px; }
+.logo { font-weight:900; font-size:15px; white-space:nowrap; }
 .logo span { color:#f5c518; }
-.coinMid { background:rgba(0,0,0,.4); padding:6px 7px; border-radius:20px; font-weight:900; font-size:12px; white-space:nowrap; flex-shrink:0; }
-.coinMid b { color:#f5c518; font-size:12px; }
-.diaMid { background:rgba(0,0,0,.4); padding:6px 7px; border-radius:20px; font-weight:900; font-size:12px; white-space:nowrap; flex-shrink:0; }
-.diaMid b { color:#f5c518; font-size:12px; }
-.usdRight { font-weight:900; font-size:13px; white-space:nowrap; flex-shrink:0; }
-.usdRight b { color:#22ff88; font-size:13px; }
+.coinMid,.diaMid { background:rgba(0,0,0,.4); padding:6px 7px; border-radius:20px; font-weight:900; font-size:12px; white-space:nowrap; }
+.coinMid b,.diaMid b { color:#f5c518; }
+.usdRight { font-weight:900; font-size:13px; white-space:nowrap; }
+.usdRight b { color:#22ff88; }
 .lvlBox { display:flex; align-items:center; gap:8px; background:rgba(0,0,0,.35); border-radius:14px; padding:8px 10px; margin:6px 0; }
-.lvlNum { font-weight:900; font-size:13px; white-space:nowrap; background:#ffd700; color:#000; padding:4px 7px; border-radius:20px; }
+.lvlNum { font-weight:900; font-size:13px; background:#ffd700; color:#000; padding:4px 7px; border-radius:20px; white-space:nowrap; }
 .per { color:#22ff88; font-size:10px; white-space:nowrap; }
 .barWrap { flex:1; position:relative; height:22px; background:#3a2a5a; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,.2); }
-.barFill { height:100%; width:0%; background:linear-gradient(90deg,#a8ff78,#00c6ff,#7b2fff); transition:width .3s; border-radius:20px; }
-.barText { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; text-shadow:0 1px 2px #000; }
+.barFill { height:100%; width:0%; background:linear-gradient(90deg,#a8ff78,#00c6ff,#7b2fff); transition:width .3s; }
+.barText { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; }
 .page { display:none; flex:1; flex-direction:column; min-height:0; overflow-y:auto; }
 .page.active { display:flex; }
 .dailyBtn { width:100%; padding:7px; border:0; border-radius:10px; background:#f5c518; font-weight:900; font-size:12px; margin-bottom:4px; }
 .hint { text-align:center; font-size:10px; color:#ddd; margin-bottom:4px; }
-.grid { display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); gap:0; flex:1; min-height:0; margin:2px 0 0; border:1px solid #444; }
-.cell { background:#000; border:1px solid #444; border-radius:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:34px; font-weight:900; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; line-height:1; }
-.cell small { font-size:9px; color:#f5c518; line-height:1.2; }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); gap:0; flex:1; min-height:0; border:1px solid #444; }
+.cell { background:#000; border:1px solid #444; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:34px; font-weight:900; cursor:grab; touch-action:none; user-select:none; }
+.cell small { font-size:9px; color:#f5c518; }
 .cell.has { background:#1a1a1a; }
 .cell.dragOver { border:2px solid #f5c518; box-shadow:inset 0 0 10px #f5c518; }
 .ghost { position:fixed; z-index:9999; pointer-events:none; width:60px; height:60px; background:#1a1a1a; border:2px solid #f5c518; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:28px; transform:translate(-50%,-50%); }
-.actions { display:flex; gap:6px; margin:6px 0 6px; }
+.actions { display:flex; gap:6px; margin:6px 0; }
 .actions button { flex:1; padding:10px 2px; border:0; border-radius:12px; font-weight:900; font-size:12px; }
 .buy { background:#22c55e; color:#fff; }
 .buy.disabled { background:#555; color:#aaa; opacity:.7; }
 .sell { background:#ef4444; color:#fff; }
-.sell.dragOver { background:#ff0000; box-shadow:0 0 12px #ff0000; }
+.sell.dragOver { background:#f00; box-shadow:0 0 12px #f00; }
 .petBtn { background:#f5c518; color:#000; }
 .card { background:rgba(0,0,0,.35); border-radius:12px; padding:10px; margin:6px 0; text-align:center; font-size:13px; }
-.kazanTop { margin:6px auto 6px auto; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.kazanTop { margin:6px auto; width:100%; display:flex; flex-direction:column; align-items:center; text-align:center; }
 .kazanTop .btn { max-width:280px; }
 .btn { width:100%; padding:10px; border:0; border-radius:10px; background:#f5c518; font-weight:900; margin-top:8px; font-size:13px; }
 .btn.off { background:#555 !important; color:#aaa !important; opacity:.7; }
 .adCount { font-size:16px; font-weight:900; margin:8px 0; color:#f5c518; text-align:center; }
-.folderList { display:flex; flex-direction:column; align-items:stretch; gap:6px; margin-top:6px; }
-.folder { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:14px 12px; font-weight:900; font-size:15px; cursor:pointer; text-align:left; }
-.folder span:first-child { text-align:left; }
+.folderList { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.folder { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:14px 12px; font-weight:900; font-size:15px; cursor:pointer; }
 .folder span:last-child { font-size:12px; color:#aaa; }
-.row { display:flex; justify-content:space-between; padding:8px; background:rgba(0,0,0,.35); border-radius:8px; margin:4px 0; font-size:13px; }
-.row b { color:#f5c518; }
 input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; background:#000; color:#fff; margin-top:6px; font-size:12px; }
 .nav { display:flex; background:#0f0a1e; border-top:1px solid #333; padding:5px 0 6px; }
-.nav button { flex:1; background:none; border:0; color:#888; font-size:10px; font-weight:700; line-height:1.2; }
+.nav button { flex:1; background:none; border:0; color:#888; font-size:10px; font-weight:700; }
 .nav button span { font-size:18px; display:block; }
 .nav button.active { color:#fff; }
 .xpPop { position:fixed; z-index:9999; font-weight:900; color:#7CFF00; font-size:18px; text-shadow:0 2px 4px #000; pointer-events:none; animation:pop 1s forwards; }
-@keyframes pop { 0%{opacity:1; transform:translate(-50%,0);} 100%{opacity:0; transform:translate(-50%,-40px);} }
+@keyframes pop { 0%{opacity:1; transform:translate(-50%,0)} 100%{opacity:0; transform:translate(-50%,-40px)} }
 .modal { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#5b2ee5,#1a0b33); z-index:10000; flex-direction:column; padding:14px 10px 10px; }
 .modal.open { display:flex; }
 .modalTop { display:flex; justify-content:space-between; align-items:center; }
 .modalTop h3 { font-size:22px; font-weight:900; text-align:center; flex:1; }
 .closeBtn { background:#fff; color:#000; border:0; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:16px; }
-.unlockedText { text-align:center; font-size:18px; margin:6px 0 12px; color:#fff; }
-.petGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; width:100%; overflow-y:auto; flex:1; padding-bottom:8px; align-content:start; }
-.petCard { background:#2a7ad1; border-radius:14px; padding:8px 2px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%; min-height:88px; }
-.petCard.locked { background:#1a0b33; opacity:.95; }
-.petCard.final { background:linear-gradient(180deg,#ff0000,#7b0000) !important; border:2px solid #f5c518; opacity:1 !important; }
-.petCard.final .emoji { font-size:32px; }
-.petCard .emoji { font-size:26px; line-height:1; }
-.petCard .q { font-size:26px; color:#ff2222; font-weight:900; line-height:1; }
+.unlockedText { text-align:center; font-size:18px; margin:6px 0 12px; }
+.petGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; overflow-y:auto; flex:1; padding-bottom:8px; }
+.petCard { background:#2a7ad1; border-radius:14px; padding:8px 2px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:88px; }
+.petCard.locked { background:#1a0b33; }
+.petCard.final { background:linear-gradient(180deg,#f00,#7b0000) !important; border:2px solid #f5c518; }
+.petCard .emoji { font-size:26px; }
+.petCard .q { font-size:26px; color:#ff2222; font-weight:900; }
 .petCard .lvlTxt { color:#f5c518; font-size:10px; font-weight:900; }
-.petCard .nameTxt { color:#fff; font-size:9px; font-weight:700; line-height:1.1; max-width:100%; overflow:hidden; }
-.petCard.locked .lvlTxt { color:#d4a017; }
+.petCard .nameTxt { color:#fff; font-size:9px; font-weight:700; }
 .leaderTop { display:flex; flex-direction:column; align-items:center; padding:12px 0 10px; }
-.leaderTopCircle { width:92px; height:92px; border-radius:50%; border:3px solid #f5c518; background:#1a0b33; display:flex; align-items:center; justify-content:center; font-size:38px; overflow:hidden; box-shadow:0 0 18px rgba(245,197,25,.5); }
+.leaderTopCircle { width:92px; height:92px; border-radius:50%; border:3px solid #f5c518; background:#1a0b33; display:flex; align-items:center; justify-content:center; font-size:38px; overflow:hidden; }
 .leaderTopCircle img { width:100%; height:100%; object-fit:cover; }
 .leaderTopName { font-weight:900; font-size:15px; margin-top:6px; }
 .leaderTopDia { font-weight:900; color:#f5c518; font-size:14px; margin-top:2px; }
-.leaderTopCrown { font-size:22px; margin-bottom:2px; }
+.leaderTopCrown { font-size:22px; }
 .leaderList { display:flex; flex-direction:column; gap:6px; padding-bottom:10px; }
 .leaderRow { display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.35); border-radius:12px; padding:8px 10px; }
 .leaderRank { font-weight:900; font-size:13px; width:28px; text-align:center; color:#f5c518; }
 .leaderAvatar { width:44px; height:44px; min-width:44px; border-radius:50%; background:#1a0b33; border:2px solid #444; display:flex; align-items:center; justify-content:center; font-size:20px; overflow:hidden; }
 .leaderAvatar img { width:100%; height:100%; object-fit:cover; }
 .leaderName { flex:1; font-weight:900; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.leaderDia { font-weight:900; color:#f5c518; font-size:14px; white-space:nowrap; }
-.leaderDia small { color:#aaa; font-size:11px; font-weight:700; }
+.leaderDia { font-weight:900; color:#f5c518; font-size:14px; }
 .leaderMonth { text-align:center; font-size:11px; color:#aaa; margin-bottom:4px; }
 .leaderMonth b { color:#f5c518; }
 .folderPage { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#5b2ee5,#1a0b33); z-index:10001; flex-direction:column; padding:14px 12px 10px; }
@@ -102,66 +96,54 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 .folderTopLimit { text-align:center; background:rgba(0,0,0,.35); border-radius:10px; padding:10px; margin:8px 0 0; }
 .folderTopLimit .l1 { font-weight:900; font-size:14px; color:#f5c518; }
 .folderTopLimit .l2 { font-size:12px; color:#fff; margin-top:4px; }
-.adsGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; padding:8px 0; align-content:start; }
-.adCard { background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:12px 6px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:110px; }
-.adCard .adIcon { font-size:28px; line-height:1; }
+.adsGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px 0; }
+.adCard { background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:12px 6px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px; min-height:110px; }
+.adCard .adIcon { font-size:28px; }
 .adCard .adTitle { font-size:12px; font-weight:900; word-break:break-all; }
 .adCard .adReward { font-size:11px; color:#f5c518; font-weight:900; }
 .adCard button { padding:8px 12px; border:0; border-radius:8px; background:#f5c518; font-weight:900; font-size:12px; width:100%; }
-.gamesGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; padding:8px 0; align-content:start; }
-.gameCard { background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:12px 6px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:110px; }
-.gameCard .gameIcon { font-size:28px; line-height:1; }
-.gameCard .gameTitle { font-size:12px; font-weight:900; }
+.gamesGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px 0; }
+.gameCard { background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:10px 6px 12px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px; min-height:150px; }
+.gameCard .gameTitle { font-size:16px; font-weight:900; }
 .gameCard .gameReward { font-size:11px; color:#f5c518; font-weight:900; }
 .gameCard button { padding:8px 12px; border:0; border-radius:8px; background:#f5c518; font-weight:900; font-size:12px; width:100%; }
 .loadingBox { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; }
-.spinner { width:44px; height:44px; border:4px solid rgba(255,255,255,.25); border-top:4px solid #f5c518; border-radius:50%; animation:spin 0.8s linear infinite; }
+.spinner { width:44px; height:44px; border:4px solid rgba(255,255,255,.25); border-top:4px solid #f5c518; border-radius:50%; animation:spin .8s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
-.loadingTxt { font-weight:900; font-size:15px; color:#fff; }
-.placeAdBanner { margin-top:10px; background:linear-gradient(90deg,#ffe259,#ffa751,#ff6a00,#f5c518); background-size:200% 100%; color:#000; border-radius:14px; padding:14px 10px; font-weight:900; font-size:15px; text-align:center; cursor:pointer; border:2px solid #fff; box-shadow:0 6px 18px rgba(255,170,0,.55); animation:bannerGlow 2s ease-in-out infinite; position:relative; overflow:hidden; }
-.placeAdBanner b { font-size:15px; }
-.placeAdBanner small { display:block; font-size:12px; font-weight:800; margin-top:4px; color:#222; }
-@keyframes bannerGlow { 0%,100%{ box-shadow:0 6px 18px rgba(255,170,0,.55); transform:scale(1);} 50%{ box-shadow:0 8px 26px rgba(255,200,0,.85); transform:scale(1.01);} }
+.loadingTxt { font-weight:900; font-size:15px; }
+.placeAdBanner { margin-top:10px; background:linear-gradient(90deg,#ffe259,#ffa751,#ff6a00,#f5c518); color:#000; border-radius:14px; padding:14px 10px; font-weight:900; font-size:15px; text-align:center; cursor:pointer; border:2px solid #fff; }
+.placeAdBanner small { display:block; font-size:12px; margin-top:4px; color:#222; }
 .placeAdModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:10002; align-items:flex-end; justify-content:center; }
 .placeAdModal.open { display:flex; }
 .placeAdBox { width:100%; max-width:430px; background:linear-gradient(180deg,#3b1d6e,#1a0b33); border-radius:18px 18px 0 0; padding:16px 14px 18px; }
-.placeAdBox h3 { text-align:center; font-size:17px; font-weight:900; margin-bottom:4px; }
-.placeAdBox p { text-align:center; font-size:12px; color:#ddd; margin-bottom:10px; }
-.placeAdBox input { margin-top:10px; }
-.sendBtn { width:100%; padding:12px; border:0; border-radius:10px; font-weight:900; font-size:14px; margin-top:14px; background:#f5c518; color:#000; }
+.placeAdBox h3 { text-align:center; font-size:17px; font-weight:900; }
+.placeAdBox p { text-align:center; font-size:12px; color:#ddd; }
+.sendBtn { width:100%; padding:12px; border:0; border-radius:10px; font-weight:900; font-size:14px; margin-top:14px; background:#f5c518; }
 .sendBtn.disabled { background:#555 !important; color:#aaa !important; opacity:.6; }
 .sendMsg { text-align:center; font-size:12px; margin-top:8px; min-height:16px; color:#ff6b6b; font-weight:700; }
 .sendMsg.ok { color:#22ff88; }
-#pawfectPage{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#4cc95a,#2a8a38);z-index:20000;flex-direction:column;padding:10px}
-.pawThumb{width:100%;aspect-ratio:1/1;background:radial-gradient(circle at 50% 40%,#4cc95a,#2a8a38);border-radius:12px;position:relative;overflow:hidden;border:2px solid #fff}
-.pawMini{position:absolute;width:42px;height:42px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 3px 0 #cbd5e1}
+#dominoPage{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0f5132,#063d24);z-index:20000;flex-direction:column;padding:10px}
+.domTile{width:44px;height:84px;background:#fff;border:2px solid #333;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;cursor:pointer;box-shadow:0 3px 0 #222}
+.domTile.playable{outline:3px solid #f5c518}
+.domTile.dim{opacity:.45}
+.domHalf{flex:1;display:flex;align-items:center;justify-content:center}
+.domDot{width:7px;height:7px;background:#111;border-radius:50%}
+.domBoardTile{width:38px;height:72px;background:#fff;border:2px solid #333;border-radius:7px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+.domThumb{width:100%;aspect-ratio:1/1;background:linear-gradient(180deg,#0f5132,#063d24);border-radius:12px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;gap:8px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.searching{animation:pulse 1s infinite}
+.domTimer{font-weight:900;font-size:18px;padding:6px 12px;border-radius:20px;background:#fff;color:#111}
+.domTimer.low{background:#ff2222;color:#fff}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="top">
-<div class="logo">Esmin<span>Coin</span></div>
-<div class="coinMid">💰 <b id="bal">0</b></div>
-<div class="diaMid">💎 <b id="dia">0</b></div>
-<div class="usdRight notranslate" translate="no">USD <b id="usdTop">0.00000000</b></div>
-</div>
+<div class="top"><div class="logo">Esmin<span>Coin</span></div><div class="coinMid">💰 <b id="bal">0</b></div><div class="diaMid">💎 <b id="dia">0</b></div><div class="usdRight">USD <b id="usdTop">0.00000000</b></div></div>
 <div id="p-esas" class="page active">
-<div class="lvlBox">
-<div class="lvlNum">Seviye <span id="lvl">1</span></div>
-<div class="barWrap"><div class="barFill" id="barFill"></div><div class="barText"><span id="barNow">0</span>/<span id="barNeed">1000</span></div></div>
-<div class="per">🪙 +<span id="per30">0</span>/30sn</div>
-</div>
-<button class="dailyBtn" id="dailyBtn" onclick="daily()">🎁 Günlük Bonus +100 Jeton</button>
-<div class="hint">Yeni hayvan açınca +50 XP • 1000 XP = Seviye atla</div>
-<div class="grid" id="grid"></div>
-<div class="actions">
-<button class="buy" id="buyBtn" onclick="buyAnimal()">AL</button>
-<button class="sell" id="sellBtn">SAT</button>
-<button class="petBtn" id="petBtn" onclick="openPets()">🐶 HAYVAN</button>
-</div>
-</div>
-<div id="p-qazan" class="page">
-<div class="card kazanTop"><h3>🎁 Kazan</h3><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn off" id="adBtn" disabled>📺 Reklam Yoxdur</button><p id="adMsg"></p></div>
+<div class="lvlBox"><div class="lvlNum">Seviye <span id="lvl">1</span></div><div class="barWrap"><div class="barFill" id="barFill"></div><div class="barText"><span id="barNow">0</span>/<span id="barNeed">1000</span></div></div><div class="per">🪙 +<span id="per30">0</span>/30sn</div></div>
+<button class="dailyBtn" id="dailyBtn" onclick="daily()">🎁 Günlük Bonus +100 Jeton</button><div class="hint">Yeni hayvan açınca +50 XP • 1000 XP = Seviye atla</div><div class="grid" id="grid"></div>
+<div class="actions"><button class="buy" id="buyBtn" onclick="buyAnimal()">AL</button><button class="sell" id="sellBtn">SAT</button><button class="petBtn" id="petBtn" onclick="openPets()">🐶 HAYVAN</button></div></div>
+<div id="p-qazan" class="page"><div class="card kazanTop"><h3>🎁 Kazan</h3><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn off" id="adBtn" disabled>📺 Reklam Yoxdur</button><p id="adMsg"></p></div>
 <div class="folderList">
 <div class="folder" onclick="openFolder('esmin')"><span>📁 📢 EsminCoin Reklamı</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('monetag')"><span>📁 💰 Monetag</span><span>› Gir</span></div>
@@ -169,591 +151,149 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <div class="folder" onclick="openFolder('offer')"><span>📁 🎯 Offerwall / Tapşırıq</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('youtube')"><span>📁 ▶️ YouTube</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('games')"><span>📁 🎮 Oyunlar</span><span>› Gir</span></div>
+</div><div class="placeAdBanner" onclick="openPlaceAd()">📢 Reklam yerləşdir - 24 saatlıq - 10.000 💎<small>Reklam vermək üçün vur</small></div></div>
+<div id="p-lider" class="page"><div class="leaderMonth">🏆 Bu ayın liderləri • Sıfırlanma: <b id="resetDate">Ayın 1-i 00:00</b></div><div class="leaderTop"><div class="leaderTopCrown">👑</div><div class="leaderTopCircle" id="topAvatar">🏆</div><div class="leaderTopName" id="topName">Bu ay hələ lider yoxdur</div><div class="leaderTopDia">💎 <span id="topDia">0</span></div></div><div class="leaderList" id="leaderList"></div></div>
+<div id="p-yon" class="page"><div class="card"><h3>👥 Yönlendirme</h3><p>Arkadaşını davet et +100 kazan</p><input readonly value="https://seymur85.github.io/esmincoin/"><button class="btn" onclick="copyLink()">Linki Kopyala</button><p id="copyMsg"></p></div></div>
+<div id="p-daha" class="page"><div class="card"><h3>⋯ Daha Fazla</h3><p>Para Çekme yakında</p><button class="btn" onclick="alert('Yakında')">Para Çekme</button></div></div>
+<div class="nav"><button class="active" id="nav-esas" onclick="go('esas',this)"><span>🏠</span>Əsas</button><button id="nav-qazan" onclick="go('qazan',this)"><span>🎁</span>Kazan</button><button id="nav-lider" onclick="go('lider',this)"><span>🏆</span>Liderler</button><button id="nav-yon" onclick="go('yon',this)"><span>👥</span>Yönlendirme</button><button id="nav-daha" onclick="go('daha',this)"><span>💰</span>Daha Fazla</button></div>
 </div>
-<div class="placeAdBanner" onclick="openPlaceAd()">📢 Reklam yerləşdir - 24 saatlıq - 10.000 💎<small>Reklam vermək üçün vur</small></div>
+<div class="modal" id="petModal"><div class="modalTop"><div style="width:32px"></div><h3>📖 Hayvan Koleksiyonu</h3><button class="closeBtn" onclick="closePets()">✕</button></div><div class="unlockedText"><span id="unlockedCount">1</span>/1000 açıldı</div><div class="petGrid" id="petList"></div></div>
+<div class="folderPage" id="folderPage"><div class="folderPageTop"><div style="width:32px"></div><h3 id="folderTitle">📁 Papka</h3><button class="closeBtn" onclick="closeFolder()">✕</button></div><div id="folderTopLimit" class="folderTopLimit"><div class="l1" id="folderTopL1">Günlük limit 0/20</div><div class="l2" id="folderTopL2">Hər reklam 30 elmas</div></div><div id="folderPageContent" style="flex:1;overflow-y:auto;display:flex;flex-direction:column"></div></div>
+<div class="placeAdModal" id="placeAdModal" onclick="if(event.target==this) closePlaceAd()"><div class="placeAdBox"><div style="display:flex;justify-content:space-between;align-items:center"><div style="width:32px"></div><h3 style="flex:1">📢 Reklam yerləşdir</h3><button class="closeBtn" onclick="closePlaceAd()">✕</button></div><p>Reklam 24 saatlıq yerləşdirilir • 10.000 💎 • Balans: <b id="placeAdBal" style="color:#f5c518">0</b> 💎</p><input id="adLinkInput" placeholder="Linki bura yapışdır..."><div class="sendMsg" id="sendMsg"></div><button class="sendBtn" id="sendAdBtn" onclick="sendAd()">Göndər</button></div></div>
+
+<div id="dominoPage">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<button onclick="domQuit()" style="background:#fff;border:0;width:32px;height:32px;border-radius:50%;font-weight:900">✕</button>
+<div style="text-align:center;flex:1"><div style="font-weight:900;font-size:22px">🎲 Domino</div><div id="domStatus" style="font-size:12px;color:#ffd93d;font-weight:900;margin-top:2px">Rəqib axtarılır...</div></div>
+<div id="domTimer" class="domTimer">⏰ 01:00</div>
 </div>
-<div id="p-lider" class="page">
-<div class="leaderMonth">🏆 Bu ayın liderləri • Sıfırlanma: <b id="resetDate">Ayın 1-i 00:00</b></div>
-<div class="leaderTop">
-<div class="leaderTopCrown">👑</div>
-<div class="leaderTopCircle" id="topAvatar">🏆</div>
-<div class="leaderTopName" id="topName">Bu ay hələ lider yoxdur</div>
-<div class="leaderTopDia">💎 <span id="topDia">0</span></div>
+<div id="domSearchBox" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center">
+<div class="searching" style="font-size:70px">🔎</div>
+<div style="font-weight:900;font-size:20px">Canlı insan axtarılır...</div>
+<div id="domSearchText" style="color:#ddd;font-size:13px">Növbəyə düşdün, kimsə qoşulan kimi oyun avtomatik başlayacaq</div>
+<div class="spinner"></div>
+<div style="font-size:12px;color:#ddd">Giriş: 100 💎 • Uduş: 200 💎<br>Çıxan avtomatik uduzur • 1 dəq oynamayan uduzur</div>
+<button onclick="closeDomino()" style="padding:10px 24px;border:0;border-radius:10px;background:#fff;font-weight:900">Ləğv et</button>
 </div>
-<div class="leaderList" id="leaderList"></div>
+<div id="domGameBox" style="display:none;flex:1;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.35);border-radius:12px;padding:8px 10px;margin:10px 0">
+<div style="text-align:center"><div style="font-size:26px">😎</div><div style="font-size:11px;font-weight:900">Sən</div><div style="font-size:11px;color:#ffd93d">100 💎</div><div id="domMyCount" style="font-size:11px">7 daş</div></div>
+<div style="text-align:center;font-weight:900;font-size:18px">VS • 200 💎</div>
+<div style="text-align:center"><div style="font-size:26px">👤</div><div id="domOppName" style="font-size:11px;font-weight:900">Rəqib</div><div style="font-size:11px;color:#ffd93d">100 💎</div><div id="domOppCount" style="font-size:11px">7 daş</div></div>
 </div>
-<div id="p-yon" class="page">
-<div class="card"><h3>👥 Yönlendirme</h3><p>Arkadaşını davet et +100 kazan</p><input readonly value="https://seymur85.github.io/esmincoin/"><button class="btn" onclick="copyLink()">Linki Kopyala</button><p id="copyMsg"></p></div>
-</div>
-<div id="p-daha" class="page">
-<div class="card"><h3>⋯ Daha Fazla</h3><p>Para Çekme yakında</p><button class="btn btn2" onclick="alert('Yakında')">Para Çekme</button></div>
-</div>
-<div class="nav">
-<button class="active" id="nav-esas" onclick="go('esas',this)"><span>🏠</span>Əsas</button>
-<button id="nav-qazan" onclick="go('qazan',this)"><span>🎁</span>Kazan</button>
-<button id="nav-lider" onclick="go('lider',this)"><span>🏆</span>Liderler</button>
-<button id="nav-yon" onclick="go('yon',this)"><span>👥</span>Yönlendirme</button>
-<button id="nav-daha" onclick="go('daha',this)"><span>💰</span>Daha Fazla</button>
-</div>
-</div>
-<div class="modal" id="petModal">
-<div class="modalTop"><div style="width:32px"></div><h3>📖 Hayvan Koleksiyonu</h3><button class="closeBtn" onclick="closePets()">✕</button></div>
-<div class="unlockedText"><span id="unlockedCount">1</span>/1000 açıldı</div>
-<div class="petGrid" id="petList"></div>
-</div>
-<div class="folderPage" id="folderPage">
-<div class="folderPageTop"><div style="width:32px"></div><h3 id="folderTitle">📁 Papka</h3><button class="closeBtn" onclick="closeFolder()">✕</button></div>
-<div id="folderTopLimit" class="folderTopLimit"><div class="l1" id="folderTopL1">Günlük limit 0/20</div><div class="l2" id="folderTopL2">Hər reklam 30 elmas</div></div>
-<div id="folderPageContent" style="flex:1; overflow-y:auto; display:flex; flex-direction:column;"></div>
-</div>
-<div class="placeAdModal" id="placeAdModal" onclick="if(event.target==this) closePlaceAd()">
-<div class="placeAdBox">
-<div style="display:flex;justify-content:space-between;align-items:center;"><div style="width:32px"></div><h3 style="flex:1;">📢 Reklam yerləşdir</h3><button class="closeBtn" onclick="closePlaceAd()">✕</button></div>
-<p>Reklam 24 saatlıq yerləşdirilir • 10.000 💎 • Balans: <b id="placeAdBal" style="color:#f5c518">0</b> 💎</p>
-<input id="adLinkInput" placeholder="Linki bura yapışdır...">
-<div class="sendMsg" id="sendMsg"></div>
-<button class="sendBtn" id="sendAdBtn" onclick="sendAd()">Göndər</button>
+<div id="domBoard" style="flex:1;background:rgba(0,0,0,.25);border-radius:14px;padding:10px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px;align-content:start;min-height:140px"></div>
+<div style="text-align:center;font-size:12px;font-weight:900;margin:6px 0" id="domTurn">Sənin növbən</div>
+<div id="domHand" style="display:flex;gap:6px;overflow-x:auto;background:rgba(0,0,0,.35);padding:10px;border-radius:12px;min-height:104px"></div>
+<div style="display:flex;gap:8px;margin-top:8px"><button onclick="domPass()" style="flex:1;padding:10px;border:0;border-radius:10px;background:#555;color:#fff;font-weight:900">⏭️ Pas</button><button onclick="domFindAgain()" style="flex:1;padding:10px;border:0;border-radius:10px;background:#f5c518;font-weight:900">🔄 Yenidən - 100 💎</button></div>
 </div>
 </div>
-<div id="pawfectPage">
-<div style="display:flex;justify-content:space-between;align-items:center;color:#fff">
-<button onclick="closePawfect()" style="background:#fff;border:0;width:32px;height:32px;border-radius:50%;font-weight:900">✕</button>
-<div style="text-align:center"><div style="font-weight:900;font-size:20px">🐾 Pawfect <span style="color:#ffd93d">Crush</span></div><div id="pawLevel" style="background:#ff9f1c;padding:4px 12px;border-radius:20px;font-size:13px;display:inline-block;margin-top:4px">Seviye 1</div></div>
-<div id="pawTimer" style="background:#111827;padding:6px 10px;border-radius:20px;font-weight:900">⏰ 30:00</div>
-</div>
-<div id="pawGame" style="flex:1;position:relative;margin:10px 0;background:radial-gradient(circle at 50% 40%,#4cc95a,#2a8a38);border:4px solid #1f6b2e;border-radius:20px;overflow:hidden"></div>
-<div style="background:#166534;padding:10px;border-radius:14px;text-align:center">
-<div style="font-size:12px;font-weight:900;margin-bottom:6px">Aynı 3 taşı eşleştirerek kaldır • 10 yer var</div>
-<div id="pawTray" style="display:flex;gap:5px;justify-content:center;background:#14532d;padding:8px;border-radius:12px;min-height:60px"></div>
-<div style="display:flex;gap:8px;margin-top:8px"><button onclick="pawShuffle()" style="flex:1;padding:10px;border:0;border-radius:10px;background:#facc15;font-weight:900">🔀 Karıştır</button><button onclick="pawHint()" style="flex:1;padding:10px;border:0;border-radius:10px;background:#f472b6;color:#fff;font-weight:900">💡 İpucu</button></div>
-</div>
-</div>
+
 <script>
+const firebaseConfig = {
+  apiKey: "BURAYA_API_KEY",
+  authDomain: "BURAYA_AUTH_DOMAIN",
+  databaseURL: "BURAYA_DATABASE_URL",
+  projectId: "BURAYA_PROJECT_ID",
+  storageBucket: "BURAYA_STORAGE",
+  messagingSenderId: "BURAYA_SENDER",
+  appId: "BURAYA_APP_ID"
+};
+try{ firebase.initializeApp(firebaseConfig); }catch(e){}
+let db = null;
+try{ db = firebase.database(); }catch(e){}
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
-let adsToday = 0;
-let adReady = false;
-let loaded = false;
-let leaders = [];
-let currentFolder = null;
-let folderAds = { esmin:[], monetag:[], ads:[], offer:[], youtube:[], games:[{title:'Pawfect Crush', icon:'🐾', link:'pawfect'}] };
-let folderConfig = {
-  esmin: { limit:100, reward:20, label:'Reklam', unit:'reklam' },
-  monetag: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
-  ads: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
-  offer: { limit:20, reward:30, label:'Reklam', unit:'reklam' },
-  youtube: { limit:50, reward:15, label:'Video', unit:'video' },
-  games: { limit:50, reward:15, label:'Oyun', unit:'oyun' }
-};
+let adsToday = 0, adReady = false, loaded = false, leaders = [], currentFolder = null;
+let folderAds = { esmin:[], monetag:[], ads:[], offer:[], youtube:[], games:[{title:'Domino', icon:'🎲', link:'domino'}] };
+let folderConfig = { esmin:{limit:100,reward:20}, monetag:{limit:20,reward:30}, ads:{limit:20,reward:30}, offer:{limit:20,reward:30}, youtube:{limit:50,reward:15}, games:{limit:50,reward:15} };
 let folderCounts = { esmin:0, monetag:0, ads:0, offer:0, youtube:0, games:0 };
-let emptyTexts = {
-  esmin: 'Hələlik EsminCoin reklamı yoxdur',
-  monetag: 'Hələlik reklam yoxdur',
-  ads: 'Hələlik reklam yoxdur',
-  offer: 'Hələlik tapşırıq yoxdur',
-  youtube: 'Hələlik video yoxdur',
-  games: 'Hələlik oyun yoxdur'
-};
-function cleanExpiredEsminAds() {
-  let now = Date.now();
-  let before = folderAds.esmin.length;
-  folderAds.esmin = folderAds.esmin.filter(a => {
-    if (!a.createdAt) return true;
-    return (now - a.createdAt) < 24*60*60*1000;
-  });
-  if (folderAds.esmin.length !== before) saveEsminAds();
-}
-function loadEsminAds() {
-  try {
-    let s = JSON.parse(localStorage.getItem('esmin_user_ads') || '[]');
-    if (Array.isArray(s)) folderAds.esmin = s;
-  } catch(e){}
-  cleanExpiredEsminAds();
-}
-function saveEsminAds() {
-  try { localStorage.setItem('esmin_user_ads', JSON.stringify(folderAds.esmin)); } catch(e){}
-}
-function loadFolderCounts() {
-  let today = new Date().toDateString();
-  if (localStorage.getItem('folderDate') != today) {
-    localStorage.setItem('folderDate', today);
-    folderCounts = { esmin:0, monetag:0, ads:0, offer:0, youtube:0, games:0 };
-    try { localStorage.setItem('folderCounts', JSON.stringify(folderCounts)); } catch(e){}
-  } else {
-    try {
-      let c = JSON.parse(localStorage.getItem('folderCounts') || '{}');
-      folderCounts = { esmin: c.esmin||0, monetag: c.monetag||0, ads: c.ads||0, offer: c.offer||0, youtube: c.youtube||0, games: c.games||0 };
-    } catch(e){}
-  }
-}
-function getCurrentMonthKey() {
-  let d = new Date();
-  return d.getFullYear() + '-' + (d.getMonth()+1);
-}
-function getNextResetText() {
-  let d = new Date();
-  let y = d.getFullYear();
-  let m = d.getMonth()+1;
-  let nm = m==12 ? 1 : m+1;
-  let ny = m==12 ? y+1 : y;
-  return '01.' + String(nm).padStart(2,'0') + '.' + ny + ' 00:00';
-}
-function checkMonthlyReset() {
-  try {
-    let key = getCurrentMonthKey();
-    let saved = localStorage.getItem('esmin_leader_month');
-    if (!saved) { localStorage.setItem('esmin_leader_month', key); return; }
-    if (saved !== key) {
-      localStorage.setItem('esmin_leader_month', key);
-      leaders = [];
-      try { localStorage.removeItem('esmin_leaders'); } catch(e){}
-    }
-  } catch(e){}
-  try { document.getElementById('resetDate').textContent = getNextResetText(); } catch(e){}
-}
-function renderLeaders() {
-  checkMonthlyReset();
-  if (!leaders.length) {
-    document.getElementById('topAvatar').innerHTML = '🏆';
-    document.getElementById('topName').textContent = 'Bu ay hələ lider yoxdur';
-    document.getElementById('topDia').textContent = '0';
-    document.getElementById('leaderList').innerHTML = '<div style="text-align:center;color:#aaa;font-size:12px;padding:16px;">Yeni ay başladı • Hər kəs 0-dan başlayır</div>';
-    return;
-  }
-  let top = leaders[0];
-  document.getElementById('topAvatar').innerHTML = top.photo ? '<img src="'+top.photo+'">' : top.emoji;
-  document.getElementById('topName').textContent = top.name;
-  document.getElementById('topDia').textContent = top.dia.toLocaleString('tr-TR');
-  let list = document.getElementById('leaderList');
-  list.innerHTML = '';
-  leaders.slice(1).forEach((p,i)=>{
-    let rank = i+2;
-    let medal = rank==2 ? '🥈' : rank==3 ? '🥉' : rank;
-    let div = document.createElement('div');
-    div.className = 'leaderRow';
-    div.innerHTML = '<div class="leaderRank">'+medal+'</div><div class="leaderAvatar">'+(p.photo ? '<img src="'+p.photo+'">' : p.emoji)+'</div><div class="leaderName">'+p.name+'</div><div class="leaderDia">💎 '+p.dia.toLocaleString('tr-TR')+'</div>';
-    list.appendChild(div);
-  });
-}
+let emptyTexts = { esmin:'Hələlik EsminCoin reklamı yoxdur', monetag:'Hələlik reklam yoxdur', ads:'Hələlik reklam yoxdur', offer:'Hələlik tapşırıq yoxdur', youtube:'Hələlik video yoxdur', games:'Hələlik oyun yoxdur' };
+function cleanExpiredEsminAds(){ let n=Date.now(), b=folderAds.esmin.length; folderAds.esmin=folderAds.esmin.filter(a=>!a.createdAt||(n-a.createdAt)<86400000); if(folderAds.esmin.length!==b) saveEsminAds(); }
+function loadEsminAds(){ try{ let s=JSON.parse(localStorage.getItem('esmin_user_ads')||'[]'); if(Array.isArray(s)) folderAds.esmin=s; }catch(e){} cleanExpiredEsminAds(); }
+function saveEsminAds(){ try{ localStorage.setItem('esmin_user_ads', JSON.stringify(folderAds.esmin)); }catch(e){} }
+function loadFolderCounts(){ let t=new Date().toDateString(); if(localStorage.getItem('folderDate')!=t){ localStorage.setItem('folderDate',t); folderCounts={esmin:0,monetag:0,ads:0,offer:0,youtube:0,games:0}; try{localStorage.setItem('folderCounts',JSON.stringify(folderCounts))}catch(e){} } else { try{ let c=JSON.parse(localStorage.getItem('folderCounts')||'{}'); folderCounts={esmin:c.esmin||0,monetag:c.monetag||0,ads:c.ads||0,offer:c.offer||0,youtube:c.youtube||0,games:c.games||0}; }catch(e){} } }
+function getCurrentMonthKey(){ let d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1); }
+function getNextResetText(){ let d=new Date(), y=d.getFullYear(), m=d.getMonth()+1, nm=m==12?1:m+1, ny=m==12?y+1:y; return '01.'+String(nm).padStart(2,'0')+'.'+ny+' 00:00'; }
+function checkMonthlyReset(){ try{ let k=getCurrentMonthKey(), s=localStorage.getItem('esmin_leader_month'); if(!s){ localStorage.setItem('esmin_leader_month',k); return; } if(s!==k){ localStorage.setItem('esmin_leader_month',k); leaders=[]; try{localStorage.removeItem('esmin_leaders')}catch(e){} } }catch(e){} try{ document.getElementById('resetDate').textContent=getNextResetText(); }catch(e){} }
+function renderLeaders(){ checkMonthlyReset(); if(!leaders.length){ document.getElementById('topAvatar').innerHTML='🏆'; document.getElementById('topName').textContent='Bu ay hələ lider yoxdur'; document.getElementById('topDia').textContent='0'; document.getElementById('leaderList').innerHTML='<div style="text-align:center;color:#aaa;font-size:12px;padding:16px">Yeni ay başladı • Hər kəs 0-dan başlayır</div>'; return; } let top=leaders[0]; document.getElementById('topAvatar').innerHTML=top.photo?'<img src="'+top.photo+'">':top.emoji; document.getElementById('topName').textContent=top.name; document.getElementById('topDia').textContent=top.dia.toLocaleString('tr-TR'); let list=document.getElementById('leaderList'); list.innerHTML=''; leaders.slice(1).forEach((p,i)=>{ let r=i+2, med=r==2?'🥈':r==3?'🥉':r; let d=document.createElement('div'); d.className='leaderRow'; d.innerHTML='<div class="leaderRank">'+med+'</div><div class="leaderAvatar">'+(p.photo?'<img src="'+p.photo+'">':p.emoji)+'</div><div class="leaderName">'+p.name+'</div><div class="leaderDia">💎 '+p.dia.toLocaleString('tr-TR')+'</div>'; list.appendChild(d); }); }
 let baseEmojis = ['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 let baseNames = ['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 let tierNames = ['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
-let levelPets = {};
-let petNames = {};
-let priceMap = {};
-let earnMap = {};
-for (let i = 1; i <= 1000; i++) {
-  if (i == 1000) { levelPets[i]='🐉'; petNames[i]='Efsane Ejderha - Son Hayvan'; priceMap[i]=1000000000; earnMap[i]=100000000; continue; }
-  let base = (i-1) % 30;
-  let tier = Math.floor((i-1) / 30);
-  levelPets[i] = baseEmojis[base];
-  let tierTxt = tier==0 ? '' : ' ' + (tierNames[tier] || ('Mega ' + tier));
-  petNames[i] = baseNames[base] + tierTxt;
-  if (i<=10) {
-    let p = [0,100,2000,5000,10000,20000,80000,100000,200000,250000,500000];
-    let e = [0,100,200,350,500,700,1000,1500,2000,3000,5000];
-    priceMap[i]=p[i]; earnMap[i]=e[i];
-  } else {
-    priceMap[i] = Math.floor(500000 * Math.pow(1.12, i-10));
-    earnMap[i] = Math.floor(5000 * Math.pow(1.10, i-10));
-  }
-}
-let maxLevel = 1000;
-let grid = document.getElementById('grid');
-let cells = [];
-function getMaxUnlocked() { return Math.max(...unlocked); }
-function getStartLevel() {
-  let m = getMaxUnlocked();
-  let s = 1 + Math.floor((m - 1) / 5);
-  if (s > maxLevel) s = maxLevel;
-  return s;
-}
-function save() {
-  if (!loaded) return;
-  try { localStorage.setItem('esmin_save', JSON.stringify({bal:Math.floor(bal), dia, lvl, xp, unlocked, cells: cells.map(c=>parseInt(c.dataset.level||0))})); } catch(e){}
-}
-function load() {
-  try {
-    let s = JSON.parse(localStorage.getItem('esmin_save') || 'null');
-    if (!s) { loaded = true; return; }
-    bal = s.bal || 0; dia = s.dia || 0; lvl = s.lvl || 1; xp = s.xp || 0;
-    if (s.unlocked && s.unlocked.length) unlocked = s.unlocked;
-    if (s.cells) s.cells.forEach((lv, i) => { if (cells[i] && lv>0) setCell(cells[i], lv); });
-  } catch(e){}
-  loaded = true;
-}
-function loadAds() {
-  let today = new Date().toDateString();
-  if (localStorage.getItem('adsDate') != today) { localStorage.setItem('adsDate', today); localStorage.setItem('adsCount', '0'); adsToday = 0; }
-  else { adsToday = parseInt(localStorage.getItem('adsCount') || '0'); }
-}
-function checkMidnight() {
-  let today = new Date().toDateString();
-  if (localStorage.getItem('adsDate') != today) {
-    localStorage.setItem('adsDate', today);
-    localStorage.setItem('adsCount', '0');
-    adsToday = 0;
-    checkDaily();
-    update();
-  }
-  if (localStorage.getItem('dailyDate') != today && document.getElementById('dailyBtn').disabled) { checkDaily(); update(); }
-  loadFolderCounts();
-  checkMonthlyReset();
-  renderLeaders();
-}
-function setAdBtn() {
-  let adBtn = document.getElementById('adBtn');
-  if (!adBtn) return;
-  if (adsToday >= 20) {
-    adBtn.textContent = '✅ Günlük Limit Doldu - Yarın 00:00';
-    adBtn.classList.add('off');
-    adBtn.disabled = true;
-  } else if (!adReady) {
-    adBtn.textContent = '📺 Reklam Yoxdur';
-    adBtn.classList.add('off');
-    adBtn.disabled = true;
-  } else {
-    adBtn.textContent = '▶️ Reklamı İzle +30 Elmas';
-    adBtn.classList.remove('off');
-    adBtn.disabled = false;
-  }
-}
-let folderNames = { esmin:'EsminCoin Reklamı', monetag:'Monetag', ads:'Ads', offer:'Offerwall / Tapşırıq', youtube:'YouTube', games:'Oyunlar' };
-let folderIcons = { esmin:'📢', monetag:'💰', ads:'📺', offer:'🎯', youtube:'▶️', games:'🎮' };
-function openFolder(name) {
-  currentFolder = name;
-  if (name=='esmin') cleanExpiredEsminAds();
-  document.getElementById('folderTitle').textContent = folderIcons[name] + ' ' + folderNames[name];
-  let topBox = document.getElementById('folderTopLimit');
-  topBox.style.display = 'block';
-  if (name=='games') {
-    document.getElementById('folderTopL1').textContent = '🎮 Oyun oyna';
-    document.getElementById('folderTopL2').textContent = 'Hər level üçün elmas qazan';
-  } else {
-    let cfg = folderConfig[name];
-    let cnt = folderCounts[name] || 0;
-    document.getElementById('folderTopL1').textContent = 'Günlük limit ' + cnt + '/' + cfg.limit;
-    if (name=='esmin') document.getElementById('folderTopL2').textContent = 'Hər reklam 20 elmas';
-    else if (name=='youtube') document.getElementById('folderTopL2').textContent = 'Hər izləmə 15 elmas';
-    else document.getElementById('folderTopL2').textContent = 'Hər reklam 30 elmas';
-  }
-  renderFolderPage(name);
-  document.getElementById('folderPage').classList.add('open');
-  try { localStorage.setItem('esmin_page', 'qazan'); } catch(e){}
-}
-function renderFolderPage(name) {
-  if (name=='esmin') cleanExpiredEsminAds();
-  let content = document.getElementById('folderPageContent');
-  let list = folderAds[name] || [];
-  if (!list.length) {
-    content.innerHTML = '<div class="folderCenter"><button class="refreshBig" onclick="refreshFolder()">🔄 Yenilə</button><div style="font-size:14px;color:#fff;">' + (emptyTexts[name] || 'Hələlik reklam yoxdur') + '</div></div>';
-    return;
-  }
-  let cfg = folderConfig[name];
-  let btnLabel = name=='games' ? 'Oyna' : 'İzlə';
-  let html = '';
-  if (name=='games') {
-    html += '<div class="gamesGrid">';
+let levelPets={}, petNames={}, priceMap={}, earnMap={};
+for(let i=1;i<=1000;i++){ if(i==1000){ levelPets[i]='🐉'; petNames[i]='Efsane Ejderha - Son Hayvan'; priceMap[i]=1000000000; earnMap[i]=100000000; continue; } let b=(i-1)%30, t=Math.floor((i-1)/30); levelPets[i]=baseEmojis[b]; let tt=t==0?'':' '+(tierNames[t]||('Mega '+t)); petNames[i]=baseNames[b]+tt; if(i<=10){ let p=[0,100,2000,5000,10000,20000,80000,100000,200000,250000,500000], e=[0,100,200,350,500,700,1000,1500,2000,3000,5000]; priceMap[i]=p[i]; earnMap[i]=e[i]; } else { priceMap[i]=Math.floor(500000*Math.pow(1.12,i-10)); earnMap[i]=Math.floor(5000*Math.pow(1.10,i-10)); } }
+let maxLevel=1000, grid=document.getElementById('grid'), cells=[];
+function getMaxUnlocked(){ return Math.max(...unlocked); }
+function getStartLevel(){ let m=getMaxUnlocked(), s=1+Math.floor((m-1)/5); if(s>maxLevel) s=maxLevel; return s; }
+function save(){ if(!loaded) return; try{ localStorage.setItem('esmin_save', JSON.stringify({bal:Math.floor(bal), dia, lvl, xp, unlocked, cells:cells.map(c=>parseInt(c.dataset.level||0))})); }catch(e){} }
+function load(){ try{ let s=JSON.parse(localStorage.getItem('esmin_save')||'null'); if(!s){ loaded=true; return; } bal=s.bal||0; dia=s.dia||0; lvl=s.lvl||1; xp=s.xp||0; if(s.unlocked&&s.unlocked.length) unlocked=s.unlocked; if(s.cells) s.cells.forEach((lv,i)=>{ if(cells[i]&&lv>0) setCell(cells[i],lv); }); }catch(e){} loaded=true; }
+function loadAds(){ let t=new Date().toDateString(); if(localStorage.getItem('adsDate')!=t){ localStorage.setItem('adsDate',t); localStorage.setItem('adsCount','0'); adsToday=0; } else adsToday=parseInt(localStorage.getItem('adsCount')||'0'); }
+function checkMidnight(){ let t=new Date().toDateString(); if(localStorage.getItem('adsDate')!=t){ localStorage.setItem('adsDate',t); localStorage.setItem('adsCount','0'); adsToday=0; checkDaily(); update(); } if(localStorage.getItem('dailyDate')!=t&&document.getElementById('dailyBtn').disabled){ checkDaily(); update(); } loadFolderCounts(); checkMonthlyReset(); renderLeaders(); }
+function setAdBtn(){ let b=document.getElementById('adBtn'); if(!b) return; if(adsToday>=20){ b.textContent='✅ Günlük Limit Doldu - Yarın 00:00'; b.classList.add('off'); b.disabled=true; } else if(!adReady){ b.textContent='📺 Reklam Yoxdur'; b.classList.add('off'); b.disabled=true; } else { b.textContent='▶️ Reklamı İzle +30 Elmas'; b.classList.remove('off'); b.disabled=false; } }
+let folderNames={esmin:'EsminCoin Reklamı',monetag:'Monetag',ads:'Ads',offer:'Offerwall / Tapşırıq',youtube:'YouTube',games:'Oyunlar'};
+let folderIcons={esmin:'📢',monetag:'💰',ads:'📺',offer:'🎯',youtube:'▶️',games:'🎮'};
+function openFolder(n){ currentFolder=n; if(n=='esmin') cleanExpiredEsminAds(); document.getElementById('folderTitle').textContent=folderIcons[n]+' '+folderNames[n]; document.getElementById('folderTopLimit').style.display='block'; if(n=='games'){ document.getElementById('folderTopL1').textContent='🎲 Domino - 100 💎'; document.getElementById('folderTopL2').textContent='Çıxan uduzur • 1 dəq oynamayan uduzur • Udan 200 💎'; } else { let c=folderConfig[n], cnt=folderCounts[n]||0; document.getElementById('folderTopL1').textContent='Günlük limit '+cnt+'/'+c.limit; document.getElementById('folderTopL2').textContent=n=='esmin'?'Hər reklam 20 elmas':n=='youtube'?'Hər izləmə 15 elmas':'Hər reklam 30 elmas'; } renderFolderPage(n); document.getElementById('folderPage').classList.add('open'); try{ localStorage.setItem('esmin_page','qazan'); }catch(e){} }
+function renderFolderPage(n){
+  if(n=='esmin') cleanExpiredEsminAds();
+  let co=document.getElementById('folderPageContent'), list=folderAds[n]||[];
+  if(!list.length){ co.innerHTML='<div class="folderCenter"><button class="refreshBig" onclick="refreshFolder()">🔄 Yenilə</button><div style="font-size:14px;color:#fff">'+(emptyTexts[n]||'Hələlik reklam yoxdur')+'</div></div>'; return; }
+  let cfg=folderConfig[n], bl=n=='games'?'Oyna - 100 💎':'İzlə', h='';
+  if(n=='games'){
+    h+='<div class="gamesGrid">';
     list.forEach((g,i)=>{
-      html += '<div class="gameCard" onclick="watchAd(\''+name+'\','+i+')"><div class="pawThumb"><div class="pawMini" style="left:8px;top:28px">🌿</div><div class="pawMini" style="left:14px;top:44px">🎀</div><div class="pawMini" style="left:50%;top:14px;transform:translateX(-50%);width:46px;height:46px;font-size:26px;z-index:3">🐾</div><div class="pawMini" style="left:50%;top:34px;transform:translateX(-30%);width:46px;height:46px;font-size:26px;z-index:4">🦴</div><div class="pawMini" style="right:8px;top:28px">🎀</div><div class="pawMini" style="right:14px;top:44px">🌿</div></div><div class="gameTitle">Pawfect Crush</div><div class="gameReward">+'+cfg.reward+' 💎</div><button>'+btnLabel+'</button></div>';
+      h+='<div class="gameCard" onclick="watchAd(\''+n+'\','+i+')">'
+        +'<div class="domThumb"><div class="domTile" style="height:64px;width:32px"><div class="domHalf">● ●</div><div style="height:2px;background:#333"></div><div class="domHalf">● ● ●</div></div><div class="domTile" style="height:64px;width:32px"><div class="domHalf">●</div><div style="height:2px;background:#333"></div><div class="domHalf">● ●</div></div></div>'
+        +'<div class="gameTitle">Domino</div>'
+        +'<div class="gameReward">Uduş 200 💎 • Canlı</div><button>'+bl+'</button></div>';
     });
-    html += '</div>';
+    h+='</div>';
   } else {
-    html += '<div class="adsGrid">';
-    list.forEach((ad,i)=>{
-      let title = ad.title || ad.link || ('Reklam '+(i+1));
-      html += '<div class="adCard"><div class="adIcon">'+(ad.icon||'📢')+'</div><div class="adTitle">'+title+'</div><div class="adReward">+'+cfg.reward+' 💎</div><button onclick="watchAd(\''+name+'\','+i+')">'+btnLabel+'</button></div>';
-    });
-    html += '</div>';
+    h+='<div class="adsGrid">'; list.forEach((ad,i)=>{ let ti=ad.title||ad.link||('Reklam '+(i+1)); h+='<div class="adCard"><div class="adIcon">'+(ad.icon||'📢')+'</div><div class="adTitle">'+ti+'</div><div class="adReward">+'+cfg.reward+' 💎</div><button onclick="watchAd(\''+n+'\','+i+')">'+bl+'</button></div>'; }); h+='</div>';
   }
-  content.innerHTML = html;
+  co.innerHTML=h;
 }
-function watchAd(folder, idx) {
-  if(folder==='games'){
-    let g=(folderAds.games||[])[idx];
-    if(g && g.link==='pawfect'){ closeFolder(); openPawfect(); dia+=15; update(); return; }
-  }
-  let cfg = folderConfig[folder];
-  if ((folderCounts[folder]||0) >= cfg.limit) return;
-  let ad = (folderAds[folder]||[])[idx];
-  if (folder=='esmin' && ad && ad.link) {
-    let url = ad.link;
-    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-    window.open(url, '_blank');
-  }
-  folderCounts[folder] = (folderCounts[folder]||0) + 1;
-  dia += cfg.reward;
-  adsToday += 1;
-  try { localStorage.setItem('folderCounts', JSON.stringify(folderCounts)); } catch(e){}
-  let topL1 = document.getElementById('folderTopL1');
-  if (topL1 && folder!='games') topL1.textContent = 'Günlük limit ' + folderCounts[folder] + '/' + cfg.limit;
-  update();
-  renderFolderPage(folder);
-}
-function closeFolder() { document.getElementById('folderPage').classList.remove('open'); currentFolder = null; }
-let refreshingFolder = null;
-function refreshFolder() {
-  let folder = currentFolder;
-  if (!folder || refreshingFolder) return;
-  refreshingFolder = folder;
-  let content = document.getElementById('folderPageContent');
-  content.innerHTML = '<div class="loadingBox"><div class="spinner"></div><div class="loadingTxt">Loading...</div><div style="font-size:12px;color:#ddd;">Ancaq ' + folderNames[folder] + ' yenilənir...</div></div>';
-  setTimeout(function(){
-    refreshingFolder = null;
-    renderFolderPage(folder);
-  }, 1000);
-}
-function openPlaceAd() {
-  document.getElementById('placeAdModal').classList.add('open');
-  document.getElementById('placeAdBal').textContent = dia;
-  document.getElementById('sendMsg').textContent = '';
-  document.getElementById('sendMsg').className = 'sendMsg';
-  updateSendBtn();
-}
-function closePlaceAd() { document.getElementById('placeAdModal').classList.remove('open'); }
-function updateSendBtn() {
-  let btn = document.getElementById('sendAdBtn');
-  if (!btn) return;
-  if (dia < 10000) { btn.classList.add('disabled'); btn.disabled = true; }
-  else { btn.classList.remove('disabled'); btn.disabled = false; }
-}
-function sendAd() {
-  let msg = document.getElementById('sendMsg');
-  let link = document.getElementById('adLinkInput').value.trim();
-  if (!link) { msg.textContent = 'Lütfən link yapışdır'; msg.className = 'sendMsg'; return; }
-  if (dia < 10000) { msg.textContent = 'Balansınızda kifayət qədər elmas yoxdur'; msg.className = 'sendMsg'; return; }
-  dia -= 10000;
-  folderAds.esmin.unshift({ title: link, link: link, icon: '📢', createdAt: Date.now() });
-  saveEsminAds();
-  update();
-  msg.textContent = '✅ Reklamınız göndərildi! 24 saatlıq • 10.000 💎 çıxıldı';
-  msg.className = 'sendMsg ok';
-  document.getElementById('adLinkInput').value = '';
-  updateSendBtn();
-  setTimeout(function(){ closePlaceAd(); }, 1200);
-}
-function openPets() {
-  let list = document.getElementById('petList');
-  list.innerHTML = '';
-  document.getElementById('unlockedCount').textContent = unlocked.length;
-  for (let i = 1; i <= 1000; i++) {
-    let isOpen = unlocked.includes(i);
-    let div = document.createElement('div');
-    div.className = 'petCard' + (isOpen ? '' : ' locked') + (i==1000 ? ' final' : '');
-    if (i==1000) div.innerHTML = '<div class="emoji">🐉</div><div class="lvlTxt">Seviye 1000</div><div class="nameTxt">Efsane Ejderha - Son Hayvan</div>';
-    else if (isOpen) div.innerHTML = '<div class="emoji">' + levelPets[i] + '</div><div class="lvlTxt">Seviye ' + i + '</div><div class="nameTxt">' + petNames[i] + '</div>';
-    else div.innerHTML = '<div class="q">?</div><div class="lvlTxt">Seviye ' + i + '</div><div class="nameTxt">' + petNames[i] + '</div>';
-    list.appendChild(div);
-  }
-  document.getElementById('petModal').classList.add('open');
-}
-function closePets() { document.getElementById('petModal').classList.remove('open'); }
-let dragCell = null, ghost = null, isDragging = false;
-for (let i = 0; i < 16; i++) {
-  let d = document.createElement('div');
-  d.className = 'cell';
-  d.innerHTML = '+';
-  d.dataset.level = 0;
-  d.addEventListener('touchstart', (e) => {
-    let lv = parseInt(d.dataset.level||0);
-    if (lv==0) return;
-    dragCell = d; isDragging = true;
-    ghost = document.createElement('div');
-    ghost.className = 'ghost';
-    ghost.textContent = levelPets[lv];
-    let t = e.touches[0];
-    ghost.style.left = t.clientX + 'px';
-    ghost.style.top = t.clientY + 'px';
-    document.body.appendChild(ghost);
-  }, {passive:true});
-  d.addEventListener('touchmove', (e) => {
-    if (!isDragging || !ghost) return;
-    e.preventDefault();
-    let t = e.touches[0];
-    ghost.style.left = t.clientX + 'px';
-    ghost.style.top = t.clientY + 'px';
-    ghost.style.display = 'none';
-    let el = document.elementFromPoint(t.clientX, t.clientY);
-    ghost.style.display = 'flex';
-    cells.forEach(c => c.classList.remove('dragOver'));
-    document.getElementById('sellBtn').classList.remove('dragOver');
-    let target = el ? el.closest('.cell') : null;
-    let sellBtn = el ? el.closest('#sellBtn') : null;
-    if (target && target != dragCell) target.classList.add('dragOver');
-    if (sellBtn) sellBtn.classList.add('dragOver');
-  }, {passive:false});
-  d.addEventListener('touchend', (e) => {
-    if (!isDragging) return;
-    let t = e.changedTouches[0];
-    if (ghost) { ghost.remove(); ghost = null; }
-    cells.forEach(c => c.classList.remove('dragOver'));
-    document.getElementById('sellBtn').classList.remove('dragOver');
-    let el = document.elementFromPoint(t.clientX, t.clientY);
-    let target = el ? el.closest('.cell') : null;
-    let sellBtn = el ? el.closest('#sellBtn') : null;
-    if (sellBtn && dragCell) { doSell(dragCell); }
-    else if (target && dragCell && target != dragCell) {
-      let lv1 = parseInt(dragCell.dataset.level||0);
-      let lv2 = parseInt(target.dataset.level||0);
-      if (lv1>0 && lv1==lv2 && lv1 < maxLevel) {
-        let newLv = lv1 + 1;
-        setCell(target, newLv); setCell(dragCell, 0);
-        let isNew = !unlocked.includes(newLv);
-        if (isNew) {
-          unlocked.push(newLv);
-          xp += 50;
-          while (xp >= xpNeed) { xp -= xpNeed; lvl++; }
-          let p = document.createElement('div');
-          p.className = 'xpPop';
-          p.textContent = 'Yeni Hayvan! +50 XP';
-          p.style.left = t.clientX + 'px'; p.style.top = t.clientY + 'px';
-          document.body.appendChild(p);
-          setTimeout(() => p.remove(), 1200);
-        }
-      }
-    }
-    dragCell = null; isDragging = false; update();
-  }, {passive:true});
-  grid.appendChild(d);
-  cells.push(d);
-}
-function setCell(cell, level) {
-  cell.dataset.level = level;
-  if (level == 0) { cell.classList.remove('has'); cell.innerHTML = '+'; }
-  else { cell.classList.add('has'); cell.innerHTML = levelPets[level] + '<small>Seviye ' + level + ' • ' + priceMap[level] + '</small>'; }
-}
-function getCurrentPrice() { return priceMap[getStartLevel()]; }
-function calcPer30() { let total = 0; cells.forEach(c => { let lv = parseInt(c.dataset.level || 0); if (lv > 0) total += earnMap[lv]; }); return total; }
-function buyAnimal() {
-  let price = getCurrentPrice();
-  if (bal < price) return;
-  let empty = cells.find(c => c.dataset.level == 0);
-  if (!empty) return;
-  bal -= price;
-  setCell(empty, getStartLevel());
-  update();
-}
-function doSell(cell) {
-  let lv = parseInt(cell.dataset.level||0);
-  if (lv==0) return;
-  bal += priceMap[lv];
-  setCell(cell, 0);
-  update();
-}
-function daily() {
-  let today = new Date().toDateString();
-  if (localStorage.getItem('dailyDate') == today) return;
-  localStorage.setItem('dailyDate', today);
-  bal += 100;
-  checkDaily();
-  update();
-}
-function checkDaily() {
-  let today = new Date().toDateString();
-  let btn = document.getElementById('dailyBtn');
-  if (localStorage.getItem('dailyDate') == today) {
-    btn.textContent = '🎁 Günlük Bonus Alındı - Yarın 00:00';
-    btn.style.background = '#555';
-    btn.style.color = '#aaa';
-    btn.disabled = true;
-  } else {
-    btn.textContent = '🎁 Günlük Bonus +100 Jeton';
-    btn.style.background = '#f5c518';
-    btn.style.color = '#000';
-    btn.disabled = false;
-  }
-}
-function update() {
-  document.getElementById('bal').textContent = Math.floor(bal);
-  document.getElementById('dia').textContent = dia;
-  document.getElementById('usdTop').textContent = (dia * 0.00001).toFixed(8);
-  document.getElementById('lvl').textContent = lvl;
-  document.getElementById('per30').textContent = calcPer30();
-  document.getElementById('barNow').textContent = Math.floor(xp);
-  document.getElementById('barNeed').textContent = xpNeed;
-  document.getElementById('barFill').style.width = (xp / xpNeed * 100) + '%';
-  let adCountEl = document.getElementById('adCount');
-  if (adCountEl) adCountEl.textContent = adsToday;
-  setAdBtn();
-  let price = getCurrentPrice();
-  let buyBtn = document.getElementById('buyBtn');
-  let petBtn = document.getElementById('petBtn');
-  let pet = levelPets[getStartLevel()];
-  if (bal >= price) { buyBtn.textContent = '✅ AL - Seviye ' + getStartLevel() + ' - ' + price + ' Jeton'; buyBtn.classList.remove('disabled'); buyBtn.disabled = false; }
-  else { buyBtn.textContent = '🔒 AL - Seviye ' + getStartLevel() + ' - ' + price + ' Jeton'; buyBtn.classList.add('disabled'); buyBtn.disabled = true; }
-  petBtn.textContent = pet + ' HAYVAN';
-  updateSendBtn();
-  save();
-}
-function restorePage() {
-  try {
-    let p = localStorage.getItem('esmin_page') || 'esas';
-    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
-    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-    document.getElementById('p-' + p).classList.add('active');
-    let navBtn = document.getElementById('nav-' + p);
-    if (navBtn) navBtn.classList.add('active');
-  } catch(e){}
-}
-window.addEventListener('pagehide', save);
-window.addEventListener('beforeunload', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-load();
-loadAds();
-loadFolderCounts();
-loadEsminAds();
-checkDaily();
-checkMonthlyReset();
-update();
-restorePage();
-renderLeaders();
-setInterval(() => {
-  checkMidnight();
-  let per30 = calcPer30();
-  if (per30 > 0) { bal += per30 / 30; }
-  update();
-}, 1000);
-function copyLink() { navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent = 'Kopyalandı!'; }
-function go(id, btn) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('p-' + id).classList.add('active');
-  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  try { localStorage.setItem('esmin_page', id); } catch(e){}
-}
-// ===== PAWFECT CRUSH - OYUNLAR PAPKASININ İÇİNDƏ =====
-let pawLevel=1, pawTray=[], pawTime=1800, pawInt=null, pawOver=false;
-const pawTypes=['🐾','🌿','🎀','🦴','🐶','🐱','🧶','⭐','🍖','💛'];
-function openPawfect(){
-  document.getElementById('pawfectPage').style.display='flex';
-  pawLevel=1; pawTray=[]; pawTime=1800; pawOver=false;
-  document.getElementById('pawLevel').textContent='Seviye '+pawLevel;
-  clearInterval(pawInt);
-  pawInt=setInterval(()=>{
-    pawTime--; let m=Math.floor(pawTime/60), s=pawTime%60;
-    document.getElementById('pawTimer').textContent='⏰ '+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-    if(pawTime<=0){ clearInterval(pawInt); alert('Vaxt bitdi! 30 dəqiqə tamam oldu - Uduzdun'); closePawfect(); }
-  },1000);
-  document.getElementById('pawTimer').textContent='⏰ 30:00';
-  pawBuild(); pawRender();
-}
-function closePawfect(){ clearInterval(pawInt); document.getElementById('pawfectPage').style.display='none'; }
-function pawBuild(){
-  let g=document.getElementById('pawGame'); g.innerHTML='';
-  let count=pawLevel===1?33:45, items=[];
-  for(let i=0;i<count/3;i++){ let t=pawTypes[i%pawTypes.length]; items.push(t,t,t); }
-  items.sort(()=>Math.random()-.5);
-  let pos=[], cx=g.clientWidth/2||170, cy=g.clientHeight/2||150;
-  for(let i=0;i<count-12;i++){ let a=(i*47)%360, r=(i%4)*18; pos.push({x:cx-31+Math.cos(a*Math.PI/180)*r, y:cy-31+Math.sin(a*Math.PI/180)*r}); }
-  for(let i=0;i<6;i++) pos.push({x:14+(i%2)*10, y:cy-70+(i%2)*28+Math.floor(i/2)*12});
-  for(let i=0;i<6;i++) pos.push({x:(g.clientWidth||340)-80+(i%2)*10, y:cy-70+(i%2)*28+Math.floor(i/2)*12});
-  items.forEach((t,i)=>{ let d=document.createElement('div'); d.textContent=t; d.dataset.t=t; d.style.cssText='position:absolute;width:62px;height:62px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;box-shadow:0 4px 0 #cbd5e1;left:'+pos[i].x+'px;top:'+pos[i].y+'px;z-index:'+i; d.onclick=()=>pawClick(d); g.appendChild(d); pawUpd(); });
-}
-function pawUpd(){ let ts=[...document.querySelectorAll('#pawGame > div')]; ts.forEach(t=>{ let b=ts.some(o=>o!==t && Math.abs(o.offsetLeft-t.offsetLeft)<45 && Math.abs(o.offsetTop-t.offsetTop)<45 && +o.style.zIndex>+t.style.zIndex); t.style.filter=b?'brightness(.7)':''; t.dataset.blocked=b?'1':''; }); }
-function pawClick(el){ if(pawOver||el.dataset.blocked==='1') return; if(pawTray.length>=10) return; pawTray.push(el.dataset.t); el.remove(); pawUpd(); let c={}; pawTray.forEach(x=>c[x]=(c[x]||0)+1); for(let k in c) if(c[k]>=3) pawTray=pawTray.filter(x=>x!==k); pawRender(); if(document.querySelectorAll('#pawGame > div').length===0){ alert('Seviye '+pawLevel+' keçildi!'); pawLevel++; document.getElementById('pawLevel').textContent='Seviye '+pawLevel; pawTime=1800; pawTray=[]; pawBuild(); pawRender(); } if(pawTray.length>=10){ alert('Lövhə doldu! Uduzdun'); closePawfect(); } }
-function pawRender(){ let tr=document.getElementById('pawTray'); tr.innerHTML=''; for(let i=0;i<10;i++){ let s=document.createElement('div'); s.style.cssText='width:30px;height:44px;background:'+(pawTray[i]?'#fff':'#0f3d22')+';border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px'; s.textContent=pawTray[i]||''; tr.appendChild(s); } }
-function pawShuffle(){ let ts=[...document.querySelectorAll('#pawGame > div')]; let v=ts.map(t=>t.dataset.t); v.sort(()=>Math.random()-.5); ts.forEach((t,i)=>{ t.dataset.t=v[i]; t.textContent=v[i]; }); }
-function pawHint(){ let ts=[...document.querySelectorAll('#pawGame > div')].filter(t=>t.dataset.blocked!=='1'); if(ts[0]) ts[0].style.outline='4px solid yellow'; setTimeout(()=>ts.forEach(t=>t.style.outline=''),1000); }
+function watchAd(f,idx){ if(f==='games'){ let g=(folderAds.games||[])[idx]; if(g&&g.link==='domino'){ closeFolder(); openDomino(); return; } } let cfg=folderConfig[f]; if((folderCounts[f]||0)>=cfg.limit) return; let ad=(folderAds[f]||[])[idx]; if(f=='esmin'&&ad&&ad.link){ let u=ad.link; if(!/^https?:\/\//i.test(u)) u='https://'+u; window.open(u,'_blank'); } folderCounts[f]=(folderCounts[f]||0)+1; dia+=cfg.reward; adsToday+=1; try{ localStorage.setItem('folderCounts', JSON.stringify(folderCounts)); }catch(e){} let t=document.getElementById('folderTopL1'); if(t&&f!='games') t.textContent='Günlük limit '+folderCounts[f]+'/'+cfg.limit; update(); renderFolderPage(f); }
+function closeFolder(){ document.getElementById('folderPage').classList.remove('open'); currentFolder=null; }
+let refreshingFolder=null;
+function refreshFolder(){ let f=currentFolder; if(!f||refreshingFolder) return; refreshingFolder=f; let c=document.getElementById('folderPageContent'); c.innerHTML='<div class="loadingBox"><div class="spinner"></div><div class="loadingTxt">Loading...</div><div style="font-size:12px;color:#ddd">Ancaq '+folderNames[f]+' yenilənir...</div></div>'; setTimeout(()=>{ refreshingFolder=null; renderFolderPage(f); },1000); }
+function openPlaceAd(){ document.getElementById('placeAdModal').classList.add('open'); document.getElementById('placeAdBal').textContent=dia; document.getElementById('sendMsg').textContent=''; document.getElementById('sendMsg').className='sendMsg'; updateSendBtn(); }
+function closePlaceAd(){ document.getElementById('placeAdModal').classList.remove('open'); }
+function updateSendBtn(){ let b=document.getElementById('sendAdBtn'); if(!b) return; if(dia<10000){ b.classList.add('disabled'); b.disabled=true; } else { b.classList.remove('disabled'); b.disabled=false; } }
+function sendAd(){ let m=document.getElementById('sendMsg'), l=document.getElementById('adLinkInput').value.trim(); if(!l){ m.textContent='Lütfən link yapışdır'; m.className='sendMsg'; return; } if(dia<10000){ m.textContent='Balansınızda kifayət qədər elmas yoxdur'; m.className='sendMsg'; return; } dia-=10000; folderAds.esmin.unshift({title:l,link:l,icon:'📢',createdAt:Date.now()}); saveEsminAds(); update(); m.textContent='✅ Reklamınız göndərildi! 24 saatlıq • 10.000 💎 çıxıldı'; m.className='sendMsg ok'; document.getElementById('adLinkInput').value=''; updateSendBtn(); setTimeout(()=>closePlaceAd(),1200); }
+function openPets(){ let list=document.getElementById('petList'); list.innerHTML=''; document.getElementById('unlockedCount').textContent=unlocked.length; for(let i=1;i<=1000;i++){ let o=unlocked.includes(i), d=document.createElement('div'); d.className='petCard'+(o?'':' locked')+(i==1000?' final':''); if(i==1000) d.innerHTML='<div class="emoji">🐉</div><div class="lvlTxt">Seviye 1000</div><div class="nameTxt">Efsane Ejderha - Son Hayvan</div>'; else if(o) d.innerHTML='<div class="emoji">'+levelPets[i]+'</div><div class="lvlTxt">Seviye '+i+'</div><div class="nameTxt">'+petNames[i]+'</div>'; else d.innerHTML='<div class="q">?</div><div class="lvlTxt">Seviye '+i+'</div><div class="nameTxt">'+petNames[i]+'</div>'; list.appendChild(d); } document.getElementById('petModal').classList.add('open'); }
+function closePets(){ document.getElementById('petModal').classList.remove('open'); }
+let dragCell=null, ghost=null, isDragging=false;
+for(let i=0;i<16;i++){ let d=document.createElement('div'); d.className='cell'; d.innerHTML='+'; d.dataset.level=0; d.addEventListener('touchstart',e=>{ let lv=parseInt(d.dataset.level||0); if(lv==0) return; dragCell=d; isDragging=true; ghost=document.createElement('div'); ghost.className='ghost'; ghost.textContent=levelPets[lv]; let t=e.touches[0]; ghost.style.left=t.clientX+'px'; ghost.style.top=t.clientY+'px'; document.body.appendChild(ghost); },{passive:true}); d.addEventListener('touchmove',e=>{ if(!isDragging||!ghost) return; e.preventDefault(); let t=e.touches[0]; ghost.style.left=t.clientX+'px'; ghost.style.top=t.clientY+'px'; ghost.style.display='none'; let el=document.elementFromPoint(t.clientX,t.clientY); ghost.style.display='flex'; cells.forEach(c=>c.classList.remove('dragOver')); document.getElementById('sellBtn').classList.remove('dragOver'); let tg=el?el.closest('.cell'):null, sb=el?el.closest('#sellBtn'):null; if(tg&&tg!=dragCell) tg.classList.add('dragOver'); if(sb) sb.classList.add('dragOver'); },{passive:false}); d.addEventListener('touchend',e=>{ if(!isDragging) return; let t=e.changedTouches[0]; if(ghost){ ghost.remove(); ghost=null; } cells.forEach(c=>c.classList.remove('dragOver')); document.getElementById('sellBtn').classList.remove('dragOver'); let el=document.elementFromPoint(t.clientX,t.clientY), tg=el?el.closest('.cell'):null, sb=el?el.closest('#sellBtn'):null; if(sb&&dragCell) doSell(dragCell); else if(tg&&dragCell&&tg!=dragCell){ let l1=parseInt(dragCell.dataset.level||0), l2=parseInt(tg.dataset.level||0); if(l1>0&&l1==l2&&l1<maxLevel){ let nl=l1+1; setCell(tg,nl); setCell(dragCell,0); let isN=!unlocked.includes(nl); if(isN){ unlocked.push(nl); xp+=50; while(xp>=xpNeed){ xp-=xpNeed; lvl++; } let p=document.createElement('div'); p.className='xpPop'; p.textContent='Yeni Hayvan! +50 XP'; p.style.left=t.clientX+'px'; p.style.top=t.clientY+'px'; document.body.appendChild(p); setTimeout(()=>p.remove(),1200); } } } dragCell=null; isDragging=false; update(); },{passive:true}); grid.appendChild(d); cells.push(d); }
+function setCell(c,l){ c.dataset.level=l; if(l==0){ c.classList.remove('has'); c.innerHTML='+'; } else { c.classList.add('has'); c.innerHTML=levelPets[l]+'<small>Seviye '+l+' • '+priceMap[l]+'</small>'; } }
+function getCurrentPrice(){ return priceMap[getStartLevel()]; }
+function calcPer30(){ let t=0; cells.forEach(c=>{ let lv=parseInt(c.dataset.level||0); if(lv>0) t+=earnMap[lv]; }); return t; }
+function buyAnimal(){ let p=getCurrentPrice(); if(bal<p) return; let e=cells.find(c=>c.dataset.level==0); if(!e) return; bal-=p; setCell(e,getStartLevel()); update(); }
+function doSell(c){ let lv=parseInt(c.dataset.level||0); if(lv==0) return; bal+=priceMap[lv]; setCell(c,0); update(); }
+function daily(){ let t=new Date().toDateString(); if(localStorage.getItem('dailyDate')==t) return; localStorage.setItem('dailyDate',t); bal+=100; checkDaily(); update(); }
+function checkDaily(){ let t=new Date().toDateString(), b=document.getElementById('dailyBtn'); if(localStorage.getItem('dailyDate')==t){ b.textContent='🎁 Günlük Bonus Alındı - Yarın 00:00'; b.style.background='#555'; b.style.color='#aaa'; b.disabled=true; } else { b.textContent='🎁 Günlük Bonus +100 Jeton'; b.style.background='#f5c518'; b.style.color='#000'; b.disabled=false; } }
+function update(){ document.getElementById('bal').textContent=Math.floor(bal); document.getElementById('dia').textContent=dia; document.getElementById('usdTop').textContent=(dia*0.00001).toFixed(8); document.getElementById('lvl').textContent=lvl; document.getElementById('per30').textContent=calcPer30(); document.getElementById('barNow').textContent=Math.floor(xp); document.getElementById('barNeed').textContent=xpNeed; document.getElementById('barFill').style.width=(xp/xpNeed*100)+'%'; let a=document.getElementById('adCount'); if(a) a.textContent=adsToday; setAdBtn(); let p=getCurrentPrice(), bb=document.getElementById('buyBtn'), pb=document.getElementById('petBtn'), pet=levelPets[getStartLevel()]; if(bal>=p){ bb.textContent='✅ AL - Seviye '+getStartLevel()+' - '+p+' Jeton'; bb.classList.remove('disabled'); bb.disabled=false; } else { bb.textContent='🔒 AL - Seviye '+getStartLevel()+' - '+p+' Jeton'; bb.classList.add('disabled'); bb.disabled=true; } pb.textContent=pet+' HAYVAN'; updateSendBtn(); save(); }
+function restorePage(){ try{ let p=localStorage.getItem('esmin_page')||'esas'; document.querySelectorAll('.page').forEach(x=>x.classList.remove('active')); document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')); document.getElementById('p-'+p).classList.add('active'); let n=document.getElementById('nav-'+p); if(n) n.classList.add('active'); }catch(e){} }
+window.addEventListener('pagehide', save); window.addEventListener('beforeunload', save); document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); });
+load(); loadAds(); loadFolderCounts(); loadEsminAds(); checkDaily(); checkMonthlyReset(); update(); restorePage(); renderLeaders();
+setInterval(()=>{ checkMidnight(); let p=calcPer30(); if(p>0) bal+=p/30; update(); },1000);
+function copyLink(){ navigator.clipboard.writeText('https://seymur85.github.io/esmincoin/'); document.getElementById('copyMsg').textContent='Kopyalandı!'; }
+function go(id,btn){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('p-'+id).classList.add('active'); document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); try{ localStorage.setItem('esmin_page',id); }catch(e){} }
+let myId = localStorage.getItem('esmin_uid') || ('u'+Math.random().toString(36).slice(2,9));
+localStorage.setItem('esmin_uid', myId);
+let myName = 'Oyunçu '+myId.slice(1,5);
+let domRoomId=null, domRoomRef=null, domListener=null, domSearching=false, domOver=false, domTimerInt=null, domPaid=false;
+function domDots(n){ if(n===0) return '<div class="domHalf"></div>'; let pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[30,30],[70,30],[50,50],[30,70],[70,70]],6:[[30,25],[70,25],[30,50],[70,50],[30,75],[70,75]]}[n]||[]; return '<div class="domHalf" style="position:relative">'+pos.map(p=>'<span class="domDot" style="position:absolute;left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>').join('')+'</div>'; }
+function domTileHTML(t){ return domDots(t[0])+'<div style="height:2px;background:#333"></div>'+domDots(t[1]); }
+function openDomino(){ document.getElementById('dominoPage').style.display='flex'; domFindAgain(); }
+function domQuit(){ if(domRoomId && !domOver && db){ db.ref('rooms/'+domRoomId).once('value', snap=>{ let r=snap.val(); if(r && r.status==='playing'){ let opp = r.p1===myId?r.p2:r.p1; db.ref('rooms/'+domRoomId).update({status:'finished', winner:opp, reason:'left'}); } }); setTimeout(()=>{ closeDomino(); },300); } else closeDomino(); }
+function closeDomino(){ domLeaveQueue(); if(domRoomRef){ try{ domRoomRef.off('value'); }catch(e){} } if(domTimerInt) clearInterval(domTimerInt); document.getElementById('dominoPage').style.display='none'; domRoomId=null; domRoomRef=null; domOver=false; domPaid=false; }
+function domLeaveQueue(){ if(!db) return; domSearching=false; try{ db.ref('queue/'+myId).remove(); }catch(e){} }
+function domFindAgain(){ if(dia<100){ alert('Oynamaq üçün 100 💎 lazımdı! Balansın: '+dia+' 💎'); closeDomino(); return; } if(!db){ alert('Firebase qoşulmayıb! Config-i düz yazmamısan.'); return; } if(domRoomRef){ try{ domRoomRef.off('value'); }catch(e){} } domRoomId=null; domOver=false; domPaid=false; document.getElementById('domSearchBox').style.display='flex'; document.getElementById('domGameBox').style.display='none'; document.getElementById('domTimer').textContent='⏰ 01:00'; document.getElementById('domTimer').className='domTimer'; document.getElementById('domStatus').textContent='Canlı insan axtarılır...'; document.getElementById('domSearchText').textContent='Növbəyə düşdün, kimsə qoşulan kimi oyun avtomatik başlayacaq'; domSearching=true; db.ref('queue/'+myId).set({id:myId, name:myName, time:Date.now()}); db.ref('queue').once('value', snap=>{ let q=snap.val()||{}; let others=Object.keys(q).filter(id=>id!==myId); if(others.length>0 && domSearching){ let oppId=others[0]; domLeaveQueue(); db.ref('queue/'+oppId).remove(); let roomId='room_'+Date.now()+'_'+Math.random().toString(36).slice(2,6); let all=[]; for(let a=0;a<=6;a++) for(let b=a;b<=6;b++) all.push([a,b]); all.sort(()=>Math.random()-.5); db.ref('rooms/'+roomId).set({ p1:myId, p2:oppId, names:{[myId]:myName, [oppId]:q[oppId].name||'Rəqib'}, hands:{[myId]:all.slice(0,7), [oppId]:all.slice(7,14)}, board:[], left:null, right:null, turn:myId, status:'playing', winner:null, reason:'', turnStart:Date.now(), created:Date.now() }); domJoinRoom(roomId); } }); if(domListener) return; domListener = db.ref('rooms').on('value', snap=>{ if(!domSearching || domRoomId) return; let rooms=snap.val()||{}; for(let rid in rooms){ let r=rooms[rid]; if((r.p1===myId || r.p2===myId) && r.status==='playing'){ domJoinRoom(rid); break; } } }); }
+function domJoinRoom(rid){ domSearching=false; domRoomId=rid; if(!domPaid){ domPaid=true; dia-=100; update(); alert('🎉 Canlı rəqib tapıldı! Hərənizdən 100 💎 çıxdı, ortada 200 💎 var!'); } document.getElementById('domSearchBox').style.display='none'; document.getElementById('domGameBox').style.display='flex'; domRoomRef=db.ref('rooms/'+rid); try{ db.ref('rooms/'+rid+'/online/'+myId).set(true); db.ref('rooms/'+rid+'/online/'+myId).onDisconnect().remove(); }catch(e){} domRoomRef.on('value', snap=>{ let r=snap.val(); if(!r) return; if(r.online && r.status==='playing'){ let p1on=r.online[r.p1], p2on=r.online[r.p2]; if(!p1on && r.p2===myId){ db.ref('rooms/'+rid).update({status:'finished', winner:myId, reason:'left'}); } if(!p2on && r.p1===myId){ db.ref('rooms/'+rid).update({status:'finished', winner:myId, reason:'left'}); } } if(r.status==='finished' && !domOver){ domOver=true; if(domTimerInt) clearInterval(domTimerInt); let iWon=r.winner===myId; if(iWon){ dia+=200; update(); alert(r.reason==='left' ? '🎉 Rəqib oyundan çıxdı! Qazandın! 200 💎 hesabına köçdü!' : r.reason==='timeout' ? '🎉 Rəqib 1 dəqiqə oynamadı! Qazandın! 200 💎 hesabına köçdü!' : '🎉 Qazandın! 200 💎 hesabına köçdü!'); } else { alert(r.reason==='left' ? '😔 Oyundan çıxdın, uduzdun. 200 💎 rəqibə getdi.' : r.reason==='timeout' ? '😔 1 dəqiqə oynamadın, uduzdun. 200 💎 rəqibə getdi.' : '😔 Uduzdun. Rəqib 200 💎 qazandı.'); } } domRenderLive(r); }); if(domTimerInt) clearInterval(domTimerInt); domTimerInt=setInterval(()=>{ if(!domRoomId || domOver) return; db.ref('rooms/'+domRoomId).once('value', snap=>{ let r=snap.val(); if(!r||r.status!=='playing') return; let left=60-Math.floor((Date.now()-(r.turnStart||Date.now()))/1000); if(left<0) left=0; let el=document.getElementById('domTimer'); el.textContent='⏰ 00:'+String(left).padStart(2,'0'); el.className='domTimer'+(left<=10?' low':''); if(left<=0){ let winner=r.turn===r.p1?r.p2:r.p1; db.ref('rooms/'+domRoomId).update({status:'finished', winner:winner, reason:'timeout'}); } }); },1000); }
+function domCanPlay(t, left, right){ if(left===null) return true; return t[0]===left||t[1]===left||t[0]===right||t[1]===right; }
+function domPlayLive(i){ if(domOver||!domRoomId) return; db.ref('rooms/'+domRoomId).once('value', snap=>{ let r=snap.val(); if(!r||r.turn!==myId||r.status!=='playing') return; let hand=r.hands[myId]; let t=hand[i]; if(!domCanPlay(t, r.left, r.right)){ alert('Bu daş uyğun deyil! Uçlar: '+r.left+' - '+r.right); return; } hand.splice(i,1); let board=r.board||[], left=r.left, right=r.right; if(board.length===0){ board.push(t); left=t[0]; right=t[1]; } else if(t[1]===left){ board.unshift([t[1],t[0]]); left=t[0]; } else if(t[0]===left){ board.unshift(t); left=t[1]; } else if(t[0]===right){ board.push(t); right=t[1]; } else if(t[1]===right){ board.push([t[1],t[0]]); right=t[0]; } let opp=r.p1===myId?r.p2:r.p1; let upd={board, left, right, turn:opp, turnStart:Date.now()}; upd['hands/'+myId]=hand; if(hand.length===0){ upd.status='finished'; upd.winner=myId; upd.reason='win'; } db.ref('rooms/'+domRoomId).update(upd); }); }
+function domPass(){ if(domOver||!domRoomId) return; db.ref('rooms/'+domRoomId).once('value', snap=>{ let r=snap.val(); if(!r||r.turn!==myId) return; let hand=r.hands[myId]; if(hand.some(t=>domCanPlay(t, r.left, r.right))){ alert('Oynaya biləcəyin daş var!'); return; } let opp=r.p1===myId?r.p2:r.p1; db.ref('rooms/'+domRoomId).update({turn:opp, turnStart:Date.now()}); }); }
+function domRenderLive(r){ let oppId=r.p1===myId?r.p2:r.p1; document.getElementById('domOppName').textContent=r.names?r.names[oppId]||'Rəqib':'Rəqib'; document.getElementById('domStatus').textContent=r.status==='finished' ? (r.winner===myId?'Sən qazandın! +200 💎':'Rəqib qazandı') : (r.turn===myId?'Sənin növbən':'Rəqibin növbəsi...'); document.getElementById('domMyCount').textContent=(r.hands[myId]||[]).length+' daş'; document.getElementById('domOppCount').textContent=(r.hands[oppId]||[]).length+' daş'; document.getElementById('domTurn').textContent=r.status==='finished'?'Oyun bitdi':(r.turn===myId?'Sənin növbən - uyğun daşı bas':'Rəqibin növbəsi, gözlə...'); let b=document.getElementById('domBoard'); b.innerHTML=''; let board=r.board||[]; if(board.length===0) b.innerHTML='<div style="width:100%;text-align:center;color:#fff;opacity:.7;padding:20px">Ortada daş yoxdu • İlk daşı sən qoy</div>'; else { b.innerHTML='<div style="width:100%;text-align:center;color:#ffd93d;font-weight:900;font-size:13px;margin-bottom:6px">Uçlar: '+r.left+' — '+r.right+'</div>'; board.forEach(t=>{ let d=document.createElement('div'); d.className='domBoardTile'; d.innerHTML=domTileHTML(t); b.appendChild(d); }); } let h=document.getElementById('domHand'); h.innerHTML=''; (r.hands[myId]||[]).forEach((t,i)=>{ let d=document.createElement('div'); d.className='domTile'+(r.turn===myId&&domCanPlay(t,r.left,r.right)?' playable':(r.turn===myId?' dim':'')); d.innerHTML=domTileHTML(t); d.onclick=()=>domPlayLive(i); h.appendChild(d); }); }
+window.addEventListener('beforeunload', ()=>{ if(domRoomId && !domOver && db){ try{ db.ref('rooms/'+domRoomId+'/online/'+myId).remove(); }catch(e){} } });
 </script>
 </body>
 </html>
