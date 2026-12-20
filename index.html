@@ -350,9 +350,11 @@ function openFolder(name) {
   currentFolder = name;
   document.getElementById('folderTitle').textContent = folderIcons[name] + ' ' + folderNames[name];
   let topBox = document.getElementById('folderTopLimit');
-  if (name=='games') { topBox.style.display = 'none'; }
-  else {
-    topBox.style.display = 'block';
+  topBox.style.display = 'block';
+  if (name=='games') {
+    document.getElementById('folderTopL1').textContent = '🎮 Oyun oyna';
+    document.getElementById('folderTopL2').textContent = 'Hər level üçün elmas qazan';
+  } else {
     let cfg = folderConfig[name];
     let cnt = folderCounts[name] || 0;
     document.getElementById('folderTopL1').textContent = 'Günlük limit ' + cnt + '/' + cfg.limit;
@@ -395,7 +397,7 @@ function watchAd(folder, idx) {
   adsToday += 1;
   try { localStorage.setItem('folderCounts', JSON.stringify(folderCounts)); } catch(e){}
   let topL1 = document.getElementById('folderTopL1');
-  if (topL1) topL1.textContent = 'Günlük limit ' + folderCounts[folder] + '/' + cfg.limit;
+  if (topL1 && folder!='games') topL1.textContent = 'Günlük limit ' + folderCounts[folder] + '/' + cfg.limit;
   update();
   renderFolderPage(folder);
 }
