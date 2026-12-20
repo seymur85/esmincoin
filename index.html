@@ -43,9 +43,14 @@ body { background:#2a1650; color:#fff; font-family:Arial; }
 .sell.dragOver { background:#ff0000; box-shadow:0 0 12px #ff0000; }
 .petBtn { background:#f5c518; color:#000; }
 .card { background:rgba(0,0,0,.35); border-radius:12px; padding:10px; margin:6px 0; text-align:center; font-size:13px; }
+.kazanTop { margin:6px auto 6px auto; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.kazanTop .btn { max-width:280px; }
 .btn { width:100%; padding:10px; border:0; border-radius:10px; background:#f5c518; font-weight:900; margin-top:8px; font-size:13px; }
 .btn.off { background:#555 !important; color:#aaa !important; opacity:.7; }
-.folder { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:14px 12px; margin:6px 0; font-weight:900; font-size:15px; cursor:pointer; }
+.adCount { font-size:16px; font-weight:900; margin:8px 0; color:#f5c518; text-align:center; }
+.folderList { display:flex; flex-direction:column; align-items:stretch; gap:6px; margin-top:6px; }
+.folder { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.45); border:1px solid #444; border-radius:12px; padding:14px 12px; font-weight:900; font-size:15px; cursor:pointer; text-align:left; }
+.folder span:first-child { text-align:left; }
 .folder span:last-child { font-size:12px; color:#aaa; }
 .folderEmpty { text-align:center; padding:20px 10px; background:rgba(0,0,0,.35); border-radius:12px; }
 .folderEmpty .big { font-size:28px; }
@@ -127,11 +132,14 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 </div>
 </div>
 <div id="p-qazan" class="page">
+<div class="card kazanTop"><h3>🎁 Kazan</h3><p>Ancaq pul verən reklamlar yüklənir</p><div class="adCount">Günlük <span id="adCount">0</span>/20</div><button class="btn off" id="adBtn" disabled>📺 Reklam Yoxdur</button><p id="adMsg"></p></div>
+<div class="folderList">
 <div class="folder" onclick="openFolder('monetag')"><span>📁 💰 Monetag</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('ads')"><span>📁 📺 Ads</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('offer')"><span>📁 🎯 Offerwall / Tapşırıq</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('youtube')"><span>📁 ▶️ YouTube</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('games')"><span>📁 🎮 Oyunlar</span><span>› Gir</span></div>
+</div>
 </div>
 <div id="p-lider" class="page">
 <div class="leaderMonth">🏆 Bu ayın liderləri • Sıfırlanma: <b id="resetDate">Ayın 1-i 00:00</b></div>
@@ -169,6 +177,8 @@ input { width:100%; padding:9px; border-radius:8px; border:1px solid #555; backg
 <script>
 let bal = 0, dia = 0, lvl = 1, xp = 0, xpNeed = 1000;
 let unlocked = [1];
+let adsToday = 0;
+let adReady = false;
 let loaded = false;
 let leaders = [];
 let currentFolder = null;
@@ -286,12 +296,41 @@ function load() {
   } catch(e){}
   loaded = true;
 }
+function loadAds() {
+  let today = new Date().toDateString();
+  if (localStorage.getItem('adsDate') != today) { localStorage.setItem('adsDate', today); localStorage.setItem('adsCount', '0'); adsToday = 0; }
+  else { adsToday = parseInt(localStorage.getItem('adsCount') || '0'); }
+}
 function checkMidnight() {
   let today = new Date().toDateString();
+  if (localStorage.getItem('adsDate') != today) {
+    localStorage.setItem('adsDate', today);
+    localStorage.setItem('adsCount', '0');
+    adsToday = 0;
+    checkDaily();
+    update();
+  }
   if (localStorage.getItem('dailyDate') != today && document.getElementById('dailyBtn').disabled) { checkDaily(); update(); }
   loadFolderCounts();
   checkMonthlyReset();
   renderLeaders();
+}
+function setAdBtn() {
+  let adBtn = document.getElementById('adBtn');
+  if (!adBtn) return;
+  if (adsToday >= 20) {
+    adBtn.textContent = '✅ Günlük Limit Doldu - Yarın 00:00';
+    adBtn.classList.add('off');
+    adBtn.disabled = true;
+  } else if (!adReady) {
+    adBtn.textContent = '📺 Reklam Yoxdur';
+    adBtn.classList.add('off');
+    adBtn.disabled = true;
+  } else {
+    adBtn.textContent = '▶️ Reklamı İzle +30 Elmas';
+    adBtn.classList.remove('off');
+    adBtn.disabled = false;
+  }
 }
 let folderNames = { monetag:'Monetag', ads:'Ads', offer:'Offerwall / Tapşırıq', youtube:'YouTube', games:'Oyunlar' };
 let folderIcons = { monetag:'💰', ads:'📺', offer:'🎯', youtube:'▶️', games:'🎮' };
@@ -306,7 +345,7 @@ function renderFolderPage(name) {
   let cfg = folderConfig[name];
   let cnt = folderCounts[name] || 0;
   let content = document.getElementById('folderPageContent');
-  content.innerHTML = '<div class="folderCenter"><div style="font-size:44px;">📁</div><div class="folderLimit">Günlük '+cnt+'/'+cfg.limit+' '+cfg.unit+'</div><div class="folderReward">Hər '+cfg.unit+' +'+cfg.reward+' Elmas 💎</div><p style="color:#ddd;font-size:13px;">Reklam yoxdur</p><button class="refreshBig" onclick="refreshFolder()">🔄 Yenilə</button><div class="refreshTime" id="refreshTime">Son yeniləmə: ' + (localStorage.getItem('esmin_refresh') || '—') + '</div></div>';
+  content.innerHTML = '<div class="folderCenter"><div style="font-size:44px;">📁</div><div class="folderLimit">Günlük '+cnt+'/'+cfg.limit+' '+cfg.unit+'</div><div class="folderReward">Hər '+cfg.unit+' +'+cfg.reward+' Elmas 💎</div><p style="color:#ddd;font-size:13px;">Reklam yoxdur</p><button class="refreshBig" onclick="refreshFolder()">🔄 Yenilə</button><div class="refreshTime">Son yeniləmə: ' + (localStorage.getItem('esmin_refresh') || '—') + '</div></div>';
 }
 function closeFolder() { document.getElementById('folderPage').classList.remove('open'); currentFolder = null; }
 function refreshFolder() {
@@ -455,6 +494,9 @@ function update() {
   document.getElementById('barNow').textContent = Math.floor(xp);
   document.getElementById('barNeed').textContent = xpNeed;
   document.getElementById('barFill').style.width = (xp / xpNeed * 100) + '%';
+  let adCountEl = document.getElementById('adCount');
+  if (adCountEl) adCountEl.textContent = adsToday;
+  setAdBtn();
   let price = getCurrentPrice();
   let buyBtn = document.getElementById('buyBtn');
   let petBtn = document.getElementById('petBtn');
@@ -478,6 +520,7 @@ window.addEventListener('pagehide', save);
 window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 load();
+loadAds();
 loadFolderCounts();
 checkDaily();
 checkMonthlyReset();
