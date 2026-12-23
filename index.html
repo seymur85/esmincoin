@@ -66,13 +66,14 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 .closeBtn{background:#fff;color:#000;border:0;width:32px;height:32px;border-radius:50%;font-weight:900}
 .unlockedText{text-align:center;font-size:18px;margin:6px 0 12px}
 .petGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;overflow-y:auto;flex:1}
-.petCard{background:#2a7ad1;border-radius:14px;padding:8px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:88px}
+.petCard{background:#2a7ad1;border-radius:14px;padding:8px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:104px}
 .petCard.locked{background:#1a0b33}
 .petCard.final{background:linear-gradient(180deg,#ff0000,#7b0000)!important;border:2px solid #f5c518}
 .petCard .emoji{font-size:26px}
 .petCard .q{font-size:26px;color:#ff2222;font-weight:900}
 .petCard .lvlTxt{color:#f5c518;font-size:10px;font-weight:900;width:100%;text-align:center}
 .petCard .nameTxt{color:#fff;font-size:9px;width:100%;text-align:center}
+.petCard .priceTxt{color:#22ff88;font-size:10px;font-weight:900;width:100%;text-align:center}
 .leaderTop{display:flex;flex-direction:column;align-items:center;padding:12px 0}
 .leaderTopCircle{width:92px;height:92px;border-radius:50%;border:3px solid #f5c518;background:#1a0b33;display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden}
 .leaderTopCircle img{width:100%;height:100%;object-fit:cover}
@@ -441,10 +442,10 @@ var folderNames={esmin:'EsminCoin Reklamı',monetag:'Monetag',ads:'Ads',offer:'O
 var folderIcons={esmin:'📢',monetag:'💰',ads:'📺',offer:'🎯',youtube:'▶️',games:'🎮',sesli:'🎤'};
 function fmtCoin(n){
 n=Math.floor(n||0);
-if(n>=1000000000000)return (n/1000000000000).toFixed(1).replace('.0','')+' T';
-if(n>=1000000000)return (n/1000000000).toFixed(1).replace('.0','')+' Mrd';
-if(n>=1000000)return (n/1000000).toFixed(1).replace('.0','')+' M';
-if(n>=1000)return (n/1000).toFixed(1).replace('.0','')+' B';
+if(n>=1000000000000)return parseFloat((n/1000000000000).toFixed(2))+' Trilyon';
+if(n>=1000000000)return parseFloat((n/1000000000).toFixed(2))+' Milyar';
+if(n>=1000000)return parseFloat((n/1000000).toFixed(2))+' M';
+if(n>=1000)return parseFloat((n/1000).toFixed(2))+' B';
 return ''+n;
 }
 function cleanExpiredEsminAds(){
@@ -528,7 +529,7 @@ var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çit
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
 var levelPets={},petNames={},priceMap={},earnMap={};
 for(var i=1;i<=1000;i++){
-if(i==1000){levelPets[i]='🐉';petNames[i]='Efsane Ejderha - Son Hayvan';priceMap[i]=109000000000;earnMap[i]=100000000;continue}
+if(i==1000){levelPets[i]='🐉';petNames[i]='Efsane Ejderha - Son Hayvan';priceMap[i]=100000000000;earnMap[i]=100000000;continue}
 var b=(i-1)%30,t=Math.floor((i-1)/30);
 levelPets[i]=baseEmojis[b];
 petNames[i]=baseNames[b]+(t==0?'':' '+(tierNames[t]||('Mega '+t)));
@@ -560,7 +561,7 @@ var maxLevel=1000;
 var grid=document.getElementById('grid');
 var cells=[];
 function getMaxUnlocked(){return Math.max.apply(null,unlocked)}
-function getStartLevel(){var m=getMaxUnlocked(),s=1+Math.floor((m-1)/5);return s>maxLevel?maxLevel:s}
+function getStartLevel(){var m=getMaxUnlocked(),s=1+Math.floor(m/3);return s>maxLevel?maxLevel:s}
 function getSaveData(){
 return {bal:Math.floor(bal),dia:dia,lvl:lvl,xp:xp,unlocked:unlocked,lastSeen:Date.now(),cells:cells.map(function(c){return parseInt(c.dataset.level||0)})};
 }
@@ -790,9 +791,9 @@ document.getElementById('unlockedCount').textContent=unlocked.length;
 for(var i=1;i<=1000;i++){
 var o=unlocked.indexOf(i)>=0,d=document.createElement('div');
 d.className='petCard'+(o?'':' locked')+(i==1000?' final':'');
-if(i==1000)d.innerHTML='<div class="emoji">🐉</div><div class="nameTxt">Efsane Ejderha - Son Hayvan</div><div class="lvlTxt">Seviye 1000</div>';
-else if(o)d.innerHTML='<div class="emoji">'+levelPets[i]+'</div><div class="nameTxt">'+petNames[i]+'</div><div class="lvlTxt">Seviye '+i+'</div>';
-else d.innerHTML='<div class="q">?</div><div class="nameTxt">'+petNames[i]+'</div><div class="lvlTxt">Seviye '+i+'</div>';
+if(i==1000)d.innerHTML='<div class="emoji">🐉</div><div class="nameTxt">Efsane Ejderha - Son Hayvan</div><div class="lvlTxt">Seviye 1000</div><div class="priceTxt">'+fmtCoin(priceMap[i])+'</div>';
+else if(o)d.innerHTML='<div class="emoji">'+levelPets[i]+'</div><div class="nameTxt">'+petNames[i]+'</div><div class="lvlTxt">Seviye '+i+'</div><div class="priceTxt">'+fmtCoin(priceMap[i])+'</div>';
+else d.innerHTML='<div class="q">?</div><div class="nameTxt">'+petNames[i]+'</div><div class="lvlTxt">Seviye '+i+'</div><div class="priceTxt">'+fmtCoin(priceMap[i])+'</div>';
 l.appendChild(d);
 }
 document.getElementById('petModal').classList.add('open');
@@ -808,7 +809,7 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-  }var dragCell=null,ghost=null,isDragging=false;
+               }var dragCell=null,ghost=null,isDragging=false;
 for(var ci=0;ci<16;ci++){
 (function(){
 var d=document.createElement('div');
@@ -899,8 +900,8 @@ document.getElementById('barFill').style.width=(xp/xpNeed*100)+'%';
 var a=document.getElementById('adCount');if(a)a.textContent=adsToday;
 setAdBtn();
 var p=getCurrentPrice(),bb=document.getElementById('buyBtn'),pb=document.getElementById('petBtn');
-if(bal>=p){bb.textContent='✅ AL - Seviye '+getStartLevel()+' - '+fmtCoin(p)+' Jeton';bb.classList.remove('disabled');bb.disabled=false}
-else{bb.textContent='🔒 AL - Seviye '+getStartLevel()+' - '+fmtCoin(p)+' Jeton';bb.classList.add('disabled');bb.disabled=true}
+if(bal>=p){bb.textContent='✅ AL - Seviye '+getStartLevel()+' - '+fmtCoin(p);bb.classList.remove('disabled');bb.disabled=false}
+else{bb.textContent='🔒 AL - Seviye '+getStartLevel()+' - '+fmtCoin(p);bb.classList.add('disabled');bb.disabled=true}
 pb.innerHTML=levelPets[getStartLevel()]+' HAYVAN<br>KOLLEKSİYONU';
 updateSendBtn();
 try{addMeToLeaders();renderLeaders()}catch(e){}
@@ -1317,7 +1318,7 @@ if(ab){
 if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId;ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-  }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+            }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -1629,7 +1630,7 @@ var rr=flip?7-i:i,cc=flip?7-j:j,dark=(rr+cc)%2===1,p=bd[rr][cc],sel=saskiSel&&sa
 h+='<div class="saskiSq '+(dark?'dark':'light')+(sel?' sel':'')+'" onclick="saskiTap('+rr+','+cc+')">'+(p?'<div class="saskiP '+(p.toLowerCase()==='w'?'whiteP':'blackP')+'">'+((p==='W'||p==='B')?'👑':'')+'</div>':'')+'</div>';
 }
 document.getElementById('saskiBoard').innerHTML=h;
-                                                                                                                                                                               }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdPaid=false,nerdSel=null,nerdLast=null;
+  }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdPaid=false,nerdSel=null,nerdLast=null;
 function nerdInitBoard(){var b=[];for(var i=0;i<24;i++)b[i]='';b[0]='w';b[1]='w';b[22]='b';b[23]='b';return b}
 function nerdNext(r,cur){return r.p1===cur?r.p2:r.p1}
 function openNerd(){hideMics();document.getElementById('nerdPage').style.display='flex';document.getElementById('nerdInfoBox').style.display='flex';document.getElementById('nerdSearchBox').style.display='none';document.getElementById('nerdGameBox').style.display='none';document.getElementById('nerdTimer').style.display='none';document.getElementById('nerdInfoMsg').textContent=''}
