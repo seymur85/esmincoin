@@ -826,7 +826,7 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-}var payStyle=document.createElement('style');
+         }var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1321,7 +1321,7 @@ function walk(from,to,step,side){
 var dx=side==='right'?1:-1,dy=0,p=pos[mid];
 for(var i=from;i!==to+step;i+=step){
 var d=dims(board[i],dx,dy);
-var stepLen=p.len/2+d.len/2-2;
+var stepLen=(dx!==0?(p.w+d.w)/2:(p.h+d.h)/2)-2;
 var cx=p.cx+dx*stepLen,cy=p.cy+dy*stepLen;
 var over=(dx===1&&cx+d.w/2>W/2)||(dx===-1&&cx-d.w/2<-W/2);
 if(over){
