@@ -335,7 +335,6 @@ var myId=(tgU&&tgU.id)?('tg'+tgU.id):(lsGet('esmin_uid')||('u'+Math.random().toS
 lsSet('esmin_uid',myId);
 var myName=myTgName||('Oyunçu '+myId.slice(1,5));
 var sesliMode=false,micOn=false,micStream=null,voiceRoom=null,voicePCs={},voiceRefs=[],callRefs=[];
-var voiceAudios={},voiceSession='';
 function hideMics(){document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('show');b.style.display='none'})}
 function showMic(id){
 hideMics();
@@ -345,58 +344,68 @@ if(b){b.classList.add('show');b.style.display='block';b.textContent=micOn?'🎤'
 }
 async function ensureMic(){
 if(micStream&&micStream.getAudioTracks()[0]&&micStream.getAudioTracks()[0].readyState==='live')return micStream;
-micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
 micStream.getAudioTracks().forEach(function(t){t.enabled=micOn});
 return micStream;
 }
-function voiceSend(to,msg){
-if(!db||!voiceRoom||to===myId)return;
-msg.from=myId;msg.session=voiceSession;msg.t=Date.now();
-var ref=db.ref('voiceSig/'+voiceRoom+'/'+to+'/'+myId).push(msg);
-setTimeout(function(){try{ref.remove()}catch(e){}},30000);
+var callCtx=null,callSrc=null,callProc=null,callBuf=[],callNextT=0,callNextTs={},callHeardUntil=0,callListened={};
+function getCallCtx(){
+if(!callCtx){try{callCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+if(callCtx&&callCtx.state==='suspended')callCtx.resume().catch(function(){});
+return callCtx;
 }
-function voiceMakePC(opp){
-if(voicePCs[opp])return voicePCs[opp];
-var pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
-voicePCs[opp]=pc;
-if(micStream)micStream.getAudioTracks().forEach(function(t){try{pc.addTrack(t,micStream)}catch(e){}});
-pc.ontrack=function(e){
-if(opp===myId)return;
-var a=voiceAudios[opp];
-if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.style.display='none';document.body.appendChild(a);voiceAudios[opp]=a}
-if(a.srcObject!==e.streams[0])a.srcObject=e.streams[0];
-a.muted=false;a.volume=1;
-var p=a.play();if(p)p.catch(function(){});
-};
-pc.onicecandidate=function(e){if(e.candidate)voiceSend(opp,{type:'ice',candidate:e.candidate.toJSON()})};
-pc.onconnectionstatechange=function(){if(pc.connectionState==='failed'){try{pc.restartIce()}catch(e){}}};
-return pc;
+document.addEventListener('click',function(){getCallCtx()});
+function stopCallSend(){
+if(callProc){try{callProc.disconnect()}catch(e){}callProc=null}
+if(callSrc){try{callSrc.disconnect()}catch(e){}callSrc=null}
+callBuf=[];
 }
-async function voiceOffer(opp){
-var pc=voiceMakePC(opp);
+function startCallSend(){
+stopCallSend();
+if(!micOn||!micStream||!voiceRoom||!db)return;
+var ctx=getCallCtx();if(!ctx)return;
 try{
-var offer=await pc.createOffer({offerToReceiveAudio:true});
-await pc.setLocalDescription(offer);
-voiceSend(opp,{type:'offer',sdp:pc.localDescription.sdp});
+callSrc=ctx.createMediaStreamSource(micStream);
+callProc=ctx.createScriptProcessor(4096,1,1);
+var gain=ctx.createGain();gain.gain.value=0;
+callSrc.connect(callProc);callProc.connect(gain);gain.connect(ctx.destination);
+callProc.onaudioprocess=function(e){
+if(!micOn||!voiceRoom)return;
+if(Date.now()<callHeardUntil){callBuf=[];return}
+var inp=e.inputBuffer.getChannelData(0);
+for(var i=0;i<inp.length;i++)callBuf.push(inp[i]);
+var need=Math.floor(ctx.sampleRate/10);
+while(callBuf.length>=need){
+var part=callBuf.splice(0,need);
+var step=ctx.sampleRate/16000,outLen=Math.floor(part.length/step);
+var i16=new Int16Array(outLen),max=0;
+for(var j=0;j<outLen;j++){var s=Math.max(-1,Math.min(1,part[Math.floor(j*step)]));if(Math.abs(s)>max)max=Math.abs(s);i16[j]=s<0?s*32768:s*32767}
+if(max<0.008)continue;
+var bytes=new Uint8Array(i16.buffer),bin='';
+for(var k=0;k<bytes.length;k+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(k,k+8192));
+var ref=db.ref('callChunks/'+voiceRoom+'/'+myId).push({d:btoa(bin),r:16000,t:Date.now()});
+setTimeout(function(){try{ref.remove()}catch(e){}},10000);
+}
+};
 }catch(e){}
 }
-async function voiceHandle(msg){
-if(!msg||!msg.from||msg.from===myId)return;
-var opp=msg.from,pc=voiceMakePC(opp);
+function playCallChunk(v,opp){
+var ctx=getCallCtx();if(!ctx||!v||!v.d)return;
+if(Date.now()-(v.t||0)>1500)return;
 try{
-if(msg.type==='offer'){
-await pc.setRemoteDescription({type:'offer',sdp:msg.sdp});
-if(pc._iceQ){for(var i=0;i<pc._iceQ.length;i++){try{await pc.addIceCandidate(pc._iceQ[i])}catch(e){}}pc._iceQ=[]}
-var ans=await pc.createAnswer();
-await pc.setLocalDescription(ans);
-voiceSend(opp,{type:'answer',sdp:pc.localDescription.sdp});
-}else if(msg.type==='answer'){
-if(pc.signalingState!=='stable')await pc.setRemoteDescription({type:'answer',sdp:msg.sdp});
-if(pc._iceQ){for(var j=0;j<pc._iceQ.length;j++){try{await pc.addIceCandidate(pc._iceQ[j])}catch(e){}}pc._iceQ=[]}
-}else if(msg.type==='ice'&&msg.candidate){
-if(pc.remoteDescription){try{await pc.addIceCandidate(msg.candidate)}catch(e){}}
-else{(pc._iceQ=pc._iceQ||[]).push(msg.candidate)}
-}
+var bin=atob(v.d),bytes=new Uint8Array(bin.length);
+for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+var i16=new Int16Array(bytes.buffer);
+var buf=ctx.createBuffer(1,i16.length,v.r||ctx.sampleRate);
+var ch=buf.getChannelData(0);
+for(var j=0;j<i16.length;j++)ch[j]=i16[j]/32768;
+var src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);
+var now=ctx.currentTime;
+var nextT=callNextTs[opp]||0;
+if(nextT<now+0.03||nextT>now+0.6)nextT=now+0.08;
+src.start(nextT);nextT+=buf.duration;
+callNextTs[opp]=nextT;
+callHeardUntil=Date.now()+Math.max(0,(nextT-now)*1000)+250;
 }catch(e){}
 }
 async function toggleMic(btn){
@@ -404,51 +413,34 @@ try{
 micOn=!micOn;
 await ensureMic();
 micStream.getAudioTracks().forEach(function(t){t.enabled=micOn});
-Object.keys(voicePCs).forEach(function(opp){
-var pc=voicePCs[opp],has=false;
-pc.getSenders().forEach(function(s){if(s.track&&s.track.kind==='audio')has=true});
-if(!has&&micStream){micStream.getAudioTracks().forEach(function(t){try{pc.addTrack(t,micStream)}catch(e){}});voiceOffer(opp)}
-});
-Object.keys(voiceAudios).forEach(function(k){var p=voiceAudios[k].play();if(p)p.catch(function(){})});
+getCallCtx();
+if(micOn)startCallSend();else stopCallSend();
 document.querySelectorAll('.micBtn').forEach(function(b){b.classList.toggle('on',micOn);b.textContent=micOn?'🎤':'🔇'});
 }catch(e){
-micOn=false;
+micOn=false;stopCallSend();
 document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.textContent='🔇'});
 alert('Mikrofon icazəsi verilmədi');
 }
 }
 function stopVoice(){
+stopCallSend();
 voiceRefs.forEach(function(r){try{r.off()}catch(e){}});voiceRefs=[];
 callRefs.forEach(function(r){try{r.off()}catch(e){}});callRefs=[];
-Object.keys(voicePCs).forEach(function(k){try{voicePCs[k].close()}catch(e){}});voicePCs={};
-Object.keys(voiceAudios).forEach(function(k){try{voiceAudios[k].pause();voiceAudios[k].srcObject=null;voiceAudios[k].remove()}catch(e){}});voiceAudios={};
-if(db&&voiceRoom){try{db.ref('voiceSig/'+voiceRoom+'/'+myId).remove()}catch(e){}}
-voiceRoom=null;voiceSession='';micOn=false;
+callNextT=0;callNextTs={};callHeardUntil=0;callListened={};voiceRoom=null;micOn=false;
 if(micStream)micStream.getAudioTracks().forEach(function(t){t.enabled=false});
 document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.textContent='🔇'});
-hideMics();
 }
 async function startVoice(rid,players){
 if(!sesliMode||!db||!rid)return;
-var opps=(players||[]).filter(function(id){return id&&id!==myId});
-if(voiceRoom===rid){
-opps.forEach(function(opp){if(!voicePCs[opp]){voiceMakePC(opp);if(myId<opp)voiceOffer(opp)}});
-return;
-}
-stopVoice();voiceRoom=rid;micOn=false;
-voiceSession=myId+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
-try{await ensureMic();micStream.getAudioTracks().forEach(function(t){t.enabled=false})}catch(e){}
-if(voiceRoom!==rid)return;
-var inbox=db.ref('voiceSig/'+rid+'/'+myId);
-inbox.on('child_added',function(senderSnap){
-var senderRef=senderSnap.ref;
-senderRef.on('child_added',function(s){voiceHandle(s.val())});
-voiceRefs.push(senderRef);
-});
-voiceRefs.push(inbox);
-opps.forEach(function(opp){
-voiceMakePC(opp);
-if(myId<opp)setTimeout(function(){if(voiceRoom===rid)voiceOffer(opp)},300);
+var startT=Date.now()-1000;
+if(voiceRoom!==rid){stopVoice();voiceRoom=rid;micOn=false;callNextT=0;callNextTs={};callListened={};
+try{await ensureMic();micStream.getAudioTracks().forEach(function(t){t.enabled=false})}catch(e){}}
+(players||[]).filter(function(id){return id!==myId}).forEach(function(opp){
+if(callListened[opp])return;
+callListened[opp]=true;
+var ref=db.ref('callChunks/'+rid+'/'+opp);
+ref.on('child_added',function(s){var v=s.val();if(!v||!v.d||v.t<startT)return;playCallChunk(v,opp)});
+callRefs.push(ref);
 });
 }
 var bal=0,dia=0,lvl=1,xp=0,xpNeed=1000,unlocked=[1],adsToday=0,adReady=false,loaded=false,fbLoaded=false,leaders=[],currentFolder=null,offlineCoin=0;
