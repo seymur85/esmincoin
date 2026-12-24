@@ -381,7 +381,7 @@ voiceSend(opp,{type:'offer',sdp:pc.localDescription.sdp});
 }catch(e){}
 }
 async function voiceHandle(msg){
-if(!msg||!msg.from||msg.from===myId||msg.session!==voiceSession)return;
+if(!msg||!msg.from||msg.from===myId)return;
 var opp=msg.from,pc=voiceMakePC(opp);
 try{
 if(msg.type==='offer'){
@@ -407,8 +407,9 @@ micStream.getAudioTracks().forEach(function(t){t.enabled=micOn});
 Object.keys(voicePCs).forEach(function(opp){
 var pc=voicePCs[opp],has=false;
 pc.getSenders().forEach(function(s){if(s.track&&s.track.kind==='audio')has=true});
-if(!has&&micStream){micStream.getAudioTracks().forEach(function(t){try{pc.addTrack(t,micStream)}catch(e){}});if(myId<opp)voiceOffer(opp)}
+if(!has&&micStream){micStream.getAudioTracks().forEach(function(t){try{pc.addTrack(t,micStream)}catch(e){}});voiceOffer(opp)}
 });
+Object.keys(voiceAudios).forEach(function(k){var p=voiceAudios[k].play();if(p)p.catch(function(){})});
 document.querySelectorAll('.micBtn').forEach(function(b){b.classList.toggle('on',micOn);b.textContent=micOn?'🎤':'🔇'});
 }catch(e){
 micOn=false;
@@ -439,7 +440,6 @@ voiceSession=myId+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
 try{await ensureMic();micStream.getAudioTracks().forEach(function(t){t.enabled=false})}catch(e){}
 if(voiceRoom!==rid)return;
 var inbox=db.ref('voiceSig/'+rid+'/'+myId);
-try{inbox.remove()}catch(e){}
 inbox.on('child_added',function(senderSnap){
 var senderRef=senderSnap.ref;
 senderRef.on('child_added',function(s){voiceHandle(s.val())});
@@ -1659,7 +1659,7 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-  }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+            }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=Array(24).fill(null);
 function set(p,count){b[p]={owner:p<12?1:2,count:count}}
