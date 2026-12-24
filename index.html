@@ -815,7 +815,7 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-  }var payStyle=document.createElement('style');
+}var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1810,7 +1810,7 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-                                                                        }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+}var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=Array(24).fill(null);
 function set(p,count){b[p]={owner:p<12?1:2,count:count}}
