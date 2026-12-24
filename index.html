@@ -1215,7 +1215,7 @@ if(n===0)return '<div class="domHalf"></div>';
 var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[30,30],[70,30],[50,50],[30,70],[70,70]],6:[[30,25],[70,25],[30,50],[70,50],[30,75],[70,75]]}[n]||[];
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
-function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}function domRender(r){
+function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}function domRender(r){try{domRender2(r)}catch(e){alert('XETA: '+e.message)}} function domRender2(r){
 domLast=r;var prize=prizeFor(r);renderTop('domTop',r,handCounts(r),prize);
 document.getElementById('domTurn').textContent=r.status==='finished'?(r.winner===myId?'Sən qazandın! +'+prize+' 💎':'Uduzdun -100 💎'):(r.turn===myId?(domSelSide?(domSelSide==='left'?'Sola oynayırsan, indi daşına vur':'Sağa oynayırsan, indi daşına vur'):'Əvvəl masada sol və ya sağ axırıncı daşa vur'):'Rəqibin növbəsi, gözlə...');
 document.getElementById('domHand').style.flexShrink='0';
@@ -1238,7 +1238,6 @@ var mid=Math.floor(board.length/2),pos=new Array(board.length);
 function sz(t){var d=t[0]===t[1];return{w:d?S:L,h:d?L:S,dbl:d}}
 var ms=sz(board[mid]);
 pos[mid]={x:-ms.w/2,y:-rowH/2+(rowH-ms.h)/2,w:ms.w,h:ms.h,dbl:ms.dbl,flip:false,dir:1};
-// saga
 var x=ms.w/2-2,y=-rowH/2,dir=1;
 for(var i=mid+1;i<board.length;i++){
 var s=sz(board[i]);
@@ -1248,7 +1247,6 @@ var lx=dir===1?x:x-s.w;
 pos[i]={x:lx,y:y+(rowH-s.h)/2,w:s.w,h:s.h,dbl:s.dbl,flip:dir===-1,dir:dir};
 x+=dir*(s.w-2);
 }
-// sola
 x=-ms.w/2+2;y=-rowH/2;dir=-1;
 for(var i=mid-1;i>=0;i--){
 var s=sz(board[i]);
@@ -1269,7 +1267,7 @@ if(idx===board.length-1)el.onclick=function(){domSelSide='right';domRender(domLa
 area.appendChild(el);
 });
 function marker(p,side){
-var out=side==='left'?p.dir:p.dir;
+var out=p.dir;
 var mx=W/2+(out===1?p.x+p.w-2:p.x-L+2),my=H/2+p.y+(p.h-S)/2;
 if(mx<0||mx+L>W){mx=W/2+p.x+(p.w-L)/2;my=H/2+p.y+(side==='left'?-S:p.h)}
 var m=document.createElement('div');
@@ -1303,7 +1301,7 @@ if(ab){
 if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId;ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-  }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+                                                 }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -1610,7 +1608,7 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-}var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+  }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
 for(var i=0;i<24;i++)b.push({owner:0,count:0});
