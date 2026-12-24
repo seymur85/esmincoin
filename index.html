@@ -808,7 +808,15 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-  }var dragCell=null,ghost=null,isDragging=false;
+  }var payStyle=document.createElement('style');
+payStyle.textContent=
+'.cell{position:relative;overflow:visible}'+
+'.cell.has{animation:rainbowGlow 1.2s linear infinite}'+
+'@keyframes rainbowGlow{0%{box-shadow:inset 0 0 0 3px #ff004c,0 0 20px #ff004c;background:rgba(255,0,76,.35)}25%{box-shadow:inset 0 0 0 3px #ffea00,0 0 20px #ffea00;background:rgba(255,234,0,.35)}50%{box-shadow:inset 0 0 0 3px #00ff88,0 0 20px #00ff88;background:rgba(0,255,136,.35)}75%{box-shadow:inset 0 0 0 3px #00cfff,0 0 20px #00cfff;background:rgba(0,207,255,.35)}100%{box-shadow:inset 0 0 0 3px #b400ff,0 0 20px #b400ff;background:rgba(180,0,255,.35)}}'+
+'.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
+'@keyframes smokeUp{0%{transform:translateY(8px);opacity:0}20%{opacity:1}100%{transform:translateY(-34px);opacity:0}}';
+document.head.appendChild(payStyle);
+var dragCell=null,ghost=null,isDragging=false;
 for(var ci=0;ci<16;ci++){
 (function(){
 var d=document.createElement('div');
@@ -869,27 +877,24 @@ var t=0;
 cells.forEach(function(c){t+=cellEarn(c)});
 return t;
 }
-var paying=false;
 function payAnimals(){
-if(paying)return;
 var list=cells.filter(function(c){return parseInt(c.dataset.level||0)>0});
+document.getElementById('per30').textContent=fmtCoin(calcPer30());
 if(!list.length)return;
-paying=true;
 list.forEach(function(c,i){
-setTimeout(function(){
-var e=cellEarn(c);
-if(e>0&&parseInt(c.dataset.level||0)>0){
+var e=Math.floor(cellEarn(c)*2/30);
+if(e>0){
 bal+=e;
-c.classList.add('payGlow');
+setTimeout(function(){
+if(parseInt(c.dataset.level||0)==0)return;
 var p=document.createElement('div');
 p.className='earnPop';p.textContent='+'+fmtCoin(e);
 c.appendChild(p);
-document.getElementById('bal').textContent=fmtCoin(bal);
-setTimeout(function(){c.classList.remove('payGlow');p.remove()},1100);
+setTimeout(function(){p.remove()},1250);
+},(i%4)*300);
 }
-if(i===list.length-1)setTimeout(function(){paying=false;update()},450);
-},i*350);
 });
+document.getElementById('bal').textContent=fmtCoin(bal);
 }
 function buyAnimal(){
 var p=getCurrentPrice();if(bal<p)return;
@@ -1106,12 +1111,10 @@ window.addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
 load();loadAds();loadFolderCounts();loadEsminAds();checkDaily();checkMonthlyReset();update();renderLeaders();listenLeaders();
 setTimeout(loadFromFirebase,300);
-var paySec=0;
 setInterval(function(){
 checkMidnight();
-paySec++;
-if(paySec>=30){paySec=0;payAnimals()}
-},1000);
+payAnimals();
+},2000);
 </script><script>
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
@@ -1659,7 +1662,7 @@ cell.appendChild(p);
 (function(idx){cell.onclick=function(){saskiClick(idx,saskiLast)}})(i);
 bd.appendChild(cell);
 }
-}var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=null,nerdPaid=false;
+  }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=null,nerdPaid=false;
 function nerdInit(){var b=Array(24).fill(null).map(function(){return {o:0,n:0}});b[0]={o:1,n:15};b[12]={o:2,n:15};return b}
 function openNerd(){hideMics();document.getElementById('nerdPage').style.display='flex';document.getElementById('nerdInfoBox').style.display='flex';document.getElementById('nerdSearchBox').style.display='none';document.getElementById('nerdGameBox').style.display='none';document.getElementById('nerdTimer').style.display='none';document.getElementById('nerdInfoMsg').textContent=''}
 function nerdBackToInfo(){stopVoice();if(nerdRoomRef)try{nerdRoomRef.off('value')}catch(e){}if(nerdTimerInt)clearInterval(nerdTimerInt);nerdRoomId=null;nerdOver=false;nerdSel=null;nerdPaid=false;document.getElementById('nerdInfoBox').style.display='flex';document.getElementById('nerdSearchBox').style.display='none';document.getElementById('nerdGameBox').style.display='none';document.getElementById('nerdTimer').style.display='none'}
