@@ -1204,7 +1204,146 @@ if(n===0)return '<div class="domHalf"></div>';
 var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[30,30],[70,30],[50,50],[30,70],[70,70]],6:[[30,25],[70,25],[30,50],[70,50],[30,75],[70,75]]}[n]||[];
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
-function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}var domRoomId=null,domRoomRef=null,domOver=false,domTimerInt=null,domPaid=false,domSelSide=null,domLast=null;
+function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}function domRender(r){
+domLast=r;
+var prize=prizeFor(r);
+renderTop('domTop',r,handCounts(r),prize);
+
+document.getElementById('domTurn').textContent=
+r.status==='finished'?(r.winner===myId?'Sən qazandın! +'+prize+' 💎':'Uduzdun -100 💎'):
+(r.turn===myId?(domSelSide?(domSelSide==='left'?'Sola oynayırsan, indi daşına vur':'Sağa oynayırsan, indi daşına vur'):'Əvvəl masada sol və ya sağ axırıncı daşa vur'):'Rəqibin növbəsi, gözlə...');
+
+var b=document.getElementById('domBoard');
+b.style.cssText='flex:1;background:rgba(0,0,0,.25);border-radius:14px;padding:10px;overflow:auto;min-height:140px;position:relative';
+b.innerHTML='';
+
+var board=r.board||[],bazar=r.bazar||[];
+var area=document.createElement('div');
+area.style.cssText='position:relative;width:100%;min-height:300px';
+b.appendChild(area);
+
+if(!board.length){
+area.innerHTML='<div style="text-align:center;padding-top:140px">Ortada daş yoxdu, ilk daşı sən qoy</div>';
+}else{
+
+var W=Math.max(280,(b.clientWidth||360)-20);
+var L=52,S=28,G=2;
+var gap=10;
+var x=0,y=0,dir=0;
+var rowH=L;
+var positions=[];
+
+var cols=Math.max(2,Math.floor((W+gap)/(L+gap)));
+var rows=Math.ceil(board.length/cols)+2;
+var H=rows*(L+gap)+100;
+var startY=35;
+
+board.forEach(function(t,i){
+var dbl=t[0]===t[1];
+var vertical=dbl;
+var w=vertical?S:L;
+var h=vertical?L:S;
+var left,top,flip=false;
+
+var side=Math.floor(i/(cols*2));
+var step=i%(cols*2);
+
+if(step<cols){
+left=step*(L+gap);
+top=startY+side*(L+gap);
+}else{
+left=(cols-1-(step-cols))*(L+gap);
+top=startY+(side+1)*(L+gap);
+flip=true;
+}
+
+positions.push({
+left:left,
+top:top,
+w:w,
+h:h,
+vertical:vertical,
+flip:flip
+});
+});
+
+area.style.width='100%';
+area.style.minHeight=(H+100)+'px';
+
+board.forEach(function(t,idx){
+var p=positions[idx];
+var el=document.createElement('div');
+
+el.style.cssText=
+'position:absolute;left:'+p.left+'px;top:'+p.top+'px;width:'+p.w+'px;height:'+p.h+'px;background:#f3e9d2;border:2px solid #333;border-radius:6px;display:flex;flex-direction:'+(p.vertical?'column':'row')+';overflow:hidden;cursor:pointer;box-sizing:border-box';
+
+var a=p.flip?t[1]:t[0];
+var bb=p.flip?t[0]:t[1];
+
+el.innerHTML=domDots(a)+'<div style="background:#999;flex:0 0 2px"></div>'+domDots(bb);
+
+el.querySelectorAll('.domDot').forEach(function(e){
+e.style.width='5px';
+e.style.height='5px';
+});
+
+if(idx===0)el.onclick=function(){
+domSelSide='left';domRender(domLast);
+};
+
+if(idx===board.length-1)el.onclick=function(){
+domSelSide='right';domRender(domLast);
+};
+
+area.appendChild(el);
+});
+}
+
+if(bazar.length){
+var bz=document.createElement('div');
+bz.style.cssText='position:absolute;bottom:10px;right:10px;width:38px;height:72px;background:#fff;border:2px solid #333;border-radius:7px;display:flex;flex-direction:column;overflow:hidden;z-index:6;cursor:pointer';
+bz.innerHTML='<div style="flex:1;background:#fff"></div><div style="height:2px;background:#999"></div><div style="flex:1;background:#fff"></div><span style="position:absolute;bottom:2px;right:3px;font-size:13px;font-weight:900;background:#f5c518;color:#000;padding:1px 6px;border-radius:10px">'+bazar.length+'</span>';
+bz.onclick=function(){domAl()};
+b.appendChild(bz);
+}
+
+var h=document.getElementById('domHand');
+h.innerHTML='';
+
+(r.hands[myId]||[]).forEach(function(t,i){
+var can=false;
+if(r.turn===myId){
+if(!board.length)can=true;
+else if(domSelSide==='left')can=(t[0]===r.left||t[1]===r.left);
+else if(domSelSide==='right')can=(t[0]===r.right||t[1]===r.right);
+else can=(t[0]===r.left||t[1]===r.left||t[0]===r.right||t[1]===r.right);
+}
+
+var d=document.createElement('div');
+d.className='domTile'+(r.turn===myId?(can?' playable':' dim'):'');
+d.innerHTML=domTileHTML(t);
+d.onclick=function(){domPlay(i)};
+h.appendChild(d);
+});
+
+var ab=document.getElementById('domAlBtn');
+if(ab){
+if(r.status==='finished'){
+ab.textContent='🔄 Yenidən';
+ab.onclick=domBackToInfo;
+ab.style.background='#f5c518';
+ab.style.color='#000';
+ab.style.opacity='1';
+}else{
+ab.textContent='Al';
+ab.onclick=domAl;
+var on=bazar.length>0&&r.turn===myId;
+ab.style.background=on?'#f5c518':'#555';
+ab.style.color=on?'#000':'#aaa';
+ab.style.opacity=on?'1':'.6';
+}
+}
+  }var domRoomId=null,domRoomRef=null,domOver=false,domTimerInt=null,domPaid=false,domSelSide=null,domLast=null;
 function domNextPlayer(r,cur){var ps=r.players||[r.p1,r.p2];return ps[(ps.indexOf(cur)+1)%ps.length]}
 function openDomino(){hideMics();document.getElementById('dominoPage').style.display='flex';document.getElementById('domInfoBox').style.display='flex';document.getElementById('domSearchBox').style.display='none';document.getElementById('domGameBox').style.display='none';document.getElementById('domTimer').style.display='none';document.getElementById('domInfoMsg').textContent=''}
 function domBackToInfo(){stopVoice();if(domRoomRef)try{domRoomRef.off('value')}catch(e){}if(domTimerInt)clearInterval(domTimerInt);var b=document.getElementById('domBaslatBox');if(b)b.style.display='none';domRoomId=null;domOver=false;domPaid=false;domSelSide=null;document.getElementById('domInfoBox').style.display='flex';document.getElementById('domSearchBox').style.display='none';document.getElementById('domGameBox').style.display='none';document.getElementById('domTimer').style.display='none'}
@@ -1290,28 +1429,19 @@ var board=r.board||[],bazar=r.bazar||[],area=document.createElement('div');
 area.style.cssText='position:relative;width:100%;min-height:300px';b.appendChild(area);
 if(!board.length){area.innerHTML='<div style="text-align:center;padding-top:140px">Ortada daş yoxdu, ilk daşı sən qoy</div>'}
 else{
-var L=52,S=26,AW=area.clientWidth||340,Wu=Math.floor(AW/S),off=(AW-Wu*S)/2,pos=new Array(board.length);
-var cx=0,cy=1.5,dx=1,dy=0,minX=0,maxX=Wu,minY=0.5,maxY=10.5;
+var W=(b.clientWidth||360)-20,L=52,S=28,rowH=L,mid=Math.floor(board.length/2),pos=new Array(board.length),before=0;
+for(var i=0;i<mid;i++)before+=((board[i][0]===board[i][1]?S:L)-2);
+var x=Math.max(0,Math.min(W-L,W/2-before)),y=86,d=1,inRow=0;
 board.forEach(function(t,idx){
-var dbl=t[0]===t[1],along=dbl?1:2,across=dbl?2:1;
-var fits=dx===1?cx+along<=maxX:dx===-1?cx-along>=minX:dy===1?cy+along<=maxY:cy-along>=minY;
-if(!fits){
-var odx=dx,ody=dy;dx=-ody;dy=odx;
-if(odx===1)minY=cy+2;else if(ody===1)maxX=cx-2;else if(odx===-1)maxY=cy-2;else minX=cx+2;
-var ccx=cx-odx*0.5+dx*1.5,ccy=cy-ody*0.5+dy*1.5,vert=dx===0,w=vert?S:L,h=vert?L:S;
-pos[idx]={left:off+ccx*S-w/2,top:ccy*S-h/2,w:w,h:h,vert:vert,flip:dx===-1||dy===-1,dir:dx,dy:dy,turn:true};
-cx=ccx+dx;cy=ccy+dy;return;
-}
-var ccx2=cx+dx*along/2,ccy2=cy+dy*along/2,vert2=(dx===0)!==dbl;
-var w2=dx!==0?S*along:S*across,h2=dx!==0?S*across:S*along;
-pos[idx]={left:off+ccx2*S-w2/2,top:ccy2*S-h2/2,w:w2,h:h2,vert:vert2,flip:dx===-1||dy===-1,dir:dx,dy:dy,turn:false};
-cx+=dx*along;cy+=dy*along;
+var dbl=t[0]===t[1],vert=dbl,w=vert?S:L,h=vert?L:S;
+if(inRow>0&&((d===1&&x+w>W)||(d===-1&&x-w<0))){y+=rowH;d=-d;x=d===1?0:W;inRow=0;vert=dbl;w=vert?S:L;h=vert?L:S}
+var left=d===1?x:x-w,top=y+(rowH-h)/2;
+pos[idx]={left:left,top:top,w:w,h:h,vert:vert,flip:(d===-1)};x+=d*(w-2);inRow++;
 });
-var maxB=0;pos.forEach(function(p){if(p.top+p.h>maxB)maxB=p.top+p.h});
-area.style.minHeight=(maxB+70)+'px';
+area.style.minHeight=(y+rowH+70)+'px';
 board.forEach(function(t,idx){
 var p=pos[idx],el=document.createElement('div');
-el.style.cssText='position:absolute;left:'+p.left+'px;top:'+p.top+'px;width:'+p.w+'px;height:'+p.h+'px;background:#f3e9d2;border:2px solid #333;border-radius:6px;display:flex;flex-direction:'+(p.vert?'column':'row')+';overflow:hidden;cursor:pointer;box-sizing:border-box;margin:0;padding:0';
+el.style.cssText='position:absolute;left:'+p.left+'px;top:'+p.top+'px;width:'+p.w+'px;height:'+p.h+'px;background:#f3e9d2;border:2px solid #333;border-radius:6px;display:flex;flex-direction:'+(p.vert?'column':'row')+';overflow:hidden;cursor:pointer';
 var a=p.flip?t[1]:t[0],bb=p.flip?t[0]:t[1];
 el.innerHTML=domDots(a)+'<div style="background:#999;flex:0 0 2px"></div>'+domDots(bb);
 el.querySelectorAll('.domDot').forEach(function(e){e.style.width='5px';e.style.height='5px'});
@@ -1320,13 +1450,10 @@ if(idx===board.length-1)el.onclick=function(){domSelSide='right';domRender(domLa
 area.appendChild(el);
 });
 function marker(p,side){
-var m=document.createElement('div'),mx,my;
-if(side==='left'){mx=p.left-L;my=p.top+(p.h-S)/2}
-else if(p.dy===1){mx=p.left;my=p.top+p.h}
-else if(p.dy===-1){mx=p.left;my=p.top-S}
-else if(p.dir===1){mx=p.left+p.w;my=p.top+(p.h-S)/2}
-else{mx=p.left-L;my=p.top+(p.h-S)/2}
-m.style.cssText='position:absolute;left:'+mx+'px;top:'+my+'px;width:'+L+'px;height:'+S+'px;background:rgba(245,197,24,.35);border:3px dashed #f5c518;border-radius:6px;z-index:5;display:flex;align-items:center;justify-content:center;font-weight:900;color:#f5c518;box-sizing:border-box';
+var m=document.createElement('div'),mx=side==='left'?p.left-52:p.left+p.w,my=p.top+(p.h-28)/2;
+if(mx<0){mx=p.left;my=p.top-52}
+if(mx+52>W){mx=p.left;my=p.top+p.h}
+m.style.cssText='position:absolute;left:'+mx+'px;top:'+my+'px;width:52px;height:28px;background:rgba(245,197,24,.35);border:3px dashed #f5c518;border-radius:6px;z-index:5;display:flex;align-items:center;justify-content:center;font-weight:900;color:#f5c518';
 m.textContent=side==='left'?('◀ '+r.left):(r.right+' ▶');area.appendChild(m);
 }
 if(domSelSide==='left')marker(pos[0],'left');
@@ -1356,7 +1483,7 @@ if(ab){
 if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId;ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-}var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+  }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -1663,7 +1790,7 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-}var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+ }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=Array(24).fill(null);
 function set(p,count){b[p]={owner:p<12?1:2,count:count}}
