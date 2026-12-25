@@ -826,7 +826,7 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-               }var payStyle=document.createElement('style');
+}var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1294,7 +1294,7 @@ domSelSide=null;db.ref('rooms_dom/'+domRoomId).update({turn:domNextPlayer(r,myId
 function domDims(t,dx){if(t[0]===t[1])return{w:34,h:60};return dx!==0?{w:60,h:34}:{w:34,h:60}}
 function domArm(tiles,sign,centerHalf){
 var pos=[],i=0,y=0,rowRight=null,rowLeft=null,prevH=34;
-var counts=tiles.length>13?[4,1,9,1,9,1,9]:[4,1,8,1,8,1,8];
+var counts=[2,1,5,1,5,1,5,1,5];
 for(var seg=0;seg<counts.length;seg++){
 if(i>=tiles.length)break;
 var chunk=tiles.slice(i,i+counts[seg]);i+=chunk.length;
@@ -1351,7 +1351,7 @@ else{
 var pos=domLayout(board,r.firstIdx);
 var xmin=1e9,xmax=-1e9,ymin=1e9,ymax=-1e9;
 pos.forEach(function(p){xmin=Math.min(xmin,p.cx-p.w/2);xmax=Math.max(xmax,p.cx+p.w/2);ymin=Math.min(ymin,p.cy-p.h/2);ymax=Math.max(ymax,p.cy+p.h/2)});
-var fit=Math.min((BW-70)/(xmax-xmin),(BH-84)/(ymax-ymin),1.15);
+var fit=Math.min((BW-24)/(xmax-xmin),(BH-24)/(ymax-ymin),1.15);
 var ox=BW/2-(xmin+xmax)/2*fit;
 ox=Math.max(8-xmin*fit,Math.min(ox,BW-8-xmax*fit));
 var oy=BH/2-(ymin+ymax)/2*fit;
