@@ -826,7 +826,7 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-               }var payStyle=document.createElement('style');
+}var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1300,7 +1300,7 @@ var b=document.getElementById('domBoard');
 b.style.cssText='flex:1;min-height:0;background:rgba(0,0,0,.25);border-radius:14px;padding:6px;overflow:hidden;position:relative';
 b.innerHTML='';
 var board=r.board||[],bazar=r.bazar||[];
-var sc=0.95;
+var sc=window.innerWidth/360;
 var area=document.createElement('div');
 area.style.cssText='position:absolute;left:50%;top:50%;width:340px;height:400px;transform:translate(-50%,-50%) scale('+sc+')';
 b.appendChild(area);
@@ -1696,7 +1696,7 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-}var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+            }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
 for(var i=0;i<24;i++)b.push({owner:0,count:0});
