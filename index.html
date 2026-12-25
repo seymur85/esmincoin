@@ -826,7 +826,7 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-       }var payStyle=document.createElement('style');
+               }var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1230,7 +1230,7 @@ var all=[];for(var a=0;a<=6;a++)for(var b=a;b<=6;b++)all.push([a,b]);
 all.sort(function(){return Math.random()-.5});
 var players=[myId].concat(opps),names={},photos={},hands={};
 players.forEach(function(id,idx){names[id]=id===myId?myName:(q[id]?q[id].name||'Rəqib':'Rəqib');photos[id]=id===myId?myPhoto:(q[id]?q[id].photo||'':'');hands[id]=all.slice(idx*7,idx*7+7)});
-return {p1:myId,p2:opps[0]||myId,players:players,names:names,photos:photos,hands:hands,bazar:all.slice(players.length*7),board:[],left:null,right:null,turn:myId,status:'playing',winner:null,turnStart:Date.now()};
+return {p1:myId,p2:opps[0]||myId,players:players,names:names,photos:photos,hands:hands,bazar:all.slice(players.length*7),board:[],left:null,right:null,firstIdx:0,turn:myId,status:'playing',winner:null,turnStart:Date.now()};
 },domJoin,'dom');
 }
 function domQuit(){
@@ -1260,15 +1260,15 @@ function domPlay(i){
 if(domOver||!domRoomId||!db)return;
 db.ref('rooms_dom/'+domRoomId).once('value',function(s){
 var r=s.val();if(!r||r.turn!==myId||r.status!=='playing')return;
-var hand=r.hands[myId],t=hand[i],board=r.board||[],l=r.left,rr=r.right;
+var hand=r.hands[myId],t=hand[i],board=r.board||[],l=r.left,rr=r.right,fi=r.firstIdx||0;
 if(board.length&&!domSelSide){document.getElementById('domTurn').textContent='Əvvəl masada sol və ya sağ axırıncı daşa vur';return}
 if(board.length){var end=domSelSide==='left'?l:rr;if(t[0]!==end&&t[1]!==end){document.getElementById('domTurn').textContent='Bu daş seçdiyin yerə uyğun deyil';return}}
 hand.splice(i,1);
-if(!board.length){board.push(t);l=t[0];rr=t[1]}
-else if(domSelSide==='left'){if(t[1]===l){board.unshift(t);l=t[0]}else{board.unshift([t[1],t[0]]);l=t[1]}}
+if(!board.length){board.push(t);l=t[0];rr=t[1];fi=0}
+else if(domSelSide==='left'){if(t[1]===l){board.unshift(t);l=t[0]}else{board.unshift([t[1],t[0]]);l=t[1]}fi++}
 else{if(t[0]===rr){board.push(t);rr=t[1]}else{board.push([t[1],t[0]]);rr=t[0]}}
 domSelSide=null;
-var upd={board:board,left:l,right:rr,turn:domNextPlayer(r,myId),turnStart:Date.now()};
+var upd={board:board,left:l,right:rr,firstIdx:fi,turn:domNextPlayer(r,myId),turnStart:Date.now()};
 upd['hands/'+myId]=hand;
 if(!hand.length){upd.status='finished';upd.winner=myId}
 db.ref('rooms_dom/'+domRoomId).update(upd);
@@ -1291,6 +1291,53 @@ var r=s.val();if(!r||r.turn!==myId||r.status!=='playing')return;
 domSelSide=null;db.ref('rooms_dom/'+domRoomId).update({turn:domNextPlayer(r,myId),turnStart:Date.now()});
 });
 }
+function domDims(t,dx){if(t[0]===t[1])return{w:34,h:60};return dx!==0?{w:60,h:34}:{w:34,h:60}}
+function domArm(tiles,sign,centerHalf){
+var pos=[],i=0,y=0,rowRight=null,rowLeft=null,prevH=34;
+var counts=tiles.length>13?[4,1,9,1,9,1,9]:[4,1,8,1,8,1,8];
+for(var seg=0;seg<counts.length;seg++){
+if(i>=tiles.length)break;
+var chunk=tiles.slice(i,i+counts[seg]);i+=chunk.length;
+if(seg%2===1){
+var cx=(Math.floor(seg/2)%2===0)?rowRight-17:rowLeft+17;
+var cy=y+prevH/2+28;
+chunk.forEach(function(t){
+var d=domDims(t,0),dy=sign;
+pos.push({cx:sign*cx,cy:sign*cy,w:d.w,h:d.h,dx:0,dy:dy,flip:((dy<0)!==(sign<0))});
+});
+if(i<tiles.length){
+var ndx=(Math.floor((seg+1)/2)%2===0)?1:-1;
+y=cy+28+domDims(tiles[i],ndx).h/2;
+}
+}else{
+var dx0=(Math.floor(seg/2)%2===0)?1:-1;
+var total=0;chunk.forEach(function(t){total+=domDims(t,dx0).w});total-=2*(chunk.length-1);
+var left,right;
+if(seg===0){left=centerHalf-2;right=left+total}
+else if(dx0<0){right=rowRight;left=right-total}
+else{left=rowLeft;right=left+total}
+rowLeft=left;rowRight=right;
+var edge=dx0>0?left:right;
+chunk.forEach(function(t){
+var d=domDims(t,dx0),tcx=edge+dx0*d.w/2,dx=sign*dx0;
+pos.push({cx:sign*tcx,cy:sign*y,w:d.w,h:d.h,dx:dx,dy:0,flip:((dx<0)!==(sign<0))});
+edge+=dx0*(d.w-2);prevH=d.h;
+});
+}
+}
+return pos;
+}
+function domLayout(board,firstIdx){
+var pos=new Array(board.length);
+var mid=(firstIdx!=null&&board[firstIdx])?firstIdx:Math.floor(board.length/2);
+var md=domDims(board[mid],1);
+pos[mid]={cx:0,cy:0,w:md.w,h:md.h,dx:1,dy:0,flip:false};
+var rp=domArm(board.slice(mid+1),1,md.w/2);
+rp.forEach(function(p,k){pos[mid+1+k]=p});
+var lp=domArm(board.slice(0,mid).reverse(),-1,md.w/2);
+lp.forEach(function(p,k){pos[mid-1-k]=p});
+return pos;
+}
 function domRender(r){
 domLast=r;var prize=prizeFor(r);renderTop('domTop',r,handCounts(r),prize);
 document.getElementById('domTurn').textContent=r.status==='finished'?(r.winner===myId?'Sən qazandın! +'+prize+' 💎':'Uduzdun -100 💎'):(r.turn===myId?(domSelSide?(domSelSide==='left'?'Sola oynayırsan, indi daşına vur':'Sağa oynayırsan, indi daşına vur'):'Əvvəl masada sol və ya sağ axırıncı daşa vur'):'Rəqibin növbəsi, gözlə...');
@@ -1301,27 +1348,14 @@ var board=r.board||[],bazar=r.bazar||[];
 var BW=b.clientWidth||340,BH=b.clientHeight||300;
 if(!board.length){b.innerHTML='<div style="text-align:center;padding-top:40%">Ortada daş yoxdu, ilk daşı sən qoy</div>'}
 else{
-var L=60,S=34,slots=[];
-for(var row=0;row<6;row++){
-var y=(row-2.5)*62;
-var xs=row%2===0?[-87,-29,29,87]:[87,29,-29,-87];
-var rdx=row%2===0?1:-1;
-xs.forEach(function(x){slots.push({cx:x,cy:y,dx:rdx,dy:0})});
-if(row<5)slots.push({cx:row%2===0?132:-132,cy:y+31,dx:0,dy:1});
-}
-var start=Math.floor((slots.length-board.length)/2);
-var pos=board.map(function(t,idx){
-var sl=slots[start+idx],dbl=t[0]===t[1];
-var w=dbl?S:(sl.dx!==0?L:S),h=dbl?L:(sl.dx!==0?S:L);
-return{cx:sl.cx,cy:sl.cy,w:w,h:h,dx:sl.dx,dy:sl.dy,flip:sl.dx<0};
-});
-var minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
-pos.forEach(function(p){
-minX=Math.min(minX,p.cx-p.w/2);maxX=Math.max(maxX,p.cx+p.w/2);
-minY=Math.min(minY,p.cy-p.h/2);maxY=Math.max(maxY,p.cy+p.h/2);
-});
-var fit=Math.min((BW-12)/(maxX-minX),(BH-12)/(maxY-minY),1.15);
-var ox=BW/2-(minX+maxX)/2*fit,oy=BH/2-(minY+maxY)/2*fit;
+var pos=domLayout(board,r.firstIdx);
+var xmin=1e9,xmax=-1e9,ymin=1e9,ymax=-1e9;
+pos.forEach(function(p){xmin=Math.min(xmin,p.cx-p.w/2);xmax=Math.max(xmax,p.cx+p.w/2);ymin=Math.min(ymin,p.cy-p.h/2);ymax=Math.max(ymax,p.cy+p.h/2)});
+var fit=Math.min((BW-70)/(xmax-xmin),(BH-84)/(ymax-ymin),1.15);
+var ox=8-xmin*fit;
+if(ox+xmax*fit>BW-62)ox=BW-62-xmax*fit;
+var oy=BH-76-ymax*fit;
+if(oy+ymin*fit<4)oy=4-ymin*fit;
 board.forEach(function(t,idx){
 var p=pos[idx],el=document.createElement('div');
 el.style.cssText='position:absolute;left:'+(ox+p.cx*fit-p.w*fit/2)+'px;top:'+(oy+p.cy*fit-p.h*fit/2)+'px;width:'+(p.w*fit)+'px;height:'+(p.h*fit)+'px;background:#f3e9d2;border:2px solid #333;border-radius:5px;display:flex;flex-direction:'+(p.w>=p.h?'row':'column')+';overflow:hidden;cursor:pointer;box-sizing:border-box';
@@ -1332,19 +1366,18 @@ if(idx===0)el.onclick=function(){domSelSide='left';domRender(domLast)};
 if(idx===board.length-1)el.onclick=function(){domSelSide='right';domRender(domLast)};
 b.appendChild(el);
 });
-function marker(p,side){
-var dx=side==='left'?-p.dx:p.dx,dy=side==='left'?-p.dy:p.dy;
-var mw=(dx!==0?L:S)*fit,mh=(dx!==0?S:L)*fit;
-var mx=ox+p.cx*fit+dx*(p.w*fit/2+mw/2-2)-mw/2;
-var my=oy+p.cy*fit+dy*(p.h*fit/2+mh/2-2)-mh/2;
+function marker(p,val){
+var mw=(p.dx!==0?60:34)*fit,mh=(p.dx!==0?34:60)*fit;
+var mx=ox+p.cx*fit+p.dx*(p.w*fit/2+mw/2-2)-mw/2;
+var my=oy+p.cy*fit+p.dy*(p.h*fit/2+mh/2-2)-mh/2;
 mx=Math.max(4,Math.min(BW-mw-4,mx));
 my=Math.max(4,Math.min(BH-mh-4,my));
 var m=document.createElement('div');
 m.style.cssText='position:absolute;left:'+mx+'px;top:'+my+'px;width:'+mw+'px;height:'+mh+'px;background:rgba(245,197,24,.35);border:3px dashed #f5c518;border-radius:5px;z-index:5;display:flex;align-items:center;justify-content:center;font-weight:900;color:#f5c518;font-size:13px;box-sizing:border-box';
-m.textContent=side==='left'?r.left:r.right;b.appendChild(m);
+m.textContent=val;b.appendChild(m);
 }
-if(domSelSide==='left')marker(pos[0],'left');
-if(domSelSide==='right')marker(pos[board.length-1],'right');
+if(domSelSide==='left')marker(pos[0],r.left);
+if(domSelSide==='right')marker(pos[board.length-1],r.right);
 }
 if(bazar.length){
 var bz=document.createElement('div');
@@ -1370,7 +1403,7 @@ if(ab){
 if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId;ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-                                   }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+       }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -1677,7 +1710,7 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-  }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+       }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
 for(var i=0;i<24;i++)b.push({owner:0,count:0});
