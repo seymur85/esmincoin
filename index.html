@@ -826,7 +826,7 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-               }var payStyle=document.createElement('style');
+  }var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1294,17 +1294,20 @@ domSelSide=null;db.ref('rooms_dom/'+domRoomId).update({turn:domNextPlayer(r,myId
 function domRender(r){
 domLast=r;var prize=prizeFor(r);renderTop('domTop',r,handCounts(r),prize);
 document.getElementById('domTurn').textContent=r.status==='finished'?(r.winner===myId?'Sən qazandın! +'+prize+' 💎':'Uduzdun -100 💎'):(r.turn===myId?(domSelSide?(domSelSide==='left'?'Sola oynayırsan, indi daşına vur':'Sağa oynayırsan, indi daşına vur'):'Əvvəl masada sol və ya sağ axırıncı daşa vur'):'Rəqibin növbəsi, gözlə...');
-document.getElementById('domHand').style.flexShrink='0';
-document.getElementById('domTurn').style.flexShrink='0';
+var pg=document.getElementById('dominoPage');
+pg.style.position='fixed';pg.style.left='0';pg.style.top='0';pg.style.right='0';pg.style.bottom='0';pg.style.zIndex='999';pg.style.overflow='hidden';
+var gb=document.getElementById('domGameBox');
+gb.style.flex='1';gb.style.minHeight='0';gb.style.width='100%';gb.style.display='flex';gb.style.flexDirection='column';
+document.getElementById('domTop').style.flexShrink='0';
 var b=document.getElementById('domBoard');
-var sc=Math.min((window.innerWidth-24)/340,1.15);
-b.style.cssText='flex:none;height:'+(440*sc+12)+'px;background:rgba(0,0,0,.25);border-radius:14px;padding:6px;overflow:hidden;position:relative';
+b.style.cssText='flex:1;min-height:0;width:100%;background:rgba(0,0,0,.25);border-radius:14px;padding:6px 6px 170px;overflow:hidden;position:relative;box-sizing:border-box';
 b.innerHTML='';
 var board=r.board||[],bazar=r.bazar||[];
+var sc=Math.min((b.clientWidth-12)/340,(b.clientHeight-176)/380);
 var area=document.createElement('div');
-area.style.cssText='position:absolute;left:50%;top:50%;width:340px;height:440px;transform:translate(-50%,-50%) scale('+sc+')';
+area.style.cssText='position:absolute;left:50%;top:calc(50% - 85px);width:340px;height:380px;transform:translate(-50%,-50%) scale('+sc+')';
 b.appendChild(area);
-if(!board.length){area.innerHTML='<div style="text-align:center;padding-top:200px">Ortada daş yoxdu, ilk daşı sən qoy</div>'}
+if(!board.length){area.innerHTML='<div style="text-align:center;padding-top:170px">Ortada daş yoxdu, ilk daşı sən qoy</div>'}
 else{
 var L=36,S=20;
 var mid=Math.floor(board.length/2),pos=new Array(board.length);
@@ -1320,7 +1323,7 @@ for(var i=from;i!==to+step;i+=step){
 var d=dims(board[i],dx,dy);
 var stepLen=(dx!==0?(p.w+d.w)/2:(p.h+d.h)/2)-2;
 var cx=p.cx+dx*stepLen,cy=p.cy+dy*stepLen;
-var over=(dx===1&&cx+d.w/2>160)||(dx===-1&&cx-d.w/2<-160)||(dy===1&&cy+d.h/2>204)||(dy===-1&&cy-d.h/2<-204);
+var over=(dx===1&&cx+d.w/2>160)||(dx===-1&&cx-d.w/2<-160)||(dy===1&&cy+d.h/2>174)||(dy===-1&&cy-d.h/2<-174);
 if(over){
 var ndx=-dy,ndy=dx;
 if(d.dbl){
@@ -1343,7 +1346,7 @@ walk(mid+1,board.length-1,1,'right');
 walk(mid-1,0,-1,'left');
 board.forEach(function(t,idx){
 var p=pos[idx],el=document.createElement('div');
-el.style.cssText='position:absolute;left:'+(170+p.cx-p.w/2)+'px;top:'+(220+p.cy-p.h/2)+'px;width:'+p.w+'px;height:'+p.h+'px;background:#f3e9d2;border:2px solid #333;border-radius:5px;display:flex;flex-direction:'+(p.w>=p.h?'row':'column')+';overflow:hidden;cursor:pointer';
+el.style.cssText='position:absolute;left:'+(170+p.cx-p.w/2)+'px;top:'+(190+p.cy-p.h/2)+'px;width:'+p.w+'px;height:'+p.h+'px;background:#f3e9d2;border:2px solid #333;border-radius:5px;display:flex;flex-direction:'+(p.w>=p.h?'row':'column')+';overflow:hidden;cursor:pointer';
 var a=p.flip?t[1]:t[0],bb=p.flip?t[0]:t[1];
 el.innerHTML=domDots(a)+'<div style="background:#999;flex:0 0 2px"></div>'+domDots(bb);
 el.querySelectorAll('.domDot').forEach(function(e){e.style.width='3px';e.style.height='3px'});
@@ -1356,8 +1359,8 @@ var dx=p.dx,dy=p.dy;
 if(board.length===1&&side==='left'){dx=-1;dy=0}
 var mw=dx!==0?L:S,mh=dx!==0?S:L;
 var mx=170+p.cx+dx*((dx!==0?p.w:p.h)/2+mw/2-2)-mw/2;
-var my=220+p.cy+dy*((dy!==0?p.h:p.w)/2+mh/2-2)-mh/2;
-mx=Math.max(0,Math.min(340-mw,mx));my=Math.max(0,Math.min(440-mh,my));
+var my=190+p.cy+dy*((dy!==0?p.h:p.w)/2+mh/2-2)-mh/2;
+mx=Math.max(0,Math.min(340-mw,mx));my=Math.max(0,Math.min(380-mh,my));
 var m=document.createElement('div');
 m.style.cssText='position:absolute;left:'+mx+'px;top:'+my+'px;width:'+mw+'px;height:'+mh+'px;background:rgba(245,197,24,.35);border:3px dashed #f5c518;border-radius:5px;z-index:5;display:flex;align-items:center;justify-content:center;font-weight:900;color:#f5c518;font-size:13px';
 m.textContent=side==='left'?r.left:r.right;area.appendChild(m);
@@ -1367,11 +1370,17 @@ if(domSelSide==='right')marker(pos[board.length-1],'right');
 }
 if(bazar.length){
 var bz=document.createElement('div');
-bz.style.cssText='position:absolute;bottom:8px;right:8px;width:34px;height:64px;background:#fff;border:2px solid #333;border-radius:7px;display:flex;flex-direction:column;overflow:hidden;z-index:6;cursor:pointer';
+bz.style.cssText='position:absolute;bottom:178px;right:8px;width:34px;height:64px;background:#fff;border:2px solid #333;border-radius:7px;display:flex;flex-direction:column;overflow:hidden;z-index:6;cursor:pointer';
 bz.innerHTML='<div style="flex:1;background:#fff"></div><div style="height:2px;background:#999"></div><div style="flex:1;background:#fff"></div><span style="position:absolute;bottom:2px;right:3px;font-size:13px;font-weight:900;background:#f5c518;color:#000;padding:1px 6px;border-radius:10px">'+bazar.length+'</span>';
 bz.onclick=function(){domAl()};b.appendChild(bz);
 }
-var h=document.getElementById('domHand');h.innerHTML='';
+var h=document.getElementById('domHand');
+h.style.cssText='position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:1001;display:flex;justify-content:flex-start;align-items:flex-end;gap:4px;padding:4px 6px;background:rgba(0,0,0,.35);overflow-x:auto;overflow-y:hidden;box-sizing:border-box';
+h.innerHTML='';
+var tn=document.getElementById('domTurn');
+tn.style.cssText='position:fixed;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));z-index:1001;text-align:center;pointer-events:none';
+var ab0=document.getElementById('domAlBtn');
+if(ab0){ab0.style.position='fixed';ab0.style.right='10px';ab0.style.bottom='calc(10px + env(safe-area-inset-bottom))';ab0.style.zIndex='1002'}
 (r.hands[myId]||[]).forEach(function(t,i){
 var can=false;
 if(r.turn===myId){
@@ -1382,6 +1391,7 @@ else can=(t[0]===r.left||t[1]===r.left||t[0]===r.right||t[1]===r.right);
 }
 var d=document.createElement('div');
 d.className='domTile'+(r.turn===myId?(can?' playable':' dim'):'');
+d.style.flex='0 0 auto';
 d.innerHTML=domTileHTML(t);d.onclick=function(){domPlay(i)};h.appendChild(d);
 });
 var ab=document.getElementById('domAlBtn');
@@ -1389,7 +1399,7 @@ if(ab){
 if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId;ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-                                                                    }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+                 }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -1696,7 +1706,7 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-  }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+            }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
 for(var i=0;i<24;i++)b.push({owner:0,count:0});
