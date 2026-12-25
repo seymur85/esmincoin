@@ -1300,12 +1300,12 @@ var gb=document.getElementById('domGameBox');
 gb.style.flex='1';gb.style.minHeight='0';gb.style.width='100%';gb.style.display='flex';gb.style.flexDirection='column';
 document.getElementById('domTop').style.flexShrink='0';
 var b=document.getElementById('domBoard');
-b.style.cssText='flex:1;min-height:0;width:100%;background:rgba(0,0,0,.25);border-radius:14px;padding:6px 6px 170px;overflow:hidden;position:relative;box-sizing:border-box';
+b.style.cssText='flex:1;min-height:0;width:100%;background:rgba(0,0,0,.25);border-radius:14px;padding:6px;overflow:hidden;position:relative;box-sizing:border-box';
 b.innerHTML='';
 var board=r.board||[],bazar=r.bazar||[];
-var sc=Math.min((b.clientWidth-12)/340,(b.clientHeight-176)/380);
+var sc=Math.min((b.clientWidth-12)/340,(b.clientHeight-12)/380);
 var area=document.createElement('div');
-area.style.cssText='position:absolute;left:50%;top:calc(50% - 85px);width:340px;height:380px;transform:translate(-50%,-50%) scale('+sc+')';
+area.style.cssText='position:absolute;left:50%;top:50%;width:340px;height:380px;transform:translate(-50%,-50%) scale('+sc+')';
 b.appendChild(area);
 if(!board.length){area.innerHTML='<div style="text-align:center;padding-top:170px">Ortada daş yoxdu, ilk daşı sən qoy</div>'}
 else{
@@ -1370,18 +1370,19 @@ if(domSelSide==='right')marker(pos[board.length-1],'right');
 }
 if(bazar.length){
 var bz=document.createElement('div');
-bz.style.cssText='position:absolute;bottom:178px;right:8px;width:34px;height:64px;background:#fff;border:2px solid #333;border-radius:7px;display:flex;flex-direction:column;overflow:hidden;z-index:6;cursor:pointer';
+bz.style.cssText='position:absolute;bottom:8px;right:8px;width:34px;height:64px;background:#fff;border:2px solid #333;border-radius:7px;display:flex;flex-direction:column;overflow:hidden;z-index:6;cursor:pointer';
 bz.innerHTML='<div style="flex:1;background:#fff"></div><div style="height:2px;background:#999"></div><div style="flex:1;background:#fff"></div><span style="position:absolute;bottom:2px;right:3px;font-size:13px;font-weight:900;background:#f5c518;color:#000;padding:1px 6px;border-radius:10px">'+bazar.length+'</span>';
 bz.onclick=function(){domAl()};b.appendChild(bz);
 }
+var myHand=r.hands[myId]||[];
 var h=document.getElementById('domHand');
-h.style.cssText='position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:1001;display:flex;justify-content:flex-start;align-items:flex-end;gap:4px;padding:4px 6px;background:rgba(0,0,0,.35);overflow-x:auto;overflow-y:hidden;box-sizing:border-box';
+h.style.cssText='position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:1001;display:flex;justify-content:'+(myHand.length>7?'flex-start':'center')+';align-items:flex-end;gap:4px;padding:4px 6px;background:rgba(0,0,0,.35);overflow-x:auto;overflow-y:hidden;box-sizing:border-box';
 h.innerHTML='';
 var tn=document.getElementById('domTurn');
 tn.style.cssText='position:fixed;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));z-index:1001;text-align:center;pointer-events:none';
 var ab0=document.getElementById('domAlBtn');
 if(ab0){ab0.style.position='fixed';ab0.style.right='10px';ab0.style.bottom='calc(10px + env(safe-area-inset-bottom))';ab0.style.zIndex='1002'}
-(r.hands[myId]||[]).forEach(function(t,i){
+myHand.forEach(function(t,i){
 var can=false;
 if(r.turn===myId){
 if(!board.length)can=true;
@@ -1399,7 +1400,7 @@ if(ab){
 if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId;ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-                 }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+                                                                                                                                                                            }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -1706,7 +1707,7 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-            }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+}var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
 for(var i=0;i<24;i++)b.push({owner:0,count:0});
