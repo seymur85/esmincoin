@@ -37,7 +37,7 @@ body{background:#2a1650;color:#fff;font-family:Arial}
 .cell{background:rgba(123,47,255,.28);border:1px solid rgba(190,140,255,.45);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:46px;font-weight:900;touch-action:none;user-select:none;text-align:center;position:relative;transition:background .25s;color:rgba(255,255,255,.35)}
 .cell small{font-size:9px;color:#f5c518;display:block;width:100%;text-align:center}
 .cell.has{background:rgba(123,47,255,.38);color:#fff}
-.lvlBadge{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:#f5c518;color:#000;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:5}
+.lvlBadge{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#f5c518;color:#000;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:5}
 .cell.dragOver{outline:3px solid #f5c518;outline-offset:-3px}
 .cell.payGlow{background:#7b2fff!important;outline:3px solid #22ff88;outline-offset:-3px}
 .earnPop{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:50;font-weight:900;font-size:15px;color:#22ff88;text-shadow:0 2px 4px #000;pointer-events:none;white-space:nowrap;animation:earnUp 1.1s forwards}
@@ -1467,7 +1467,7 @@ if(r.status==='finished'&&r.winner==='draw'){ab.textContent='Heç-heçə';ab.onc
 else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-   }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+}var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
