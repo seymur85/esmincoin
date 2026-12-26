@@ -1326,7 +1326,7 @@ db.ref('rooms_dom/'+domRoomId).update({turn:domNextPlayer(r,myId),turnStart:Date
 function domDims(t,dx){if(t[0]===t[1])return{w:34,h:60};return dx!==0?{w:60,h:34}:{w:34,h:60}}
 function domArm(tiles,sign,centerHalf){
 var pos=[],i=0,y=0,rowRight=null,rowLeft=null,prevH=34;
-var counts=[2,1,7,1,7,1,7,1,7];
+var counts=[3,1,7,1,7,1,7];
 for(var seg=0;seg<counts.length;seg++){
 if(i>=tiles.length)break;
 var chunk=tiles.slice(i,i+counts[seg]);i+=chunk.length;
@@ -1346,8 +1346,8 @@ var dx0=(Math.floor(seg/2)%2===0)?1:-1;
 var total=0;chunk.forEach(function(t){total+=domDims(t,dx0).w});total-=2*(chunk.length-1);
 var left,right;
 if(seg===0){left=centerHalf-2;right=left+total}
-else if(dx0<0){right=rowRight;left=right-total}
-else{left=rowLeft;right=left+total}
+else if(dx0<0){right=204;left=right-total}
+else{left=-204;right=left+total}
 rowLeft=left;rowRight=right;
 var edge=dx0>0?left:right;
 chunk.forEach(function(t){
@@ -1382,13 +1382,8 @@ var BW=b.clientWidth||340,BH=b.clientHeight||300;
 if(!board.length){b.innerHTML='<div style="text-align:center;padding-top:40%">Ortada daş yoxdu, ilk daşı sən qoy</div>'}
 else{
 var pos=domLayout(board,r.firstIdx);
-var xmin=1e9,xmax=-1e9,ymin=1e9,ymax=-1e9;
-pos.forEach(function(p){xmin=Math.min(xmin,p.cx-p.w/2);xmax=Math.max(xmax,p.cx+p.w/2);ymin=Math.min(ymin,p.cy-p.h/2);ymax=Math.max(ymax,p.cy+p.h/2)});
-var fit=Math.min((BW-24)/(xmax-xmin),(BH-24)/(ymax-ymin),1.15);
-var ox=BW/2-(xmin+xmax)/2*fit;
-ox=Math.max(8-xmin*fit,Math.min(ox,BW-8-xmax*fit));
-var oy=BH/2-(ymin+ymax)/2*fit;
-oy=Math.max(4-ymin*fit,Math.min(oy,BH-4-ymax*fit));
+var fit=Math.min((BW-16)/408,0.88);
+var ox=BW/2,oy=BH/2;
 board.forEach(function(t,idx){
 var p=pos[idx],el=document.createElement('div');
 el.style.cssText='position:absolute;left:'+(ox+p.cx*fit-p.w*fit/2)+'px;top:'+(oy+p.cy*fit-p.h*fit/2)+'px;width:'+(p.w*fit)+'px;height:'+(p.h*fit)+'px;background:#f3e9d2;border:2px solid #333;border-radius:5px;display:flex;flex-direction:'+(p.w>=p.h?'row':'column')+';overflow:hidden;cursor:pointer;box-sizing:border-box';
