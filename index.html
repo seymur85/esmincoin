@@ -826,7 +826,7 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-  }var payStyle=document.createElement('style');
+               }var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1324,36 +1324,29 @@ db.ref('rooms_dom/'+domRoomId).update({turn:domNextPlayer(r,myId),turnStart:Date
 });
 }
 function domDims(t,dx){if(t[0]===t[1])return{w:34,h:60};return dx!==0?{w:60,h:34}:{w:34,h:60}}
-function domArm(tiles,sign,centerHalf){
-var pos=[],i=0,y=0,rowRight=null,rowLeft=null,prevH=34;
-var counts=[3,1,7,1,7,1,7];
+function domArm(tiles,sign){
+var pos=[],counts=[3,1,7,1,7,1,7],chunks=[],i=0;
+for(var s=0;s<counts.length;s++){chunks.push(tiles.slice(i,i+counts[s]));i+=counts[s]}
+function rowH(chunk){var m=34;chunk.forEach(function(t){if(t[0]===t[1])m=60});return m}
+var slots=[[4,5,6],null,[6,5,4,3,2,1,0],null,[0,1,2,3,4,5,6],null,[6,5,4,3,2,1,0]];
+var turnX=[null,187,null,-187,null,187,null];
+var y=0,prevH=rowH(chunks[0]);
 for(var seg=0;seg<counts.length;seg++){
-if(i>=tiles.length)break;
-var chunk=tiles.slice(i,i+counts[seg]);i+=chunk.length;
+var chunk=chunks[seg];
+if(!chunk.length)break;
 if(seg%2===1){
-var cx=(Math.floor(seg/2)%2===0)?rowRight-17:rowLeft+17;
-var cy=y+prevH/2+28;
+var cy=y+prevH/2+24;
 chunk.forEach(function(t){
-var d=domDims(t,0),dy=sign;
-pos.push({cx:sign*cx,cy:sign*cy,w:d.w,h:d.h,dx:0,dy:dy,flip:((dy<0)!==(sign<0))});
+var d=domDims(t,0);
+pos.push({cx:sign*turnX[seg],cy:sign*cy,w:d.w,h:d.h,dx:0,dy:sign,flip:(sign<0)});
 });
-if(i<tiles.length){
-var ndx=(Math.floor((seg+1)/2)%2===0)?1:-1;
-y=cy+28+domDims(tiles[i],ndx).h/2;
-}
+if(chunks[seg+1]&&chunks[seg+1].length){prevH=rowH(chunks[seg+1]);y=cy+24+prevH/2}
 }else{
 var dx0=(Math.floor(seg/2)%2===0)?1:-1;
-var total=0;chunk.forEach(function(t){total+=domDims(t,dx0).w});total-=2*(chunk.length-1);
-var left,right;
-if(seg===0){left=centerHalf-2;right=left+total}
-else if(dx0<0){right=204;left=right-total}
-else{left=-204;right=left+total}
-rowLeft=left;rowRight=right;
-var edge=dx0>0?left:right;
-chunk.forEach(function(t){
-var d=domDims(t,dx0),tcx=edge+dx0*d.w/2,dx=sign*dx0;
+prevH=rowH(chunk);
+chunk.forEach(function(t,k){
+var d=domDims(t,dx0),tcx=-174+58*slots[seg][k],dx=sign*dx0;
 pos.push({cx:sign*tcx,cy:sign*y,w:d.w,h:d.h,dx:dx,dy:0,flip:((dx<0)!==(sign<0))});
-edge+=dx0*(d.w-2);prevH=d.h;
 });
 }
 }
@@ -1364,9 +1357,9 @@ var pos=new Array(board.length);
 var mid=(firstIdx!=null&&board[firstIdx])?firstIdx:Math.floor(board.length/2);
 var md=domDims(board[mid],1);
 pos[mid]={cx:0,cy:0,w:md.w,h:md.h,dx:1,dy:0,flip:false};
-var rp=domArm(board.slice(mid+1),1,md.w/2);
+var rp=domArm(board.slice(mid+1),1);
 rp.forEach(function(p,k){pos[mid+1+k]=p});
-var lp=domArm(board.slice(0,mid).reverse(),-1,md.w/2);
+var lp=domArm(board.slice(0,mid).reverse(),-1);
 lp.forEach(function(p,k){pos[mid-1-k]=p});
 return pos;
 }
@@ -1383,7 +1376,9 @@ if(!board.length){b.innerHTML='<div style="text-align:center;padding-top:40%">Or
 else{
 var pos=domLayout(board,r.firstIdx);
 var fit=Math.min((BW-16)/408,0.88);
-var ox=BW/2,oy=BH/2;
+var minY=1e9,maxY=-1e9;
+pos.forEach(function(p){minY=Math.min(minY,p.cy-p.h/2);maxY=Math.max(maxY,p.cy+p.h/2)});
+var ox=BW/2,oy=BH/2-(minY+maxY)/2*fit;
 board.forEach(function(t,idx){
 var p=pos[idx],el=document.createElement('div');
 el.style.cssText='position:absolute;left:'+(ox+p.cx*fit-p.w*fit/2)+'px;top:'+(oy+p.cy*fit-p.h*fit/2)+'px;width:'+(p.w*fit)+'px;height:'+(p.h*fit)+'px;background:#f3e9d2;border:2px solid #333;border-radius:5px;display:flex;flex-direction:'+(p.w>=p.h?'row':'column')+';overflow:hidden;cursor:pointer;box-sizing:border-box';
@@ -1751,7 +1746,7 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-}var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+  }var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
 for(var i=0;i<24;i++)b.push({owner:0,count:0});
