@@ -848,7 +848,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 }
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
-  }var payStyle=document.createElement('style');
+               }var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1909,7 +1909,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&r.stat
 document.getElementById('durakDoneBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 }
-  </script><script>
+</script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2006,7 +2006,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-  </script>var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+</script>var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
 for(var i=0;i<24;i++)b.push({owner:0,count:0});
@@ -2125,6 +2125,44 @@ bEl.appendChild(cell);
 })(i);
 }
 }
+</script>
+<script>
+function geriBasildi(){
+var pages=document.querySelectorAll('[id$="Page"]');
+for(var i=0;i<pages.length;i++){
+var p=pages[i];
+if(getComputedStyle(p).display==='none')continue;
+var btns=p.querySelectorAll('button,div,span');
+for(var j=0;j<btns.length;j++){
+var t=(btns[j].textContent||'').trim();
+if(t==='✕'||t==='×'||t==='X'){btns[j].click();return}
+}
+p.style.display='none';
+return;
+}
+try{go('home',document.querySelector('.nav button'))}catch(e){}
+}
+function geriTut(){
+try{history.pushState({geri:1},'',location.href)}catch(e){}
+try{history.pushState({geri:2},'',location.href)}catch(e){}
+}
+geriTut();
+window.addEventListener('popstate',function(){
+geriTut();
+geriBasildi();
+});
+try{
+var tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){
+tg.ready();
+if(tg.BackButton){
+tg.BackButton.show();
+tg.BackButton.onClick(geriBasildi);
+setInterval(function(){try{tg.BackButton.show()}catch(e){}},1000);
+}
+if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();
+}
+}catch(e){}
 </script>
 </body>
 </html>
