@@ -848,7 +848,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 }
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
-    }var payStyle=document.createElement('style');
+}var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1131,7 +1131,7 @@ return {cancel:cleanup};
 }
 function qJoinFlex(qName,roomName,makeRoom,joinFn,uiPrefix){
 if(window['_qCancel_'+roomName])try{window['_qCancel_'+roomName]()}catch(e){}
-var searching=true,started=false,left=30,baslatShown=false,iv=null,ct=null,searchStart=Date.now(),isLeader=false;
+var searching=true,started=false,left=30,baslatShown=false,iv=null,ct=null,searchStart=Date.now(),isLeader=false,lastLeader=null,lastBaslatTxt='';
 if(!db)return;
 var hb=qHeartbeat(qName);
 var roomsRef=db.ref('rooms_'+roomName);
@@ -1139,11 +1139,18 @@ function boxEl(){return uiPrefix?document.getElementById(uiPrefix+'BaslatBox'):n
 function timerEl(){return uiPrefix?document.getElementById(uiPrefix+'BaslatTimer'):null}
 function baslatUI(){
 var b=boxEl();if(!b)return;
-b.style.display='block';
+if(b.style.display!=='block')b.style.display='block';
+if(lastLeader!==isLeader){
+lastLeader=isLeader;
 var btn=b.querySelector('button');
 if(btn)btn.style.display=isLeader?'':'none';
+}
+var txt=isLeader?('⏰ '+left):('⏳ İlk oyunçu başladacaq... ⏰ '+left);
+if(lastBaslatTxt!==txt){
+lastBaslatTxt=txt;
 var te=timerEl();
-if(te)te.textContent=isLeader?('⏰ '+left):('⏳ İlk oyunçu başladacaq... ⏰ '+left);
+if(te)te.textContent=txt;
+}
 }
 function cleanup(){
 searching=false;
@@ -1608,7 +1615,7 @@ if(r.status==='finished'&&r.winner==='draw'){ab.textContent='Heç-heçə';ab.onc
 else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-    }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+                 }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -2137,9 +2144,10 @@ try{go('home',document.querySelector('.nav button'))}catch(e){}
 }
 function geriTut(){
 try{history.pushState({geri:1},'',location.href)}catch(e){}
-try{history.pushState({geri:2},'',location.href)}catch(e){}
 }
 geriTut();
+document.addEventListener('touchstart',geriTut,{passive:true});
+document.addEventListener('click',geriTut);
 window.addEventListener('popstate',function(){
 geriTut();
 geriBasildi();
