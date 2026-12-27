@@ -1615,7 +1615,7 @@ if(r.status==='finished'&&r.winner==='draw'){ab.textContent='Heç-heçə';ab.onc
 else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-                                                                                                                }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+  }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -2125,53 +2125,6 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-</script>
-<script>
-function geriBasildi(){
-var ids=['dominoPage','zarPage','durakPage','saskiPage','nerdPage'];
-for(var i=0;i<ids.length;i++){
-var p=document.getElementById(ids[i]);
-if(!p||getComputedStyle(p).display==='none')continue;
-var btns=p.querySelectorAll('button,div,span');
-for(var j=0;j<btns.length;j++){
-var t=(btns[j].textContent||'').trim();
-if(t==='✕'||t==='×'||t==='X'){btns[j].click();break}
-}
-p.style.display='none';
-try{
-if(typeof currentFolder!=='undefined'&&currentFolder&&typeof openFolder==='function')openFolder(currentFolder);
-else{
-var f=document.getElementById('folderPage');
-if(f)f.style.display='flex';
-}
-}catch(e){}
-return;
-}
-var nav=document.querySelector('.nav button');
-if(nav)nav.click();
-}
-function geriTut(){
-try{history.pushState({geri:1},'',location.href)}catch(e){}
-}
-geriTut();
-document.addEventListener('touchstart',geriTut,{passive:true});
-document.addEventListener('click',geriTut);
-window.addEventListener('popstate',function(){
-geriTut();
-geriBasildi();
-});
-try{
-var tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){
-tg.ready();
-if(tg.BackButton){
-tg.BackButton.show();
-tg.BackButton.onClick(geriBasildi);
-setInterval(function(){try{tg.BackButton.show()}catch(e){}},1000);
-}
-if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();
-}
-}catch(e){}
 </script>
 </body>
 </html>
