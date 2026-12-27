@@ -1615,7 +1615,93 @@ if(r.status==='finished'&&r.winner==='draw'){ab.textContent='Heç-heçə';ab.onc
 else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-  }<script>
+                                                                                                                }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
+function zarBackToInfo(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
+function zarStartSearch(){
+hideMics();document.getElementById('zarInfoMsg').textContent='';zarRoomId=null;zarOver=false;zarPaid=false;
+document.getElementById('zarInfoBox').style.display='none';document.getElementById('zarSearchBox').style.display='flex';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';
+renderSlots('zar',[{name:myName,photo:myPhoto}],2);
+qJoin('queue_zar','zar',function(opp,oppName,oppPhoto){
+var names={},photos={};names[myId]=myName;names[opp]=oppName;photos[myId]=myPhoto;photos[opp]=oppPhoto||'';
+return {p1:myId,p2:opp,names:names,photos:photos,rolls:{},status:'playing',winner:null,turnStart:Date.now(),tie:0};
+},zarJoin,'zar');
+}
+function zarQuit(){
+if(zarRoomId&&!zarOver&&db){
+zarOver=true;zarPaid=true;
+quitLeft('rooms_zar',zarRoomId,zarBackToInfo);
+}else closeZar();
+}
+function closeZar(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);document.getElementById('zarPage').style.display='none';document.getElementById('zarTimer').style.display='none';zarRoomId=null;zarOver=false;zarPaid=false}
+function zarJoin(rid){
+zarRoomId=rid;showMic('zarMic');
+document.getElementById('zarInfoBox').style.display='none';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='flex';document.getElementById('zarTimer').style.display='block';
+if(!db)return;
+zarRoomRef=db.ref('rooms_zar/'+rid);
+try{db.ref('rooms_zar/'+rid+'/online/'+myId).set(true);db.ref('rooms_zar/'+rid+'/online/'+myId).onDisconnect().remove()}catch(e){}
+zarRoomRef.on('value',function(s){
+var r=s.val();if(!r)return;
+if(r.left&&r.left[myId]&&r.status==='playing'){
+if(!zarPaid){zarPaid=true;zarOver=true;dia-=100;update()}
+zarBackToInfo();return;
+}
+startVoice(rid,activePlayers(r));
+if(r.status==='finished'&&!zarOver){zarOver=true;if(zarTimerInt)clearInterval(zarTimerInt);if(!zarPaid){zarPaid=true;if(r.winner===myId)dia+=100;else if(!(r.left&&r.left[myId]))dia-=100;update()}finishReturn(closeZar,r.winner===myId,100)}
+zarRender(r);
+});
+if(zarTimerInt)clearInterval(zarTimerInt);
+zarTimerInt=startTimer('rooms_zar',rid,function(){return zarOver},function(left,r){
+var el=document.getElementById('zarTimer');
+if(left==-1){
+var opp=r.p1===myId?r.p2:r.p1;
+if(r.rolls&&r.rolls[myId]&&!(r.rolls&&r.rolls[opp])){
+var upd={status:'finished',winner:myId};upd['left/'+opp]=true;
+db.ref('rooms_zar/'+rid).update(upd);
+}
+return;
+}
+el.textContent='⏰ 00:'+String(left).padStart(2,'0');el.className='domTimer'+(left<=10?' low':'');el.style.display='block';
+});
+}
+function zarRoll(){
+if(zarOver||!zarRoomId||!db)return;
+var btn=document.getElementById('zarRollBtn');btn.classList.add('shaking');setTimeout(function(){btn.classList.remove('shaking')},500);
+var d1=1+Math.floor(Math.random()*6),d2=1+Math.floor(Math.random()*6),total=d1+d2;
+db.ref('rooms_zar/'+zarRoomId).once('value',function(s){
+var r=s.val();if(!r||r.status!=='playing')return;
+if(r.rolls&&r.rolls[myId])return;
+var upd={};upd['rolls/'+myId]={dice:[d1,d2],total:total};
+var opp=r.p1===myId?r.p2:r.p1;
+if(r.rolls&&r.rolls[opp]){
+var ot=r.rolls[opp].total;
+if(total>ot){upd.status='finished';upd.winner=myId;upd.tie=0}
+else if(total<ot){upd.status='finished';upd.winner=opp;upd.tie=0}
+else{upd.tie=(r.tie||0)+1;upd.rolls={};upd.turnStart=Date.now()}
+}else upd.turnStart=Date.now();
+db.ref('rooms_zar/'+zarRoomId).update(upd);
+});
+}
+function zarRender(r){
+var opp=r.p1===myId?r.p2:r.p1,c={};
+[r.p1,r.p2].forEach(function(id){c[id]=(r.rolls&&r.rolls[id])?r.rolls[id].total:'-'});
+renderTop('zarTop',r,c,100);
+document.getElementById('zarTurn').textContent=r.status==='finished'?'Oyun bitdi':((r.rolls&&r.rolls[myId])?'Rəqib atır, gözlə...':'Sənin növbən - Zər At');
+var mr=r.rolls?r.rolls[myId]:null,or=r.rolls?r.rolls[opp]:null;
+document.getElementById('zarMyDice').innerHTML=mr?mr.dice.map(function(v){return zarDieHTML(v)}).join(''):'<div style="color:#aaa">Hələ atmadın</div>';
+document.getElementById('zarOppDice').innerHTML=or?or.dice.map(function(v){return zarDieHTML(v)}).join(''):'<div style="color:#aaa">Gözlənilir...</div>';
+document.getElementById('zarMyTotal').textContent=mr?'Cəm: '+mr.total:'-';
+document.getElementById('zarOppTotal').textContent=or?'Cəm: '+or.total:'-';
+var btn=document.getElementById('zarRollBtn');
+if(r.status==='finished'){
+btn.style.display='none';
+if(mr&&or)document.getElementById('zarResult').textContent=mr.total>or.total?'Sən qazandın! +100 💎':'Rəqib qazandı';
+}else{
+btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opacity=btn.disabled?'0.5':'1';
+document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
+}
+}
+</script><script>
 var durakRoomId=null,durakRoomRef=null,durakOver=false,durakTimerInt=null,durakPaid=false;
 function durakMakeDeck(){var d=[];['♠','♥','♦','♣'].forEach(function(s){for(var v=6;v<=14;v++)d.push({s:s,v:v})});d.sort(function(){return Math.random()-.5});return d}
 function durakCanBeat(def,atk,tr){if(def.s===atk.s&&def.v>atk.v)return true;if(def.s===tr&&atk.s!==tr)return true;if(def.s===tr&&atk.s===tr&&def.v>atk.v)return true;return false}
@@ -1823,7 +1909,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&r.stat
 document.getElementById('durakDoneBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 }
-</script><script>
+  </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2042,17 +2128,23 @@ bEl.appendChild(cell);
 </script>
 <script>
 function geriBasildi(){
-var pages=document.querySelectorAll('[id$="Page"]');
-for(var i=0;i<pages.length;i++){
-var p=pages[i],st=getComputedStyle(p);
-if(st.display==='none')continue;
-if(st.position!=='fixed'&&st.position!=='absolute')continue;
+var ids=['dominoPage','zarPage','durakPage','saskiPage','nerdPage'];
+for(var i=0;i<ids.length;i++){
+var p=document.getElementById(ids[i]);
+if(!p||getComputedStyle(p).display==='none')continue;
 var btns=p.querySelectorAll('button,div,span');
 for(var j=0;j<btns.length;j++){
 var t=(btns[j].textContent||'').trim();
-if(t==='✕'||t==='×'||t==='X'){btns[j].click();return}
+if(t==='✕'||t==='×'||t==='X'){btns[j].click();break}
 }
 p.style.display='none';
+try{
+if(typeof currentFolder!=='undefined'&&currentFolder&&typeof openFolder==='function')openFolder(currentFolder);
+else{
+var f=document.getElementById('folderPage');
+if(f)f.style.display='flex';
+}
+}catch(e){}
 return;
 }
 var nav=document.querySelector('.nav button');
