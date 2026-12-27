@@ -1,4 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>EsminCoin</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:#2a1650;color:#fff;font-family:Arial}
+.app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:6px 10px 0;background:radial-gradient(circle at 15% 0%,rgba(168,85,247,.55),transparent 45%),radial-gradient(circle at 90% 25%,rgba(0,198,255,.35),transparent 45%),linear-gradient(180deg,#3b1d6e,#1a0b33)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-shrink:0}
+.logo{font-weight:900;font-size:15px}
+.logo span{color:#f5c518}
+.coinMid,.diaMid{background:linear-gradient(180deg,rgba(168,85,247,.65),rgba(0,0,0,.4));border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px rgba(168,85,247,.55);padding:6px 8px;border-radius:20px;font-weight:900;font-size:14px}
+.coinMid b,.diaMid b{color:#f5c518}
+.usdRight{background:linear-gradient(180deg,rgba(0,198,255,.5),rgba(0,0,0,.4));border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px rgba(0,198,255,.45);padding:6px 8px;border-radius:20px;font-weight:900;font-size:13px}
+.usdRight b{color:#22ff88}
+.lvlBox{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border-radius:14px;padding:8px 10px;margin:6px 0}
+.lvlNum{font-weight:900;font-size:13px;background:#ffd700;color:#000;padding:4px 7px;border-radius:20px}
+.per{color:#22ff88;font-size:10px}
+.barWrap{flex:1;position:relative;height:22px;background:#3a2a5a;border-radius:20px;overflow:hidden}
+.barFill{height:100%;width:0%;background:linear-gradient(90deg,#a8ff78,#00c6ff,#7b2fff);position:relative;overflow:hidden}
+.barFill::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);animation:barShine 1.6s infinite}
+@keyframes barShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.barText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+.page{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+.page.active{display:flex}
+#p-lider{overflow-y:auto}
+#p-qazan.active{overflow:hidden;padding-bottom:8px}
+.dailyBtn{width:100%;padding:7px;border:0;border-radius:10px;background:#f5c518;font-weight:900;font-size:12px;margin-bottom:4px;animation:dailyBlink 1.2s infinite}
+@keyframes dailyBlink{50%{filter:brightness(1.35);box-shadow:0 0 16px rgba(245,197,24,.9)}}
+.hint{text-align:center;font-size:10px;color:#ddd;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);flex:1;min-height:0}
+.cell{background:rgba(123,47,255,.28);border:1px solid rgba(190,140,255,.45);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:46px;font-weight:900;touch-action:none;user-select:none;text-align:center;position:relative;transition:background .25s;color:rgba(255,255,255,.35)}
+.cell small{font-size:9px;color:#f5c518;display:block;width:100%;text-align:center}
+.cell.has{background:rgba(123,47,255,.38);color:#fff}
+.lvlBadge{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#f5c518;color:#000;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:5}
+.cell.dragOver{outline:3px solid #f5c518;outline-offset:-3px}
+.cell.payGlow{background:#7b2fff!important;outline:3px solid #22ff88;outline-offset:-3px}
+.earnPop{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:50;font-weight:900;font-size:15px;color:#22ff88;text-shadow:0 2px 4px #000;pointer-events:none;white-space:nowrap;animation:earnUp 1.1s forwards}
+@keyframes earnUp{to{opacity:0;transform:translate(-50%,-34px)}}
+.ghost{position:fixed;z-index:9999;pointer-events:none;width:60px;height:60px;background:#1a1a1a;border:2px solid #f5c518;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;transform:translate(-50%,-50%)}
+.actions{display:flex;gap:6px;margin:6px 0}
+.actions button{flex:1;padding:10px 2px;border:0;border-radius:12px;font-weight:900;font-size:12px}
+.buy{background:#22c55e;color:#fff}
+.buy.disabled{background:#555;color:#aaa}
+.sell{background:#ef4444;color:#fff;transition:transform .15s,box-shadow .15s}
+.sell.dragOver{transform:scale(.92);box-shadow:inset 0 6px 14px rgba(0,0,0,.55)}
+.petBtn{background:#f5c518;color:#000}
+.card{background:rgba(0,0,0,.35);border-radius:12px;padding:10px;margin:6px 0;text-align:center;font-size:13px}
+.kazanTop{margin:6px auto;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;flex-shrink:0}
+.btn{width:100%;padding:10px;border:0;border-radius:10px;background:#f5c518;font-weight:900;margin-top:8px;font-size:13px}
+.btn.off{background:#555!important;color:#aaa!important}
+.adCount{font-size:16px;font-weight:900;margin:8px 0;color:#f5c518;text-align:center}
+.folderList{display:flex;flex-direction:column;margin-top:6px;flex:1;min-height:0}
+.folder{flex:1;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.45);border:1px solid #444;border-bottom:0;padding:10px 12px;font-weight:900;font-size:15px;cursor:pointer;min-height:0}
+.folder:first-child{border-radius:12px 12px 0 0}
+.folder:last-child{border-bottom:1px solid #444;border-radius:0 0 12px 12px}
+.folder span:last-child{font-size:12px;color:#aaa}
+input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:#000;color:#fff;margin-top:6px;font-size:12px}
+.nav{display:flex;background:#0f0a1e;border-top:1px solid #333;padding:5px 0 6px;flex-shrink:0}
+.nav button{flex:1;background:none;border:0;color:#888;font-size:10px;font-weight:700}
+.nav button span{font-size:18px;display:block}
+.nav button.active{color:#fff}
+.xpPop{position:fixed;z-index:9999;font-weight:900;color:#7CFF00;font-size:18px;pointer-events:none;animation:pop 1s forwards}
+@keyframes pop{to{opacity:0;transform:translate(-50%,-40px)}}
+.modal{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#5b2ee5,#1a0b33);z-index:10000;flex-direction:column;padding:14px 10px 10px}
+.modal.open{display:flex}
+.modalTop{display:flex;justify-content:space-between;align-items:center}
+.modalTop h3{font-size:22px;font-weight:900;text-align:center;flex:1}
+.closeBtn{background:#fff;color:#000;border:0;width:32px;height:32px;border-radius:50%;font-weight:900}
+.unlockedText{text-align:center;font-size:18px;margin:6px 0 12px}
+.petGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;overflow-y:auto;flex:1}
+.petCard{background:#2a7ad1;border-radius:14px;padding:8px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:104px}
+.petCard.locked{background:#1a0b33}
+.petCard.final{background:linear-gradient(180deg,#ff0000,#7b0000)!important;border:2px solid #f5c518}
+.petCard .emoji{font-size:26px}
+.petCard .q{font-size:26px;color:#ff2222;font-weight:900}
+.petCard .lvlTxt{color:#f5c518;font-size:10px;font-weight:900;width:100%;text-align:center}
+.petCard .nameTxt{color:#fff;font-size:9px;width:100%;text-align:center}
+.petCard .priceTxt{color:#22ff88;font-size:10px;font-weight:900;width:100%;text-align:center}
+.leaderTop{display:flex;flex-direction:column;align-items:center;padding:12px 0}
+.leaderTopCircle{width:92px;height:92px;border-radius:50%;border:3px solid #f5c518;background:#1a0b33;display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden}
+.leaderTopCircle img{width:100%;height:100%;object-fit:cover}
+.leaderTopName{font-weight:900;font-size:15px;margin-top:6px}
+.leaderTopDia{font-weight:900;color:#f5c518}
+.leaderList{display:flex;flex-direction:column;gap:6px}
+.leaderRow{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.35);border-radius:12px;padding:8px 10px}
+.leaderRow.me{border:2px solid #f5c518;background:rgba(245,197,24,.15)}
+.leaderRank{font-weight:900;width:28px;text-align:center;color:#f5c518}
+.leaderAvatar{width:44px;height:44px;min-width:44px;border-radius:50%;background:#1a0b33;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
+.leaderAvatar img{width:100%;height:100%;object-fit:cover}
+.leaderName{flex:1;font-weight:900;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leaderDia{font-weight:900;color:#f5c518}
+.leaderMonth{text-align:center;font-size:11px;color:#aaa;margin-bottom:4px}
+.leaderMonth b{color:#f5c518}
+.folderPage{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#5b2ee5,#1a0b33);z-index:10001;flex-direction:column;padding:14px 12px 10px}
+.folderPage.open{display:flex}
+.folderPageTop{display:flex;justify-content:space-between;align-items:center}
+.folderPageTop h3{font-size:20px;font-weight:900;flex:1;text-align:center}
+#folderPageContent{min-height:0}
+.folderCenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.refreshBig{padding:12px 28px;border:0;border-radius:12px;background:#f5c518;font-weight:900;font-size:15px}
+.folderTopLimit{text-align:center;background:rgba(0,0,0,.35);border-radius:10px;padding:10px;margin:8px 0 0}
+.folderTopLimit .l1{font-weight:900;color:#f5c518}
+.adsGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.adCard{background:rgba(0,0,0,.45);border:1px solid #444;border-radius:12px;padding:12px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:110px}
+.adCard .adIcon{font-size:28px}
+.adCard .adTitle{font-size:12px;font-weight:900;word-break:break-all}
+.adCard .adReward{font-size:11px;color:#f5c518;font-weight:900}
+.adCard button{padding:8px;border:0;border-radius:8px;background:#f5c518;font-weight:900;width:100%}
+.gamesGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;align-content:start}
+.gameCard{background:rgba(0,0,0,.45);border:1px solid #444;border-radius:12px;padding:0 0 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;overflow:hidden;cursor:pointer}
+.gameCard .gameTitle{font-size:15px;font-weight:900;margin-top:4px}
+.gameCard button{padding:7px;border:0;border-radius:8px;background:#f5c518;font-weight:900;width:calc(100% - 12px)}
+.loadingBox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,.25);border-top:4px solid #f5c518;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.placeAdBanner{margin-top:8px;background:linear-gradient(90deg,#ffe259,#ffa751,#ff6a00,#f5c518);color:#000;border-radius:14px;padding:14px 10px;font-weight:900;font-size:15px;text-align:center;cursor:pointer;border:2px solid #fff;flex-shrink:0}
+.placeAdBanner small{display:block;font-size:12px}
+.placeAdModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10002;align-items:flex-end;justify-content:center}
+.placeAdModal.open{display:flex}
+.placeAdBox{width:100%;max-width:430px;background:linear-gradient(180deg,#3b1d6e,#1a0b33);border-radius:18px 18px 0 0;padding:16px 14px 18px}
+.placeAdBox h3{text-align:center;font-size:17px}
+.placeAdBox p{text-align:center;font-size:12px;color:#ddd;margin-bottom:10px}
+.sendBtn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:900;margin-top:14px;background:#f5c518}
+.sendBtn.disabled{background:#555!important;color:#aaa!important}
+.sendMsg{text-align:center;font-size:12px;margin-top:8px;color:#ff6b6b;font-weight:700}
+.sendMsg.ok{color:#22ff88}
+</style>
+</head>
+<body><style>
 #dominoPage,#zarPage,#durakPage,#saskiPage,#nerdPage{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0f5132,#063d24);z-index:20000;flex-direction:column;padding:10px}
 #zarPage{background:linear-gradient(180deg,#7b2fff,#1a0b33)}
 #durakPage{background:linear-gradient(180deg,#0b3d2e,#071f18)}
@@ -195,228 +329,6 @@
 <div id="adOverlayTimer" style="font-weight:900;font-size:28px;color:#f5c518">5</div>
 <div style="font-size:12px;color:#aaa">Zəhmət olmasa gözlə</div>
 </div><script>
-function go(id,btn){
-document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
-document.getElementById('p-'+id).classList.add('active');
-document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active')});
-if(btn)btn.classList.add('active');
-}
-function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var firebaseConfig={apiKey:"AIzaSyCKXejN41nBU2Ut_0enYgLvob4f6xY-rXQ",authDomain:"esmincoin.firebaseapp.com",databaseURL:"https://esmincoin-default-rtdb.firebaseio.com",projectId:"esmincoin",appId:"1:480770767777:web:2b0642df0a5ec0558229e0"};
-try{firebase.initializeApp(firebaseConfig)}catch(e){}
-var db=null;
-try{db=firebase.database()}catch(e){}
-var tgU=null;
-try{tgU=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp.initDataUnsafe.user:null}catch(e){}
-var myPhoto=tgU&&tgU.photo_url?tgU.photo_url:'';
-var myTgName=tgU?(tgU.first_name||'')+(tgU.username?' @'+tgU.username:''):'';
-var myId=(tgU&&tgU.id)?('tg'+tgU.id):(lsGet('esmin_uid')||('u'+Math.random().toString(36).slice(2,9)));
-lsSet('esmin_uid',myId);
-var myName=myTgName||('Oyunçu '+myId.slice(1,5));
-var sesliMode=false,micOn=false,micStream=null,voiceRoom=null,voicePCs={},voiceRefs=[],callRefs=[];
-function hideMics(){document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('show');b.style.display='none'})}
-function showMic(id){
-hideMics();
-if(!sesliMode)return;
-var b=document.getElementById(id);
-if(b){b.classList.add('show');b.style.display='block';b.textContent=micOn?'🎤':'🔇';b.classList.toggle('on',micOn)}
-}
-async function ensureMic(){
-if(micStream&&micStream.getAudioTracks()[0]&&micStream.getAudioTracks()[0].readyState==='live')return micStream;
-micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-micStream.getAudioTracks().forEach(function(t){t.enabled=micOn});
-return micStream;
-}
-var callCtx=null,callSrc=null,callProc=null,callBuf=[],callNextT=0,callNextTs={},callHeardUntil=0,callListened={};
-function getCallCtx(){
-if(!callCtx){try{callCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-if(callCtx&&callCtx.state==='suspended')callCtx.resume().catch(function(){});
-return callCtx;
-}
-document.addEventListener('click',function(){getCallCtx()});
-function stopCallSend(){
-if(callProc){try{callProc.disconnect()}catch(e){}callProc=null}
-if(callSrc){try{callSrc.disconnect()}catch(e){}callSrc=null}
-callBuf=[];
-}
-function startCallSend(){
-stopCallSend();
-if(!micOn||!micStream||!voiceRoom||!db)return;
-var ctx=getCallCtx();if(!ctx)return;
-try{
-callSrc=ctx.createMediaStreamSource(micStream);
-callProc=ctx.createScriptProcessor(4096,1,1);
-var gain=ctx.createGain();gain.gain.value=0;
-callSrc.connect(callProc);callProc.connect(gain);gain.connect(ctx.destination);
-callProc.onaudioprocess=function(e){
-if(!micOn||!voiceRoom)return;
-if(Date.now()<callHeardUntil){callBuf=[];return}
-var inp=e.inputBuffer.getChannelData(0);
-for(var i=0;i<inp.length;i++)callBuf.push(inp[i]);
-var need=Math.floor(ctx.sampleRate/10);
-while(callBuf.length>=need){
-var part=callBuf.splice(0,need);
-var step=ctx.sampleRate/16000,outLen=Math.floor(part.length/step);
-var i16=new Int16Array(outLen),max=0;
-for(var j=0;j<outLen;j++){var s=Math.max(-1,Math.min(1,part[Math.floor(j*step)]));if(Math.abs(s)>max)max=Math.abs(s);i16[j]=s<0?s*32768:s*32767}
-if(max<0.008)continue;
-var bytes=new Uint8Array(i16.buffer),bin='';
-for(var k=0;k<bytes.length;k+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(k,k+8192));
-var ref=db.ref('callChunks/'+voiceRoom+'/'+myId).push({d:btoa(bin),r:16000,t:Date.now()});
-setTimeout(function(){try{ref.remove()}catch(e){}},10000);
-}
-};
-}catch(e){}
-}
-function playCallChunk(v,opp){
-var ctx=getCallCtx();if(!ctx||!v||!v.d)return;
-if(Date.now()-(v.t||0)>1500)return;
-try{
-var bin=atob(v.d),bytes=new Uint8Array(bin.length);
-for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-var i16=new Int16Array(bytes.buffer);
-var buf=ctx.createBuffer(1,i16.length,v.r||ctx.sampleRate);
-var ch=buf.getChannelData(0);
-for(var j=0;j<i16.length;j++)ch[j]=i16[j]/32768;
-var src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);
-var now=ctx.currentTime;
-var nextT=callNextTs[opp]||0;
-if(nextT<now+0.03||nextT>now+0.6)nextT=now+0.08;
-src.start(nextT);nextT+=buf.duration;
-callNextTs[opp]=nextT;
-callHeardUntil=Date.now()+Math.max(0,(nextT-now)*1000)+250;
-}catch(e){}
-}
-async function toggleMic(btn){
-try{
-micOn=!micOn;
-await ensureMic();
-micStream.getAudioTracks().forEach(function(t){t.enabled=micOn});
-getCallCtx();
-if(micOn)startCallSend();else stopCallSend();
-document.querySelectorAll('.micBtn').forEach(function(b){b.classList.toggle('on',micOn);b.textContent=micOn?'🎤':'🔇'});
-}catch(e){
-micOn=false;stopCallSend();
-document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.textContent='🔇'});
-alert('Mikrofon icazəsi verilmədi');
-}
-}
-function stopVoice(){
-stopCallSend();
-voiceRefs.forEach(function(r){try{r.off()}catch(e){}});voiceRefs=[];
-callRefs.forEach(function(r){try{r.off()}catch(e){}});callRefs=[];
-callNextT=0;callNextTs={};callHeardUntil=0;callListened={};voiceRoom=null;micOn=false;
-if(micStream)micStream.getAudioTracks().forEach(function(t){t.enabled=false});
-document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.textContent='🔇'});
-}
-async function startVoice(rid,players){
-if(!sesliMode||!db||!rid)return;
-var startT=Date.now()-1000;
-if(voiceRoom!==rid){stopVoice();voiceRoom=rid;micOn=false;callNextT=0;callNextTs={};callListened={};
-try{await ensureMic();micStream.getAudioTracks().forEach(function(t){t.enabled=false})}catch(e){}}
-(players||[]).filter(function(id){return id!==myId}).forEach(function(opp){
-if(callListened[opp])return;
-callListened[opp]=true;
-var ref=db.ref('callChunks/'+rid+'/'+opp);
-ref.on('child_added',function(s){var v=s.val();if(!v||!v.d||v.t<startT)return;playCallChunk(v,opp)});
-callRefs.push(ref);
-});
-}
-var bal=0,dia=0,lvl=1,xp=0,xpNeed=1000,unlocked=[1],adsToday=0,adReady=false,loaded=false,fbLoaded=false,leaders=[],currentFolder=null,offlineCoin=0;
-var folderAds={esmin:[],monetag:[],ads:[],offer:[],youtube:[],games:[{title:'Domino',link:'domino'},{title:'Zər',link:'zar'},{title:'Durak',link:'durak'},{title:'Şaşkı',link:'saski'},{title:'Nərd',link:'nerd'}],sesli:[]};
-var folderConfig={esmin:{limit:100,reward:20},monetag:{limit:20,reward:30},ads:{limit:20,reward:30},offer:{limit:20,reward:30},youtube:{limit:50,reward:15},games:{limit:50,reward:15},sesli:{limit:50,reward:15}};
-var folderCounts={esmin:0,monetag:0,ads:0,offer:0,youtube:0,games:0,sesli:0};
-var emptyTexts={esmin:'Hələlik EsminCoin reklamı yoxdur',monetag:'Hələlik reklam yoxdur',ads:'Hələlik reklam yoxdur',offer:'Hələlik tapşırıq yoxdur',youtube:'Hələlik video yoxdur',games:'Hələlik oyun yoxdur',sesli:'Hələlik səsli oyun yoxdur'};
-var folderNames={esmin:'EsminCoin Reklamı',monetag:'Monetag',ads:'Ads',offer:'Offerwall / Tapşırıq',youtube:'YouTube',games:'Oyunlar',sesli:'Səsli Oyunlar'};
-var folderIcons={esmin:'📢',monetag:'💰',ads:'📺',offer:'🎯',youtube:'▶️',games:'🎮',sesli:'🎤'};
-function fmtCoin(n){
-n=Math.floor(n||0);
-if(n>=1000000000000)return parseFloat((n/1000000000000).toFixed(2))+' Trilyon';
-if(n>=1000000000)return parseFloat((n/1000000000).toFixed(2))+' Milyar';
-if(n>=1000000)return parseFloat((n/1000000).toFixed(2))+' M';
-if(n>=1000)return parseFloat((n/1000).toFixed(2))+' K';
-return ''+n;
-}
-function cleanExpiredEsminAds(){
-var n=Date.now(),b=folderAds.esmin.length;
-folderAds.esmin=folderAds.esmin.filter(function(a){return !a.createdAt||(n-a.createdAt)<86400000});
-if(folderAds.esmin.length!==b)saveEsminAds();
-}
-function loadEsminAds(){try{var s=JSON.parse(lsGet('esmin_user_ads')||'[]');if(Array.isArray(s))folderAds.esmin=s}catch(e){}cleanExpiredEsminAds()}
-function saveEsminAds(){lsSet('esmin_user_ads',JSON.stringify(folderAds.esmin))}
-function loadFolderCounts(){
-var t=new Date().toDateString();
-if(lsGet('folderDate')!=t){
-lsSet('folderDate',t);
-folderCounts={esmin:0,monetag:0,ads:0,offer:0,youtube:0,games:0,sesli:0};
-lsSet('folderCounts',JSON.stringify(folderCounts));
-}else{
-try{var c=JSON.parse(lsGet('folderCounts')||'{}');
-folderCounts={esmin:c.esmin||0,monetag:c.monetag||0,ads:c.ads||0,offer:c.offer||0,youtube:c.youtube||0,games:c.games||0,sesli:c.sesli||0};
-}catch(e){}
-}
-}
-function getCurrentMonthKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)}
-function getNextResetText(){
-var d=new Date(),y=d.getFullYear(),m=d.getMonth()+1;
-var nm=m==12?1:m+1,ny=m==12?y+1:y;
-return '01.'+String(nm).padStart(2,'0')+'.'+ny+' 00:00';
-}
-function checkMonthlyReset(){
-try{
-var k=getCurrentMonthKey(),s=lsGet('esmin_leader_month');
-if(!s)lsSet('esmin_leader_month',k);
-else if(s!==k){lsSet('esmin_leader_month',k);leaders=[];lsDel('esmin_leaders')}
-}catch(e){}
-try{document.getElementById('resetDate').textContent=getNextResetText()}catch(e){}
-}
-function renderLeaders(){
-checkMonthlyReset();
-leaders.sort(function(a,b){return b.dia-a.dia});
-if(!leaders.length){
-document.getElementById('topAvatar').innerHTML='🏆';
-document.getElementById('topName').textContent='Bu ay hələ lider yoxdur';
-document.getElementById('topDia').textContent='0';
-document.getElementById('leaderList').innerHTML='<div style="text-align:center;color:#aaa;padding:16px">Yeni ay başladı • Hər kəs 0-dan başlayır</div>';
-return;
-}
-var t=leaders[0];
-document.getElementById('topAvatar').innerHTML=t.photo?'<img src="'+esc(t.photo)+'">':esc(t.emoji||'🏆');
-document.getElementById('topName').textContent=t.name;
-document.getElementById('topDia').textContent=t.dia.toLocaleString('tr-TR');
-var l=document.getElementById('leaderList');l.innerHTML='';
-leaders.slice(0,50).forEach(function(p,i){
-var d=document.createElement('div');
-d.className='leaderRow'+(p.isMe?' me':'');
-d.innerHTML='<div class="leaderRank">'+(i+1)+'</div><div class="leaderAvatar">'+(p.photo?'<img src="'+esc(p.photo)+'">':esc(p.emoji||'👤'))+'</div><div class="leaderName">'+esc(p.name)+'</div><div class="leaderDia">💎 '+p.dia.toLocaleString('tr-TR')+'</div>';
-l.appendChild(d);
-});
-}
-function addMeToLeaders(){
-try{
-var f=leaders.find(function(l){return l.isMe});
-if(!f)leaders.push({name:myName,dia:dia,emoji:'😎',photo:myPhoto||'',isMe:true});
-else{f.name=myName;f.dia=dia;if(myPhoto)f.photo=myPhoto}
-leaders.sort(function(a,b){return b.dia-a.dia});
-if(db&&fbLoaded)db.ref('leaders/'+myId).set({name:myName,dia:dia,photo:myPhoto||'',time:Date.now()});
-}catch(e){}
-}
-function listenLeaders(){
-try{
-if(!db)return;
-db.ref('leaders').on('value',function(s){
-var v=s.val()||{},arr=[];
-Object.keys(v).forEach(function(id){
-var p=v[id];
-arr.push({name:p.name||'Oyunçu',dia:p.dia||0,photo:p.photo||'',emoji:'😎',isMe:id===myId});
-});
-if(arr.length){leaders=arr;renderLeaders()}
-});
-}catch(e){}
-}<script>
 function go(id,btn){
 document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
 document.getElementById('p-'+id).classList.add('active');
@@ -641,7 +553,7 @@ arr.push({name:p.name||'Oyunçu',dia:p.dia||0,photo:p.photo||'',emoji:'😎',isM
 if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
-   }var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
+}var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
 var levelPets={},petNames={},priceMap={},earnMap={};
@@ -922,7 +834,7 @@ document.body.appendChild(o);
 }else{
 setTimeout(function(){closeFn();openFolder(sesliMode?'sesli':'games')},2500);
 }
-   }var payStyle=document.createElement('style');
+}var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1235,16 +1147,10 @@ payAnimals();
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
-var speakerOff=false;
-try{micOn=false}catch(e){}
 function toggleSpeaker(btn){
 speakerOff=!speakerOff;
 btn.textContent=speakerOff?'🔊✕':'🔊';
-document.querySelectorAll('audio,video').forEach(function(a){a.muted=speakerOff});
 }
-setInterval(function(){
-if(speakerOff)document.querySelectorAll('audio,video').forEach(function(a){a.muted=true});
-},500);
 function gameHead(prefix,icon,title,quitFn,micId){
 return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">'+
 '<button onclick="'+quitFn+'()" style="background:#fff;border:0;width:32px;height:32px;border-radius:50%;font-weight:900;flex:0 0 auto">✕</button>'+
@@ -1252,7 +1158,7 @@ return '<div style="display:flex;justify-content:space-between;align-items:cente
 '<div id="'+prefix+'Status" style="display:none"></div></div>'+
 '<div style="flex:1"></div>'+
 '<button class="micBtn" id="'+micId+'" onclick="toggleMic(this)">🎤✕</button>'+
-'<button id="'+prefix+'Spk" onclick="toggleSpeaker(this)" style="display:none;background:#000;color:#fff;border:3px solid #f5c518;width:52px;height:52px;border-radius:50%;font-size:20px;flex:0 0 auto">🔊</button>'+
+'<button id="'+prefix+'Spk" onclick="toggleSpeaker(this)" style="display:none;background:#000;color:#fff;border:2px solid #f5c518;width:42px;height:42px;border-radius:50%;font-size:18px;flex:0 0 auto;margin-right:6px">🔊</button>'+
 '<div id="'+prefix+'Timer" class="domTimer">⏰ 01:00</div></div>';
 }
 function slotsHTML(prefix,max){
@@ -1575,7 +1481,7 @@ if(r.status==='finished'&&r.winner==='draw'){ab.textContent='Heç-heçə';ab.onc
 else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-                                                                                                                                                                                                           }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+                                                                  }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -1824,7 +1730,8 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&r.stat
 document.getElementById('durakDoneBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 }
-   </script>var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
+   </script><script>
+var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
 [1,3,5,7,8,10,12,14,17,19,21,23].forEach(function(i){b[i]=1});
