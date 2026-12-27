@@ -1123,10 +1123,10 @@ if(left<=0)timeFn(-1,r);
 setInterval(function(){
 [['dom','domGameBox','domMic'],['zar','zarGameBox','zarMic'],['durak','durakGameBox','durakMic'],['saski','saskiGameBox','saskiMic'],['nerd','nerdGameBox','nerdMic']].forEach(function(x){
 var t=document.getElementById(x[0]+'Timer'),g=document.getElementById(x[1]),m=document.getElementById(x[2]),sp=document.getElementById(x[0]+'Spk');
-if(sp&&g){if(sesliMode&&g.style.display==='flex'){sp.classList.add('show');sp.style.display='block'}else{sp.classList.remove('show');sp.style.display='none'}}
+if(sp&&g){if(sesliMode&&g.style.display==='flex'){sp.style.display='block'}else{sp.style.display='none'}}
 if(t&&g)t.style.display=(g.style.display==='flex')?'block':'none';
 if(m&&g){
-if(sesliMode&&g.style.display==='flex'){m.classList.add('show');m.style.display='block';m.textContent=micOn?'🎤':'🔇';m.classList.toggle('on',micOn)}
+if(sesliMode&&g.style.display==='flex'){m.classList.add('show');m.style.display='block';m.textContent=micOn?'🎤':'🎤✕';m.classList.toggle('on',micOn)}
 else{m.classList.remove('show');m.style.display='none'}
 }
 });
@@ -1145,9 +1145,10 @@ document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
 var speakerOff=false;
+try{micOn=false}catch(e){}
 function toggleSpeaker(btn){
 speakerOff=!speakerOff;
-btn.textContent=speakerOff?'🔇':'🔈';
+btn.textContent=speakerOff?'🔊✕':'🔊';
 document.querySelectorAll('audio,video').forEach(function(a){a.muted=speakerOff});
 }
 setInterval(function(){
@@ -1159,8 +1160,8 @@ return '<div style="display:flex;justify-content:space-between;align-items:cente
 '<div style="text-align:left;margin-left:2px"><div style="font-weight:900;font-size:22px;white-space:nowrap">'+icon+' '+title+'</div>'+
 '<div id="'+prefix+'Status" style="display:none"></div></div>'+
 '<div style="flex:1"></div>'+
-'<button class="micBtn" id="'+micId+'" onclick="toggleMic(this)">🎤</button>'+
-'<button class="micBtn" id="'+prefix+'Spk" onclick="toggleSpeaker(this)">🔈</button>'+
+'<button class="micBtn" id="'+micId+'" onclick="toggleMic(this)">🎤✕</button>'+
+'<button id="'+prefix+'Spk" onclick="toggleSpeaker(this)" style="display:none;background:#000;color:#fff;border:3px solid #f5c518;width:52px;height:52px;border-radius:50%;font-size:20px;flex:0 0 auto">🔊</button>'+
 '<div id="'+prefix+'Timer" class="domTimer">⏰ 01:00</div></div>';
 }
 function slotsHTML(prefix,max){
@@ -1732,7 +1733,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&r.stat
 document.getElementById('durakDoneBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 }
-</script>var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
+                              </script>var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
 [1,3,5,7,8,10,12,14,17,19,21,23].forEach(function(i){b[i]=1});
