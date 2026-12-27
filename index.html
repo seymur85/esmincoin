@@ -1131,12 +1131,20 @@ return {cancel:cleanup};
 }
 function qJoinFlex(qName,roomName,makeRoom,joinFn,uiPrefix){
 if(window['_qCancel_'+roomName])try{window['_qCancel_'+roomName]()}catch(e){}
-var searching=true,started=false,left=30,baslatShown=false,iv=null,ct=null,searchStart=Date.now();
+var searching=true,started=false,left=30,baslatShown=false,iv=null,ct=null,searchStart=Date.now(),isLeader=false;
 if(!db)return;
 var hb=qHeartbeat(qName);
 var roomsRef=db.ref('rooms_'+roomName);
 function boxEl(){return uiPrefix?document.getElementById(uiPrefix+'BaslatBox'):null}
 function timerEl(){return uiPrefix?document.getElementById(uiPrefix+'BaslatTimer'):null}
+function baslatUI(){
+var b=boxEl();if(!b)return;
+b.style.display='block';
+var btn=b.querySelector('button');
+if(btn)btn.style.display=isLeader?'':'none';
+var te=timerEl();
+if(te)te.textContent=isLeader?('⏰ '+left):('⏳ İlk oyunçu başladacaq... ⏰ '+left);
+}
 function cleanup(){
 searching=false;
 if(iv)clearInterval(iv);
@@ -1152,7 +1160,9 @@ if(started)return;started=true;
 db.ref(qName).once('value',function(s){
 var q=s.val()||{};
 qCleanStale(qName,q);
-var o=queueList(q).filter(function(p){return p.id!==myId}).slice(0,3).map(function(p){return p.id});
+var list=queueList(q);
+if(!list.length||list[0].id!==myId){started=false;return}
+var o=list.filter(function(p){return p.id!==myId}).slice(0,3).map(function(p){return p.id});
 if(!o.length){started=false;return}
 o.forEach(function(id){try{db.ref(qName+'/'+id).remove()}catch(e){}});
 try{db.ref(qName+'/'+myId).remove()}catch(e){}
@@ -1161,29 +1171,31 @@ try{db.ref('rooms_'+roomName+'/'+rid).set(makeRoom(o,q))}catch(e){}
 cleanup();joinFn(rid);
 });
 }
-window['_baslat_'+roomName]=doStart;
+window['_baslat_'+roomName]=function(){if(isLeader)doStart()};
 iv=setInterval(function(){
 if(!searching||started)return;
 try{
 db.ref(qName).once('value',function(s){
 var q=s.val()||{};
 qCleanStale(qName,q);
-if(uiPrefix)renderSlots(uiPrefix,queueList(q),4);
-var o=queueList(q).filter(function(p){return p.id!==myId});
+var list=queueList(q);
+if(uiPrefix)renderSlots(uiPrefix,list,4);
+isLeader=list.length>0&&list[0].id===myId;
+var o=list.filter(function(p){return p.id!==myId});
 if(o.length>=1&&!baslatShown){
 baslatShown=true;
-var b=boxEl();if(b)b.style.display='block';
 left=30;
-var te=timerEl();if(te)te.textContent='⏰ '+left;
+baslatUI();
 if(ct)clearInterval(ct);
 ct=setInterval(function(){
 if(started)return;
 left--;
-var t2=timerEl();if(t2)t2.textContent='⏰ '+left;
-if(left<=0){clearInterval(ct);doStart()}
+baslatUI();
+if(left<=0){clearInterval(ct);if(isLeader)doStart()}
 },1000);
 }
-if(o.length>=3)doStart();
+if(baslatShown)baslatUI();
+if(o.length>=3&&isLeader)doStart();
 });
 }catch(e){}
 },1000);
@@ -1364,7 +1376,7 @@ all.sort(function(){return Math.random()-.5});
 var players=activePlayers(r),hands={};
 (r.players||[r.p1,r.p2]).forEach(function(id){hands[id]=[]});
 players.forEach(function(id,idx){hands[id]=all.slice(idx*7,idx*7+7)});
-db.ref('rooms_dom/'+domRoomId).update({hands:hands,bazar:all.slice(players.length*7),board:[],left:null,right:null,firstIdx:0,turn:players[0],status:'playing',winner:null,turnStart:Date.now()});
+db.ref('rooms_dom/'+domRoomId).update({hands:hands,bazar:all.slice(players.length*7),board:[],left:null,right:null,firstIdx:0,turn:players[Math.floor(Math.random()*players.length)],status:'playing',winner:null,turnStart:Date.now()});
 }
 function openDomino(){hideMics();document.getElementById('dominoPage').style.display='flex';document.getElementById('domInfoBox').style.display='flex';document.getElementById('domSearchBox').style.display='none';document.getElementById('domGameBox').style.display='none';document.getElementById('domTimer').style.display='none';document.getElementById('domInfoMsg').textContent=''}
 function domBackToInfo(){stopVoice();if(window['_qCancel_dom'])try{window['_qCancel_dom']()}catch(e){}if(domRoomRef)try{domRoomRef.off('value')}catch(e){}if(domTimerInt)clearInterval(domTimerInt);if(domDrawTimer)clearTimeout(domDrawTimer);domDrawTimer=null;var b=document.getElementById('domBaslatBox');if(b)b.style.display='none';domRoomId=null;domOver=false;domPaid=false;domSelSide=null;document.getElementById('domInfoBox').style.display='flex';document.getElementById('domSearchBox').style.display='none';document.getElementById('domGameBox').style.display='none';document.getElementById('domTimer').style.display='none'}
@@ -1379,7 +1391,7 @@ var all=[];for(var a=0;a<=6;a++)for(var b=a;b<=6;b++)all.push([a,b]);
 all.sort(function(){return Math.random()-.5});
 var players=[myId].concat(opps),names={},photos={},hands={};
 players.forEach(function(id,idx){names[id]=id===myId?myName:(q[id]?q[id].name||'Rəqib':'Rəqib');photos[id]=id===myId?myPhoto:(q[id]?q[id].photo||'':'');hands[id]=all.slice(idx*7,idx*7+7)});
-return {p1:myId,p2:opps[0]||myId,players:players,names:names,photos:photos,hands:hands,bazar:all.slice(players.length*7),board:[],left:null,right:null,firstIdx:0,turn:myId,status:'playing',winner:null,turnStart:Date.now()};
+return {p1:myId,p2:opps[0]||myId,players:players,names:names,photos:photos,hands:hands,bazar:all.slice(players.length*7),board:[],left:null,right:null,firstIdx:0,turn:players[Math.floor(Math.random()*players.length)],status:'playing',winner:null,turnStart:Date.now()};
 },domJoin,'dom');
 }
 function domQuit(){
@@ -1596,7 +1608,7 @@ if(r.status==='finished'&&r.winner==='draw'){ab.textContent='Heç-heçə';ab.onc
 else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBackToInfo;ab.style.background='#f5c518';ab.style.color='#000';ab.style.opacity='1'}
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
-  }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
+    }var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
 function zarStartSearch(){
@@ -1741,7 +1753,9 @@ var bb=document.getElementById('durakBaslatBox');if(bb)bb.style.display='none';
 qJoinFlex('queue_durak','durak',function(opps,q){
 var deck=durakMakeDeck(),tc=deck[deck.length-1],players=[myId].concat(opps),names={},photos={},hands={};
 players.forEach(function(id,idx){names[id]=id===myId?myName:(q[id]?q[id].name||'Rəqib':'Rəqib');photos[id]=id===myId?myPhoto:(q[id]?q[id].photo||'':'');hands[id]=deck.slice(idx*6,idx*6+6)});
-return {p1:myId,p2:opps[0]||myId,players:players,names:names,photos:photos,hands:hands,deck:deck.slice(players.length*6,deck.length-1),trump:tc.s,trumpCard:tc,table:[],attacker:myId,defender:opps[0]||myId,status:'playing',winner:null,turnStart:Date.now(),phase:'play'};
+var first=players[Math.floor(Math.random()*players.length)];
+var second=players[(players.indexOf(first)+1)%players.length];
+return {p1:myId,p2:opps[0]||myId,players:players,names:names,photos:photos,hands:hands,deck:deck.slice(players.length*6,deck.length-1),trump:tc.s,trumpCard:tc,table:[],attacker:first,defender:second,status:'playing',winner:null,turnStart:Date.now(),phase:'play'};
 },durakJoin,'durak');
 }
 function durakQuit(){
@@ -1888,7 +1902,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&r.stat
 document.getElementById('durakDoneBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
 }
-  </script><script>
+    </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -1905,7 +1919,7 @@ document.getElementById('saskiInfoBox').style.display='none';document.getElement
 renderSlots('saski',[{name:myName,photo:myPhoto}],2);
 qJoin('queue_saski','saski',function(opp,oppName,oppPhoto){
 var names={},photos={};names[myId]=myName;names[opp]=oppName;photos[myId]=myPhoto;photos[opp]=oppPhoto||'';
-return {p1:myId,p2:opp,names:names,photos:photos,board:saskiStartBoard(),turn:myId,status:'playing',winner:null,turnStart:Date.now()};
+return {p1:myId,p2:opp,names:names,photos:photos,board:saskiStartBoard(),turn:Math.random()<0.5?myId:opp,status:'playing',winner:null,turnStart:Date.now()};
 },saskiJoin,'saski');
 }
 function saskiQuit(){
@@ -1984,7 +1998,8 @@ cell.onclick=function(){saskiClick(idx)};
 bEl.appendChild(cell);
 })(i);
 }
-}var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
+}
+    </script>var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
 for(var i=0;i<24;i++)b.push({owner:0,count:0});
@@ -2003,7 +2018,7 @@ document.getElementById('nerdInfoBox').style.display='none';document.getElementB
 renderSlots('nerd',[{name:myName,photo:myPhoto}],2);
 qJoin('queue_nerd','nerd',function(opp,oppName,oppPhoto){
 var names={},photos={};names[myId]=myName;names[opp]=oppName;photos[myId]=myPhoto;photos[opp]=oppPhoto||'';
-return {p1:myId,p2:opp,names:names,photos:photos,board:nerdStartBoard(),turn:myId,dice:[],status:'playing',winner:null,turnStart:Date.now()};
+return {p1:myId,p2:opp,names:names,photos:photos,board:nerdStartBoard(),turn:Math.random()<0.5?myId:opp,dice:[],status:'playing',winner:null,turnStart:Date.now()};
 },nerdJoin,'nerd');
 }
 function nerdQuit(){
@@ -2103,6 +2118,44 @@ bEl.appendChild(cell);
 })(i);
 }
 }
+</script>
+<script>
+function geriBasildi(){
+var pages=document.querySelectorAll('[id$="Page"]');
+for(var i=0;i<pages.length;i++){
+var p=pages[i];
+if(getComputedStyle(p).display==='none')continue;
+var btns=p.querySelectorAll('button,div,span');
+for(var j=0;j<btns.length;j++){
+var t=(btns[j].textContent||'').trim();
+if(t==='✕'||t==='×'||t==='X'){btns[j].click();return}
+}
+p.style.display='none';
+return;
+}
+try{go('home',document.querySelector('.nav button'))}catch(e){}
+}
+function geriTut(){
+try{history.pushState({geri:1},'',location.href)}catch(e){}
+try{history.pushState({geri:2},'',location.href)}catch(e){}
+}
+geriTut();
+window.addEventListener('popstate',function(){
+geriTut();
+geriBasildi();
+});
+try{
+var tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){
+tg.ready();
+if(tg.BackButton){
+tg.BackButton.show();
+tg.BackButton.onClick(geriBasildi);
+setInterval(function(){try{tg.BackButton.show()}catch(e){}},1000);
+}
+if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();
+}
+}catch(e){}
 </script>
 </body>
 </html>
