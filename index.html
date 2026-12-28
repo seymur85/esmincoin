@@ -872,14 +872,7 @@ payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
 '@keyframes smokeUp{0%{transform:translateY(8px);opacity:0}20%{opacity:1}100%{transform:translateY(-34px);opacity:0}}'+
-'[id$="Mic"],[id$="Spk"]{align-items:center!important;justify-content:center!important;line-height:1!important;font-size:36px!important;overflow:hidden!important;border-radius:50%!important;padding:0!important}'+
-'#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
-'#durakTop{flex:0 0 auto!important}'+
-'#durakTable{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;align-content:flex-start!important}'+
-'#durakGameBox>div:has(>#durakBazar){position:absolute!important;right:8px!important;bottom:196px!important;z-index:5!important}'+
-'#durakTurn{flex:0 0 auto!important}'+
-'#durakHand{flex:0 0 auto!important;overflow-y:hidden!important}'+
-'#durakGameBox>div:has(>#durakPasBtn){flex:0 0 auto!important;padding-bottom:8px!important}';
+'[id$="Mic"],[id$="Spk"]{align-items:center!important;justify-content:center!important;line-height:1!important;font-size:36px!important;overflow:hidden!important;border-radius:50%!important;padding:0!important}';
 document.head.appendChild(payStyle);
 var dragCell=null,ghost=null,isDragging=false;
 for(var ci=0;ci<16;ci++){
@@ -1332,7 +1325,7 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-            </script><script>
+             </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1797,7 +1790,7 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-            </script><script>
+             </script><script>
 var domRoomId=null,domRoomRef=null,domOver=false,domTimerInt=null,domPaid=false,domSelSide=null,domLast=null,domDrawSent=false,domDrawTimer=null;
 function domNextPlayer(r,cur){return nextActive(r,cur)}
 function domBlocked(r,board,l,rr,bazar,hands){
@@ -2064,7 +2057,7 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-            </script><script>
+    </script><script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);var b=document.getElementById('zarBaslatBox');if(b)b.style.display='none';zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
@@ -2155,7 +2148,17 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-                                                                                                                                                                                                                                                                                                 </script><script>
+            </script><script>
+var durakStyle=document.createElement('style');
+durakStyle.textContent=
+'#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
+'#durakTop{flex:0 0 auto!important}'+
+'#durakTable{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;align-content:flex-start!important}'+
+'#durakGameBox>div:has(>#durakBazar){position:absolute!important;right:8px!important;bottom:196px!important;z-index:5!important}'+
+'#durakTurn{flex:0 0 auto!important}'+
+'#durakHand{flex:0 0 auto!important;overflow-y:hidden!important}'+
+'#durakGameBox>div:has(>#durakPasBtn){flex:0 0 auto!important;padding-bottom:8px!important}';
+document.head.appendChild(durakStyle);
 var durakRoomId=null,durakRoomRef=null,durakOver=false,durakTimerInt=null,durakPaid=false;
 function durakMakeDeck(){var d=[];['♠','♥','♦','♣'].forEach(function(s){for(var v=6;v<=14;v++)d.push({s:s,v:v})});d.sort(function(){return Math.random()-.5});return d}
 function durakCanBeat(def,atk,tr){if(def.s===atk.s&&def.v>atk.v)return true;if(def.s===tr&&atk.s!==tr)return true;if(def.s===tr&&atk.s===tr&&def.v>atk.v)return true;return false}
@@ -2404,7 +2407,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-            </script><script>
+                                              </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2505,7 +2508,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-            </script><script>
+                                              </script><script>
 var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
