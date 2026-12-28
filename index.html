@@ -130,9 +130,7 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 .sendBtn.disabled{background:#555!important;color:#aaa!important}
 .sendMsg{text-align:center;font-size:12px;margin-top:8px;color:#ff6b6b;font-weight:700}
 .sendMsg.ok{color:#22ff88}
-</style>
-</head>
-<body><style>
+.mic3{display:inline-block;width:1em;height:1em;vertical-align:-.12em;background:url("data:image/svg+xml,[STRIPPED]<style>
 #dominoPage,#zarPage,#durakPage,#saskiPage,#nerdPage{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0f5132,#063d24);z-index:20000;flex-direction:column;padding:10px}
 #zarPage{background:linear-gradient(180deg,#7b2fff,#1a0b33)}
 #durakPage{background:linear-gradient(180deg,#0b3d2e,#071f18)}
@@ -1410,7 +1408,7 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-</script><script>
+          </script><script>
 var domRoomId=null,domRoomRef=null,domOver=false,domTimerInt=null,domPaid=false,domSelSide=null,domLast=null,domDrawSent=false,domDrawTimer=null;
 function domNextPlayer(r,cur){return nextActive(r,cur)}
 function domBlocked(r,board,l,rr,bazar,hands){
@@ -1677,7 +1675,7 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-          </script><script>
+                                       </script><script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);var b=document.getElementById('zarBaslatBox');if(b)b.style.display='none';zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
@@ -1768,13 +1766,20 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-   </script><script>
+                                       </script><script>
 var durakRoomId=null,durakRoomRef=null,durakOver=false,durakTimerInt=null,durakPaid=false;
 function durakMakeDeck(){var d=[];['♠','♥','♦','♣'].forEach(function(s){for(var v=6;v<=14;v++)d.push({s:s,v:v})});d.sort(function(){return Math.random()-.5});return d}
 function durakCanBeat(def,atk,tr){if(def.s===atk.s&&def.v>atk.v)return true;if(def.s===tr&&atk.s!==tr)return true;if(def.s===tr&&atk.s===tr&&def.v>atk.v)return true;return false}
 function durakNextPlayer(r,cur){return nextActive(r,cur)}
 function durakCanPlay(r,card){
 var t=r.table||[];
+if(r.taking){
+if(myId===r.defender)return false;
+if(r.doneBy&&r.doneBy[myId])return false;
+if(t.length>=7)return false;
+var ranks2=[];t.forEach(function(p){ranks2.push(p.attack.v);if(p.defend)ranks2.push(p.defend.v)});
+return ranks2.indexOf(card.v)>=0;
+}
 if(myId===r.attacker){
 if(t.length>=7)return false;if(t.length===0)return true;
 if(t.some(function(p){return !p.defend}))return false;
@@ -1810,7 +1815,7 @@ if(dl===0){var ps=activePlayers(r);for(var i=0;i<ps.length;i++){if((r.hands[ps[i
 return false;
 }
 function durakSave(r){
-var upd={table:r.table||[],deck:r.deck||[],trumpCard:r.trumpCard||null,attacker:r.attacker,defender:r.defender,phase:'play',turnStart:Date.now()};
+var upd={table:r.table||[],deck:r.deck||[],trumpCard:r.trumpCard||null,attacker:r.attacker,defender:r.defender,taking:r.taking||false,doneBy:r.doneBy||null,phase:'play',turnStart:Date.now()};
 var ps=r.players||[r.p1,r.p2];
 ps.forEach(function(pid){upd['hands/'+pid]=r.hands[pid]||[]});
 if(durakCheckWin(r)){upd.status='finished';upd.winner=r.winner}
@@ -1829,7 +1834,7 @@ var deck=durakMakeDeck(),tc=deck[deck.length-1],players=[myId].concat(opps),name
 players.forEach(function(id,idx){names[id]=id===myId?myName:(q[id]?q[id].name||'Rəqib':'Rəqib');photos[id]=id===myId?myPhoto:(q[id]?q[id].photo||'':'');hands[id]=deck.slice(idx*6,idx*6+6)});
 var first=players[Math.floor(Math.random()*players.length)];
 var second=players[(players.indexOf(first)+1)%players.length];
-return {p1:myId,p2:opps[0]||myId,players:players,names:names,photos:photos,hands:hands,deck:deck.slice(players.length*6,deck.length-1),trump:tc.s,trumpCard:tc,table:[],attacker:first,defender:second,status:'playing',winner:null,turnStart:Date.now(),phase:'play'};
+return {p1:myId,p2:opps[0]||myId,players:players,names:names,photos:photos,hands:hands,deck:deck.slice(players.length*6,deck.length-1),trump:tc.s,trumpCard:tc,table:[],attacker:first,defender:second,taking:false,doneBy:null,status:'playing',winner:null,turnStart:Date.now(),phase:'play'};
 },durakJoin,'durak');
 }
 function durakQuit(){
@@ -1859,7 +1864,7 @@ if(act1.length===1&&act1[0]===myId){db.ref('rooms_durak/'+rid).update({status:'f
 if(r.status==='playing'&&r.left&&(r.left[r.attacker]||r.left[r.defender])){
 var act=activePlayers(r);
 if(act.length>1&&myId===act[0]){
-r.table=[];
+r.table=[];r.taking=false;r.doneBy=null;
 durakRefill(r);
 if(r.left[r.attacker])r.attacker=r.left[r.defender]?nextActive(r,r.defender):r.defender;
 if(r.left[r.defender]||r.defender===r.attacker)r.defender=nextActive(r,r.attacker);
@@ -1875,7 +1880,11 @@ durakTimerInt=startTimer('rooms_durak',rid,function(){return durakOver},function
 var el=document.getElementById('durakTimer');
 if(left==-1){
 var table=r.table||[];
-var actor=table.some(function(p){return !p.defend})?r.defender:r.attacker;
+var actor;
+if(r.taking){
+var pend=activePlayers(r).filter(function(pid){return pid!==r.defender&&(r.hands[pid]||[]).length>0&&!(r.doneBy&&r.doneBy[pid])});
+actor=pend[0]||r.attacker;
+}else actor=table.some(function(p){return !p.defend})?r.defender:r.attacker;
 if(actor!==myId){
 var upd={};upd['left/'+actor]=true;
 var act=activePlayers(r).filter(function(id){return id!==actor});
@@ -1894,9 +1903,20 @@ db.ref('rooms_durak/'+durakRoomId).once('value',function(s){
 var r=s.val();if(!r||r.status!=='playing')return;
 var hand=r.hands[myId]||[],card=hand[i];if(!card)return;
 var table=r.table||[];
+if(r.taking){
+if(myId===r.defender)return;
+if(r.doneBy&&r.doneBy[myId])return;
+if(table.length>=7)return;
+var ranks=[];table.forEach(function(p){ranks.push(p.attack.v);if(p.defend)ranks.push(p.defend.v)});
+if(ranks.indexOf(card.v)<0)return;
+hand.splice(i,1);table.push({attack:card,defend:null});
+var upd0={table:table,turnStart:Date.now()};upd0['hands/'+myId]=hand;
+db.ref('rooms_durak/'+durakRoomId).update(upd0);
+return;
+}
 if(myId===r.attacker){
 if(table.length>=7)return;
-if(table.length>0){var ranks=[];table.forEach(function(p){ranks.push(p.attack.v);if(p.defend)ranks.push(p.defend.v)});if(ranks.indexOf(card.v)<0)return}
+if(table.length>0){var ranks3=[];table.forEach(function(p){ranks3.push(p.attack.v);if(p.defend)ranks3.push(p.defend.v)});if(ranks3.indexOf(card.v)<0)return}
 if(table.some(function(p){return !p.defend}))return;
 hand.splice(i,1);table.push({attack:card,defend:null});
 var upd={table:table,turnStart:Date.now()};upd['hands/'+myId]=hand;
@@ -1914,21 +1934,36 @@ function durakTake(){
 if(durakOver||!durakRoomId||!db)return;
 db.ref('rooms_durak/'+durakRoomId).once('value',function(s){
 var r=s.val();if(!r||r.status!=='playing'||myId!==r.defender)return;
-var table=r.table||[];if(!table.length)return;
-var hand=r.hands[myId]||[];
-table.forEach(function(p){hand.push(p.attack);if(p.defend)hand.push(p.defend)});
-r.hands[myId]=hand;r.table=[];
-durakRefill(r);
-r.attacker=durakNextPlayer(r,r.defender);
-r.defender=durakNextPlayer(r,r.attacker);
-durakSave(r);
+var table=r.table||[];if(!table.length||r.taking)return;
+db.ref('rooms_durak/'+durakRoomId).update({taking:true,doneBy:null,turnStart:Date.now()});
 });
 }
 function durakDone(){
 if(durakOver||!durakRoomId||!db)return;
 db.ref('rooms_durak/'+durakRoomId).once('value',function(s){
-var r=s.val();if(!r||r.status!=='playing'||myId!==r.attacker)return;
-var table=r.table||[];if(!table.length||table.some(function(p){return !p.defend}))return;
+var r=s.val();if(!r||r.status!=='playing')return;
+var table=r.table||[];
+if(r.taking){
+if(myId===r.defender)return;
+var done=r.doneBy||{};done[myId]=true;
+var others=activePlayers(r).filter(function(pid){
+return pid!==r.defender&&(r.hands[pid]||[]).length>0&&!done[pid];
+});
+if(others.length>0){
+db.ref('rooms_durak/'+durakRoomId).update({doneBy:done,turnStart:Date.now()});
+return;
+}
+var hand=r.hands[r.defender]||[];
+table.forEach(function(p){hand.push(p.attack);if(p.defend)hand.push(p.defend)});
+r.hands[r.defender]=hand;r.table=[];r.taking=false;r.doneBy=null;
+durakRefill(r);
+r.attacker=durakNextPlayer(r,r.defender);
+r.defender=durakNextPlayer(r,r.attacker);
+durakSave(r);
+return;
+}
+if(myId!==r.attacker)return;
+if(!table.length||table.some(function(p){return !p.defend}))return;
 r.table=[];
 durakRefill(r);
 r.attacker=r.defender;
@@ -1939,7 +1974,7 @@ durakSave(r);
 function durakPas(){
 if(durakOver||!durakRoomId||!db)return;
 db.ref('rooms_durak/'+durakRoomId).once('value',function(s){
-var r=s.val();if(!r||r.status!=='playing'||myId!==r.attacker)return;
+var r=s.val();if(!r||r.status!=='playing'||myId!==r.attacker||r.taking)return;
 var table=r.table||[];
 if(table.length>0&&table.some(function(p){return !p.defend}))return;
 if(table.length>0){r.table=[];durakRefill(r)}
@@ -1950,7 +1985,7 @@ durakSave(r);
 }
 function durakRender(r){
 var prize=prizeFor(r);renderTop('durakTop',r,handCounts(r),prize);
-document.getElementById('durakTurn').textContent=r.status==='finished'?(r.winner===myId?'Sən qazandın! +'+prize+' 💎':'Uduzdun -100 💎'):(myId===r.attacker?'Sənin növbən - kart at':(myId===r.defender?'Rəqib hücum edir - bağla və ya Al bas':'Gözlə, növbə səndə deyil'));
+document.getElementById('durakTurn').textContent=r.status==='finished'?(r.winner===myId?'Sən qazandın! +'+prize+' 💎':'Uduzdun -100 💎'):(r.taking?(myId===r.defender?'Al dedin - hamı Bitdi basanda kartlar sənə gələcək':(r.doneBy&&r.doneBy[myId]?'Bitdi dedin - o biriləri gözlə':'Kart at və ya Bitdi bas')):(myId===r.attacker?'Sənin növbən - kart at':(myId===r.defender?'Rəqib hücum edir - bağla və ya Al bas':'Gözlə, növbə səndə deyil')));
 var dl=(r.deck||[]).length+(r.trumpCard?1:0);
 document.getElementById('durakDeckNum').textContent=dl;
 var tc=document.getElementById('durakTrumpCard');
@@ -1976,11 +2011,11 @@ var d=document.createElement('div');
 d.className='durakCard'+((c.s==='♥'||c.s==='♦')?' red':'')+(can2?' can':' grey');
 d.innerHTML=durakCardHTML(c);d.onclick=function(){durakPlayCard(i)};h.appendChild(d);
 });
-document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&r.status!=='finished')?'1':'.4';
-document.getElementById('durakDoneBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
-document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&r.status!=='finished')?'1':'.4';
+document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.taking&&r.status!=='finished')?'1':'.4';
+document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
+document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-   </script><script>
+          </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2081,7 +2116,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-                                        </script><script>
+          </script><script>
 var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
