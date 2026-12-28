@@ -583,7 +583,7 @@ if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
 }
-          </script><script>
+            </script><script>
 var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -866,7 +866,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-               </script><script>
+                        </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1012,7 +1012,7 @@ return Object.keys(q||{}).filter(function(id){
 var t=q[id].time||0;
 return t&&now-t<6000;
 }).map(function(id){
-return {id:id,name:q[id].name||'Oyunçu',photo:q[id].photo||'',time:q[id].time||0};
+return {id:id,name:q[id].name||'Oyunçu',photo:q[id].photo||'',time:q[id].joined||q[id].time||0};
 }).sort(function(a,b){return a.time-b.time});
 }
 function qCleanStale(qName,q){
@@ -1025,7 +1025,7 @@ try{db.ref(qName+'/'+id).remove()}catch(e){}
 }
 function qHeartbeat(qName){
 var ref=db.ref(qName+'/'+myId);
-try{ref.set({id:myId,name:myName,photo:myPhoto,device:getDeviceTag(),time:Date.now()});ref.onDisconnect().remove()}catch(e){}
+try{ref.set({id:myId,name:myName,photo:myPhoto,device:getDeviceTag(),joined:Date.now(),time:Date.now()});ref.onDisconnect().remove()}catch(e){}
 return setInterval(function(){
 try{ref.update({time:Date.now()})}catch(e){}
 },2000);
@@ -1196,15 +1196,21 @@ function boxEl(){return uiPrefix?document.getElementById(uiPrefix+'BaslatBox'):n
 function timerEl(){return uiPrefix?document.getElementById(uiPrefix+'BaslatTimer'):null}
 function baslatUI(){
 var b=boxEl();if(!b)return;
-if(!leaderKnown){if(b.style.display!=='none')b.style.display='none';return}
-var state=(isLeader?'1':'0')+(hasOpp?'1':'0')+'_'+left;
+var state=(leaderKnown?'1':'0')+(isLeader?'1':'0')+(hasOpp?'1':'0')+'_'+left;
 if(state===lastBaslatState)return;
 lastBaslatState=state;
-if(b.style.display!=='block')b.style.display='block';
+b.style.display='block';b.style.visibility='visible';b.style.opacity='1';
 var btn=b.querySelector('button');
-if(btn){btn.style.display=isLeader?'':'none';btn.disabled=!hasOpp;btn.style.opacity=hasOpp?'1':'.45'}
+if(btn){
+btn.style.display=(leaderKnown&&isLeader)?'':'none';
+btn.disabled=!hasOpp;
+btn.style.background=hasOpp?'#f5c518':'#555555';
+btn.style.color=hasOpp?'#000000':'#aaaaaa';
+btn.style.opacity='1';btn.style.visibility='visible';
+if(btn.textContent!=='▶ BAŞLAT')btn.textContent='▶ BAŞLAT';
+}
 var te=timerEl();
-if(te){te.style.textAlign='center';te.style.whiteSpace='pre-line';te.textContent=isLeader?('⏰ '+left):('Oyunun başlanmasını gözləyin\n⏰ '+left)}
+if(te){te.style.textAlign='center';te.style.whiteSpace='pre-line';te.textContent=(leaderKnown&&isLeader)?('⏰ '+left):('Oyunun başlanmasını gözləyin\n⏰ '+left)}
 }
 function cleanup(){
 searching=false;
@@ -1325,13 +1331,13 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-   </script><script>
-;document.body.insertAdjacentHTML('beforeend',
+          </script><script>
+document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
 function toggleSpeaker(btn){
 speakerOff=!speakerOff;
-;btn.textContent=speakerOff?'🔊✕':'🔊';
+btn.textContent=speakerOff?'🔊✕':'🔊';
 }
 function gameHead(prefix,icon,title,quitFn,micId){
 return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">'+
@@ -1350,7 +1356,7 @@ return h+'</div>';
 }
 function infoHTML(prefix,icon,title,lines,startFn){
 var h='<div id="'+prefix+'InfoBox" class="infoBox"><div class="infoCard"><div style="font-weight:900;font-size:18px;text-align:center">'+icon+' '+title+' - Canlı Oyun</div>';
-;lines.forEach(function(l){h+='<div>'+l+'</div>'});
+lines.forEach(function(l){h+='<div>'+l+'</div>'});
 h+='<div id="'+prefix+'InfoMsg" style="color:#ffd93d;font-weight:900"></div></div><button id="'+prefix+'StartBtn" class="domStartBtn" onclick="'+startFn+'()">▶ BAŞLA - Pulsuz</button></div>';
 return h;
 }
@@ -1358,11 +1364,11 @@ function searchHTML(prefix,max,backFn,baslatFn){
 var h='<div id="'+prefix+'SearchBox" style="display:none;flex:1;flex-direction:column;align-items:center;text-align:center">'+slotsHTML(prefix,max)+
 '<div class="searchMid"><div class="searching" style="font-size:70px">🔎</div><div style="font-weight:900;font-size:20px">Canlı insan axtarılır...</div>'+
 '<div id="'+prefix+'FoundTxt" style="font-weight:900;color:#22ff88">Toplam: 1 nəfər</div><div class="spinner"></div>';
-if(baslatFn)h+='<div id="'+prefix+'BaslatBox" style="display:block;width:100%;visibility:visible;opacity:1"><div id="'+prefix+'BaslatTimer" class="baslatTimer">⏰ 30</div><button class="baslatBtn" disabled style="background:#555555;color:#aaaaaa;opacity:1;visibility:visible" onclick="'+baslatFn+'()">▶ BAŞLAT</button><div style="font-size:12px;color:#ddd;margin-top:6px">Basmasan 30 saniyə sonra avtomatik başlayır</div></div>';
+if(baslatFn)h+='<div id="'+prefix+'BaslatBox" style="display:block;width:100%"><div id="'+prefix+'BaslatTimer" class="baslatTimer">⏰ 30</div><button class="baslatBtn" disabled onclick="'+baslatFn+'()">▶ BAŞLAT</button><div style="font-size:12px;color:#ddd;margin-top:6px">Basmasan 30 saniyə sonra avtomatik başlayır</div></div>';
 h+='<button onclick="'+backFn+'()" style="padding:10px 24px;border:0;border-radius:10px;background:#fff;font-weight:900">Geri</button></div></div>';
 return h;
 }
-;document.getElementById('dominoPage').innerHTML=
+document.getElementById('dominoPage').innerHTML=
 gameHead('dom','🎲','Domino','domQuit','domMic')+
 infoHTML('dom','🎲','Domino',['🏆 <b>Uduş: 2 nəfər 200 💎 • 3 nəfər 300 💎 • 4 nəfər 400 💎</b>','👥 2-4 nəfər qoşulur • 1 nəfər tapılsa BAŞLAT yanır','🏆 Qalibə hamının alması keçir','💎 Hər kəsdən avtomatik 100 💎 çıxılır, hamısı qalibə köçür','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'domStartSearch')+
 searchHTML('dom',4,'domBackToInfo','domBaslat')+
@@ -1372,7 +1378,7 @@ searchHTML('dom',4,'domBackToInfo','domBaslat')+
 '<div id="domHand" style="display:flex;gap:6px;overflow-x:auto;background:rgba(0,0,0,.35);padding:10px;border-radius:12px;min-height:104px"></div>'+
 '<div style="display:flex;gap:8px;margin-top:8px"><button onclick="domPass()" style="flex:1;padding:10px;border:0;border-radius:10px;background:#555;color:#fff;font-weight:900">⏭️ Pas</button>'+
 '<button id="domAlBtn" onclick="domAl()" style="flex:1;padding:10px;border:0;border-radius:10px;background:#555;color:#aaa;font-weight:900">Al</button></div></div>';
-;document.getElementById('zarPage').innerHTML=
+document.getElementById('zarPage').innerHTML=
 gameHead('zar','🎲','Zər','zarQuit','zarMic')+
 infoHTML('zar','🎲','Zər',['🏆 <b>Uduş: 200 💎</b>','🎲 <b>2 zər atılır • Cəm 2-dən 12-yə qədərdir</b>','👥 2 nəfər qoşulur • Rəqib tapılsa BAŞLAT yanır','🏆 Kim böyük atsa, o udur - 200 💎 alır, hər kəsdən 100 💎 çıxılır','🤝 Eyni atsa, yenidən atırlar','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'zarStartSearch')+
 searchHTML('zar',2,'zarBackToInfo','zarBaslat')+
@@ -1384,7 +1390,7 @@ searchHTML('zar',2,'zarBackToInfo','zarBaslat')+
 '<div id="zarResult" style="font-weight:900;color:#ffd93d"></div></div>'+
 '<button id="zarRollBtn" onclick="zarRoll()" style="padding:14px;border:0;border-radius:12px;background:#f5c518;font-weight:900;font-size:18px;margin-top:10px">🎲 ZƏR AT</button>'+
 '<button onclick="zarBackToInfo()" style="padding:10px;border:0;border-radius:10px;background:#fff;font-weight:900;margin-top:8px">🔄 Yenidən</button></div>';
-;document.getElementById('durakPage').innerHTML=
+document.getElementById('durakPage').innerHTML=
 gameHead('durak','🃏','Durak','durakQuit','durakMic')+
 infoHTML('durak','🃏','Durak',['🏆 <b>Uduş: 2 nəfər 200 💎 • 3 nəfər 300 💎 • 4 nəfər 400 💎</b>','👥 2-4 nəfər qoşulur • 1 nəfər tapılsa BAŞLAT yanır','🏆 Qalibə hamının alması keçir','💎 Hər kəsdən avtomatik 100 💎 çıxılır, hamısı qalibə köçür','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'durakStartSearch')+
 searchHTML('durak',4,'durakBackToInfo','durakBaslat')+
@@ -1397,7 +1403,7 @@ searchHTML('durak',4,'durakBackToInfo','durakBaslat')+
 '<div style="display:flex;gap:6px;margin-top:8px"><button id="durakPasBtn" onclick="durakPas()" style="flex:1;padding:12px 2px;border:0;border-radius:10px;background:#555;color:#fff;font-weight:900;font-size:15px">⏭️ Pas</button>'+
 '<button id="durakTakeBtn" onclick="durakTake()" style="flex:1;padding:12px 2px;border:0;border-radius:10px;background:#ef4444;color:#fff;font-weight:900;font-size:15px">🤲 Al</button>'+
 '<button id="durakDoneBtn" onclick="durakDone()" style="flex:1;padding:12px 2px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:900;font-size:15px">✅ Bitdi</button></div></div>';
-;document.getElementById('saskiPage').innerHTML=
+document.getElementById('saskiPage').innerHTML=
 gameHead('saski','♟️','Şaşkı','saskiQuit','saskiMic')+
 infoHTML('saski','♟️','Şaşkı',['🏆 <b>Uduş: 200 💎</b>','👥 2 nəfər qoşulur • Rəqib tapılsa BAŞLAT yanır','🏆 Qalibə hamının 200 💎-si keçir, hər kəsdən 100 💎 çıxılır','⬛ Daşlar ancaq qara damalardadır','⬜ Ağ damalar boşdur, ora daş qoyulmur','➡️ Hərəkət ancaq qara damalarla edilir','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'saskiStartSearch')+
 searchHTML('saski',2,'saskiBackToInfo','saskiBaslat')+
@@ -1405,7 +1411,7 @@ searchHTML('saski',2,'saskiBackToInfo','saskiBaslat')+
 '<div style="text-align:center;font-weight:900" id="saskiTurn">Sənin növbən</div><div id="saskiBoard" class="saskiBoard"></div>'+
 '<div style="display:flex;gap:8px;margin-top:10px"><button onclick="saskiBackToInfo()" style="flex:1;padding:10px;border:0;border-radius:10px;background:#f5c518;font-weight:900">🔄 Yenidən</button></div>'+
 '<div style="text-align:center;font-size:11px;color:#ddd;margin-top:6px">Daşına vur, sonra gedəcəyi qara xanaya vur • Rəqibin daşının üstündən tullanıb ye</div></div>';
-;document.getElementById('nerdPage').innerHTML=
+document.getElementById('nerdPage').innerHTML=
 gameHead('nerd','🎲','Nərd','nerdQuit','nerdMic')+
 infoHTML('nerd','🎲','Nərd',['🏆 <b>Uduş: 200 💎</b>','👥 2 nəfər qoşulur • Rəqib tapılsa BAŞLAT yanır','🏆 Kim udsa 200 💎 onun balansına köçür, hər kəsdən 100 💎 çıxılır','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'nerdStartSearch')+
 searchHTML('nerd',2,'nerdBackToInfo','nerdBaslat')+
@@ -1420,35 +1426,6 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-(function(){
-var games=['dom','zar','durak','saski','nerd'];
-setInterval(function(){
-;games.forEach(function(p){
-var search=document.getElementById(p+'SearchBox');
-var box=document.getElementById(p+'BaslatBox');
-if(!search||!box)return;
-var btn=box.querySelector('button');
-if(!btn)return;
-if(search.style.display!=='flex'){btn.dataset.on='';return}
-if(box.style.display!=='block')box.style.display='block';
-if(box.style.visibility!=='visible')box.style.visibility='visible';
-if(box.style.opacity!=='1')box.style.opacity='1';
-if(btn.textContent!=='▶ BAŞLAT')btn.textContent='▶ BAŞLAT';
-var txt=document.getElementById(p+'FoundTxt');
-var n=1;
-if(txt){var m=txt.textContent.match(/\d+/);if(m)n=parseInt(m[0],10)}
-if(n>1)btn.dataset.on='1';
-var on=btn.dataset.on==='1';
-if(btn.disabled===on)btn.disabled=!on;
-var bg=on?'#f5c518':'#555555';
-var col=on?'#000000':'#aaaaaa';
-if(btn.style.background!==bg)btn.style.background=bg;
-if(btn.style.color!==col)btn.style.color=col;
-if(btn.style.opacity!=='1')btn.style.opacity='1';
-if(btn.style.visibility!=='visible')btn.style.visibility='visible';
-});
-},200);
-})();
           </script><script>
 var domRoomId=null,domRoomRef=null,domOver=false,domTimerInt=null,domPaid=false,domSelSide=null,domLast=null,domDrawSent=false,domDrawTimer=null;
 function domNextPlayer(r,cur){return nextActive(r,cur)}
@@ -1716,7 +1693,7 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-          </script><script>
+   </script><script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);var b=document.getElementById('zarBaslatBox');if(b)b.style.display='none';zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
@@ -1807,7 +1784,7 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-                                                                                                    </script><script>
+   </script><script>
 var durakRoomId=null,durakRoomRef=null,durakOver=false,durakTimerInt=null,durakPaid=false;
 function durakMakeDeck(){var d=[];['♠','♥','♦','♣'].forEach(function(s){for(var v=6;v<=14;v++)d.push({s:s,v:v})});d.sort(function(){return Math.random()-.5});return d}
 function durakCanBeat(def,atk,tr){if(def.s===atk.s&&def.v>atk.v)return true;if(def.s===tr&&atk.s!==tr)return true;if(def.s===tr&&atk.s===tr&&def.v>atk.v)return true;return false}
