@@ -1019,7 +1019,7 @@ return Object.keys(q||{}).filter(function(id){
 var t=q[id].time||0;
 return t&&now-t<6000;
 }).map(function(id){
-return {id:id,name:q[id].name||'Oyunçu',photo:q[id].photo||'',time:q[id].joined||q[id].time||0};
+return {id:id,name:q[id].name||'Oyunçu',photo:q[id].photo||'',time:q[id].time||0};
 }).sort(function(a,b){return a.time-b.time});
 }
 function qCleanStale(qName,q){
@@ -1032,7 +1032,7 @@ try{db.ref(qName+'/'+id).remove()}catch(e){}
 }
 function qHeartbeat(qName){
 var ref=db.ref(qName+'/'+myId);
-try{ref.set({id:myId,name:myName,photo:myPhoto,device:getDeviceTag(),joined:Date.now(),time:Date.now()});ref.onDisconnect().remove()}catch(e){}
+try{ref.set({id:myId,name:myName,photo:myPhoto,device:getDeviceTag(),time:Date.now()});ref.onDisconnect().remove()}catch(e){}
 return setInterval(function(){
 try{ref.update({time:Date.now()})}catch(e){}
 },2000);
@@ -1203,21 +1203,15 @@ function boxEl(){return uiPrefix?document.getElementById(uiPrefix+'BaslatBox'):n
 function timerEl(){return uiPrefix?document.getElementById(uiPrefix+'BaslatTimer'):null}
 function baslatUI(){
 var b=boxEl();if(!b)return;
-var state=(leaderKnown?'1':'0')+(isLeader?'1':'0')+(hasOpp?'1':'0')+'_'+left;
+if(!leaderKnown){if(b.style.display!=='none')b.style.display='none';return}
+var state=(isLeader?'1':'0')+(hasOpp?'1':'0')+'_'+left;
 if(state===lastBaslatState)return;
 lastBaslatState=state;
-b.style.display='block';b.style.visibility='visible';b.style.opacity='1';
+if(b.style.display!=='block')b.style.display='block';
 var btn=b.querySelector('button');
-if(btn){
-btn.style.display=(leaderKnown&&isLeader)?'':'none';
-btn.disabled=!hasOpp;
-btn.style.background=hasOpp?'#f5c518':'#555555';
-btn.style.color=hasOpp?'#000000':'#aaaaaa';
-btn.style.opacity='1';btn.style.visibility='visible';
-if(btn.textContent!=='▶ BAŞLAT')btn.textContent='▶ BAŞLAT';
-}
+if(btn){btn.style.display=isLeader?'':'none';btn.disabled=!hasOpp;btn.style.opacity=hasOpp?'1':'.45'}
 var te=timerEl();
-if(te){te.style.textAlign='center';te.style.whiteSpace='pre-line';te.textContent=(leaderKnown&&isLeader)?('⏰ '+left):('Oyunun başlanmasını gözləyin\n⏰ '+left)}
+if(te){te.style.textAlign='center';te.style.whiteSpace='pre-line';te.textContent=isLeader?('⏰ '+left):('Oyunun başlanmasını gözləyin\n⏰ '+left)}
 }
 function cleanup(){
 searching=false;
@@ -2161,7 +2155,7 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-              </script><script>
+                                                                                                                                                                                                                                                                                                 </script><script>
 var durakRoomId=null,durakRoomRef=null,durakOver=false,durakTimerInt=null,durakPaid=false;
 function durakMakeDeck(){var d=[];['♠','♥','♦','♣'].forEach(function(s){for(var v=6;v<=14;v++)d.push({s:s,v:v})});d.sort(function(){return Math.random()-.5});return d}
 function durakCanBeat(def,atk,tr){if(def.s===atk.s&&def.v>atk.v)return true;if(def.s===tr&&atk.s!==tr)return true;if(def.s===tr&&atk.s===tr&&def.v>atk.v)return true;return false}
@@ -2410,7 +2404,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-                                          </script><script>
+            </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2511,7 +2505,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-                                          </script><script>
+            </script><script>
 var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
