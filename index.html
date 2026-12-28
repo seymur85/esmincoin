@@ -866,7 +866,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-                </script><script>
+          </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1334,14 +1334,14 @@ speakerOff=!speakerOff;
 btn.textContent=speakerOff?'🔊✕':'🔊';
 }
 function gameHead(prefix,icon,title,quitFn,micId){
-return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">'+
-'<button onclick="'+quitFn+'()" style="background:#fff;border:0;width:32px;height:32px;border-radius:50%;font-weight:900;flex:0 0 auto">✕</button>'+
-'<div style="text-align:left;margin-left:2px"><div style="font-weight:900;font-size:22px;white-space:nowrap">'+icon+' '+title+'</div>'+
+return '<div style="display:flex;justify-content:space-between;align-items:center;gap:5px">'+
+'<button onclick="'+quitFn+'()" style="background:#fff;border:0;width:30px;height:30px;min-width:30px;border-radius:50%;font-weight:900;flex:0 0 auto">✕</button>'+
+'<div style="text-align:left;margin-left:2px"><div style="font-weight:900;font-size:20px;white-space:nowrap">'+icon+' '+title+'</div>'+
 '<div id="'+prefix+'Status" style="display:none"></div></div>'+
 '<div style="flex:1"></div>'+
-'<button class="micBtn" id="'+micId+'" onclick="toggleMic(this)"><span class="mic3"></span>✕</button>'+
-'<button id="'+prefix+'Spk" onclick="toggleSpeaker(this)" style="display:none;align-items:center;justify-content:center;background:#000;color:#fff;border:2px solid #f5c518;width:56px;height:56px;min-width:56px;border-radius:50%;font-size:24px;flex:0 0 auto;margin-right:6px;padding:0;line-height:1">🔊</button>'+
-'<div id="'+prefix+'Timer" class="domTimer">⏰ 01:00</div></div>';
+'<button class="micBtn" id="'+micId+'" onclick="toggleMic(this)" style="width:44px;height:44px;min-width:44px;font-size:14px!important;margin-right:0"><span class="mic3" style="width:28px;height:28px"></span>✕</button>'+
+'<button id="'+prefix+'Spk" onclick="toggleSpeaker(this)" style="display:none;align-items:center;justify-content:center;background:#000;color:#fff;border:2px solid #f5c518;width:44px;height:44px;min-width:44px;border-radius:50%;font-size:28px;flex:0 0 auto;margin-right:0;padding:0;line-height:1">🔊</button>'+
+'<div id="'+prefix+'Timer" class="domTimer" style="font-size:15px;padding:5px 8px;white-space:nowrap">⏰ 01:00</div></div>';
 }
 function slotsHTML(prefix,max){
 var h='<div class="slotRow">';
@@ -1420,7 +1420,7 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-                  </script><script>
+          </script><script>
 var domRoomId=null,domRoomRef=null,domOver=false,domTimerInt=null,domPaid=false,domSelSide=null,domLast=null,domDrawSent=false,domDrawTimer=null;
 function domNextPlayer(r,cur){return nextActive(r,cur)}
 function domBlocked(r,board,l,rr,bazar,hands){
@@ -1559,9 +1559,9 @@ db.ref('rooms_dom/'+domRoomId).update({turn:domNextPlayer(r,myId),turnStart:Date
 });
 }
 function domDims(t,dx){if(t[0]===t[1])return{w:26,h:46};return dx!==0?{w:46,h:26}:{w:26,h:46}}
-function domArm(tiles,sign,centerHalf){
+function domArm(tiles,sign,centerHalf,firstCap){
 var pos=[],i=0,y=0,rowRight=null,rowLeft=null,prevH=26;
-var counts=[3,1,7,1,7,1,7];
+var counts=[firstCap,1,7,1,7,1,7,1,7];
 for(var seg=0;seg<counts.length;seg++){
 if(i>=tiles.length)break;
 var chunk=tiles.slice(i,i+counts[seg]);i+=chunk.length;
@@ -1599,9 +1599,14 @@ var pos=new Array(board.length);
 var mid=(firstIdx!=null&&board[firstIdx])?firstIdx:Math.floor(board.length/2);
 var md=domDims(board[mid],1);
 pos[mid]={cx:0,cy:0,w:md.w,h:md.h,dx:1,dy:0,flip:false};
-var rp=domArm(board.slice(mid+1),1,md.w/2);
+var leftN=mid,rightN=board.length-mid-1;
+var rightCap=Math.max(3,6-Math.min(leftN,3));
+var leftCap=Math.max(3,6-Math.min(rightN,3));
+if(leftN<=3&&rightN>3)rightCap=6-leftN;
+if(rightN<=3&&leftN>3)leftCap=6-rightN;
+var rp=domArm(board.slice(mid+1),1,md.w/2,rightCap);
 rp.forEach(function(p,k){pos[mid+1+k]=p});
-var lp=domArm(board.slice(0,mid).reverse(),-1,md.w/2);
+var lp=domArm(board.slice(0,mid).reverse(),-1,md.w/2,leftCap);
 lp.forEach(function(p,k){pos[mid-1-k]=p});
 return pos;
 }
@@ -2027,7 +2032,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-                         </script><script>
+                                                                                                                              </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2128,7 +2133,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-                                                        </script><script>
+                                                                                                                              </script><script>
 var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
