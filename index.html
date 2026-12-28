@@ -138,6 +138,11 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 #durakPage{background:linear-gradient(180deg,#0b3d2e,#071f18)}
 #saskiPage{background:linear-gradient(180deg,#3b2f1a,#1a1206)}
 #nerdPage{background:linear-gradient(180deg,#5b3a1a,#1a1206)}
+.mic3{display:inline-block;width:1em;height:1em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#d7d7d7 40%,#8a8a8a 75%,#555555);vertical-align:-.15em;position:relative;box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.5);flex:0 0 auto}
+.mic3::before{content:"";position:absolute;left:50%;top:16%;width:32%;height:50%;transform:translateX(-50%);background:linear-gradient(180deg,#444,#111);border-radius:999px}
+.mic3::after{content:"";position:absolute;left:50%;bottom:12%;width:58%;height:36%;transform:translateX(-50%);border:.09em solid #222;border-top:0;border-radius:0 0 999px 999px;box-sizing:border-box}
+.micBtn.micBtn{color:#fff;font-size:23px!important;gap:1px}
+.micBtn .mic3{width:1.25em;height:1.25em}
 .domTile{width:44px;min-width:44px;height:84px;background:#fff;border:2px solid #333;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;flex:0 0 44px;cursor:pointer}
 .domTile.playable{outline:3px solid #f5c518}
 .domTile.dim{opacity:.45}
@@ -256,7 +261,7 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 <div class="folder" onclick="openFolder('offer')"><span>📁 🎯 Offerwall / Tapşırıq</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('youtube')"><span>📁 ▶️ YouTube</span><span>› Gir</span></div>
 <div class="folder" onclick="openFolder('games')"><span>📁 🎮 Oyunlar</span><span>› Gir</span></div>
-<div class="folder" onclick="openFolder('sesli')"><span>📁 🎤 Səsli Oyunlar</span><span>› Gir</span></div>
+<div class="folder" onclick="openFolder('sesli')"><span>📁 <span class="mic3"></span> Səsli Oyunlar</span><span>› Gir</span></div>
 </div>
 <div class="placeAdBanner" onclick="openPlaceAd()">📢 Reklam yerləşdir - 24 saatlıq - 10.000 💎<small>Reklam vermək üçün vur</small></div>
 </div>
@@ -361,12 +366,13 @@ lsSet('esmin_uid',myId);
 var myName=myTgName||('Oyunçu '+myId.slice(1,5));
 var sesliMode=false,micOn=false,micStream=null,voiceRoom=null,voicePCs={},voiceRefs=[],callRefs=[];
 var speakerOff=false,callGen=0,callRefByOpp={};
+var micHTML='<span class="mic3"></span>';
 function hideMics(){document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('show');b.style.display='none'})}
 function showMic(id){
 hideMics();
 if(!sesliMode)return;
 var b=document.getElementById(id);
-if(b){b.classList.add('show');b.style.display='flex';b.textContent=micOn?'🎤':'🎤✕';b.classList.toggle('on',micOn)}
+if(b){b.classList.add('show');b.style.display='flex';b.innerHTML=micOn?micHTML:micHTML+'✕';b.classList.toggle('on',micOn)}
 }
 async function ensureMic(){
 if(micStream&&micStream.getAudioTracks()[0]&&micStream.getAudioTracks()[0].readyState==='live')return micStream;
@@ -443,10 +449,10 @@ await ensureMic();
 micStream.getAudioTracks().forEach(function(t){t.enabled=micOn});
 getCallCtx();
 if(micOn)startCallSend();else stopCallSend();
-document.querySelectorAll('.micBtn').forEach(function(b){b.classList.toggle('on',micOn);b.textContent=micOn?'🎤':'🎤✕'});
+document.querySelectorAll('.micBtn').forEach(function(b){b.classList.toggle('on',micOn);b.innerHTML=micOn?micHTML:micHTML+'✕'});
 }catch(e){
 micOn=false;stopCallSend();
-document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.textContent='🎤✕'});
+document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.innerHTML=micHTML+'✕'});
 alert('Mikrofon icazəsi verilmədi');
 }
 }
@@ -458,7 +464,7 @@ callRefs.forEach(function(r){try{r.off()}catch(e){}});callRefs=[];
 callRefByOpp={};
 callNextT=0;callNextTs={};callHeardUntil=0;callListened={};voiceRoom=null;micOn=false;
 if(micStream)micStream.getAudioTracks().forEach(function(t){t.enabled=false});
-document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.textContent='🎤✕'});
+document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.innerHTML=micHTML+'✕'});
 }
 async function startVoice(rid,players){
 if(!sesliMode||!db||!rid)return;
@@ -491,7 +497,7 @@ var folderConfig={esmin:{limit:100,reward:20},monetag:{limit:20,reward:30},ads:{
 var folderCounts={esmin:0,monetag:0,ads:0,offer:0,youtube:0,games:0,sesli:0};
 var emptyTexts={esmin:'Hələlik EsminCoin reklamı yoxdur',monetag:'Hələlik reklam yoxdur',ads:'Hələlik reklam yoxdur',offer:'Hələlik tapşırıq yoxdur',youtube:'Hələlik video yoxdur',games:'Hələlik oyun yoxdur',sesli:'Hələlik səsli oyun yoxdur'};
 var folderNames={esmin:'EsminCoin Reklamı',monetag:'Monetag',ads:'Ads',offer:'Offerwall / Tapşırıq',youtube:'YouTube',games:'Oyunlar',sesli:'Səsli Oyunlar'};
-var folderIcons={esmin:'📢',monetag:'💰',ads:'📺',offer:'🎯',youtube:'▶️',games:'🎮',sesli:'🎤'};
+var folderIcons={esmin:'📢',monetag:'💰',ads:'📺',offer:'🎯',youtube:'▶️',games:'🎮',sesli:'<span class="mic3"></span>'};
 function fmtCoin(n){
 n=Math.floor(n||0);
 if(n>=1000000000000)return parseFloat((n/1000000000000).toFixed(2))+' Trilyon';
@@ -576,7 +582,9 @@ arr.push({name:p.name||'Oyunçu',dia:p.dia||0,photo:p.photo||'',emoji:'😎',isM
 if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
-}var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
+}
+          </script><script>
+var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
 var levelPets={},petNames={},priceMap={},earnMap={};
@@ -739,7 +747,7 @@ return h+'</div>';
 }
 function renderGamesFallback(isSesli){
 var c=document.getElementById('folderPageContent');if(!c)return;
-var micTxt=isSesli?' 🎤 Səsli':'',sm=isSesli?'true':'false';
+var micTxt=isSesli?' <span class="mic3"></span> Səsli':'',sm=isSesli?'true':'false';
 c.innerHTML=
 '<div class="gamesGrid">'+
 '<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openDomino()">'+domThumbHTML()+'<div class="gameTitle">Domino'+micTxt+'</div><button>Oyna</button></div>'+
@@ -753,7 +761,7 @@ function openFolder(n){
 currentFolder=n;
 if(n=='esmin')cleanExpiredEsminAds();
 if(n=='sesli'&&!micStream){micOn=false;ensureMic().then(function(){if(micStream)micStream.getAudioTracks().forEach(function(t){t.enabled=false})}).catch(function(){})}
-document.getElementById('folderTitle').textContent=(folderIcons[n]||'📁')+' '+(folderNames[n]||n);
+document.getElementById('folderTitle').innerHTML=(folderIcons[n]||'📁')+' '+(folderNames[n]||n);
 var tb=document.getElementById('folderTopLimit');
 if(n=='games'||n=='sesli')tb.style.display='none';
 else{
@@ -857,7 +865,9 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 }
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
-          }var payStyle=document.createElement('style');
+}
+                </script><script>
+var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
@@ -1301,7 +1311,7 @@ var t=document.getElementById(x[0]+'Timer'),g=document.getElementById(x[1]),m=do
 if(sp&&g){if(sesliMode&&g.style.display==='flex'){sp.style.display='flex'}else{sp.style.display='none'}}
 if(t&&g)t.style.display=(g.style.display==='flex')?'block':'none';
 if(m&&g){
-if(sesliMode&&g.style.display==='flex'){m.classList.add('show');m.style.display='flex';m.textContent=micOn?'🎤':'🎤✕';m.classList.toggle('on',micOn)}
+if(sesliMode&&g.style.display==='flex'){m.classList.add('show');m.style.display='flex';m.innerHTML=micOn?micHTML:micHTML+'✕';m.classList.toggle('on',micOn)}
 else{m.classList.remove('show');m.style.display='none'}
 }
 });
@@ -1315,7 +1325,7 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-</script><script>
+          </script><script>
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
@@ -1410,17 +1420,7 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-function fixMicBtns(){
-document.querySelectorAll('.micBtn').forEach(function(b){
-if(b.textContent.indexOf('🎤')>=0){
-var off=b.textContent.indexOf('✕')>=0;
-b.innerHTML='<span class="mic3"></span>'+(off?'✕':'');
-}
-});
-}
-fixMicBtns();
-new MutationObserver(fixMicBtns).observe(document.body,{childList:true,subtree:true,characterData:true});
-</script><script>
+                  </script><script>
 var domRoomId=null,domRoomRef=null,domOver=false,domTimerInt=null,domPaid=false,domSelSide=null,domLast=null,domDrawSent=false,domDrawTimer=null;
 function domNextPlayer(r,cur){return nextActive(r,cur)}
 function domBlocked(r,board,l,rr,bazar,hands){
@@ -1778,7 +1778,7 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-                                                  </script><script>
+          </script><script>
 var durakRoomId=null,durakRoomRef=null,durakOver=false,durakTimerInt=null,durakPaid=false;
 function durakMakeDeck(){var d=[];['♠','♥','♦','♣'].forEach(function(s){for(var v=6;v<=14;v++)d.push({s:s,v:v})});d.sort(function(){return Math.random()-.5});return d}
 function durakCanBeat(def,atk,tr){if(def.s===atk.s&&def.v>atk.v)return true;if(def.s===tr&&atk.s!==tr)return true;if(def.s===tr&&atk.s===tr&&def.v>atk.v)return true;return false}
@@ -2027,7 +2027,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-          </script><script>
+                         </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2128,7 +2128,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-          </script><script>
+                                                        </script><script>
 var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
