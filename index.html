@@ -866,7 +866,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-  </script><script>
+   </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1331,7 +1331,7 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-    </script><script>
+  </script><script>
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
@@ -1427,6 +1427,11 @@ return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" 
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
   </script><script>
+var domStyle=document.createElement('style');
+domStyle.textContent=
+'#domTimer{right:8px!important;left:auto!important;transform:none!important;max-width:96px!important;box-sizing:border-box!important;z-index:999!important}'+
+'#domMic{transform:scale(.8)!important;transform-origin:top right!important}';
+document.head.appendChild(domStyle);
 var domRoomId=null,domRoomRef=null,domOver=false,domTimerInt=null,domPaid=false,domSelSide=null,domLast=null,domDrawSent=false,domDrawTimer=null;
 function domNextPlayer(r,cur){return nextActive(r,cur)}
 function domBlocked(r,board,l,rr,bazar,hands){
@@ -1564,51 +1569,15 @@ if(domBlocked(r,r.board||[],r.left,r.right,r.bazar||[],r.hands)){db.ref('rooms_d
 db.ref('rooms_dom/'+domRoomId).update({turn:domNextPlayer(r,myId),turnStart:Date.now()});
 });
 }
-function domDims(t,dx){if(t[0]===t[1])return{w:26,h:46};return dx!==0?{w:46,h:26}:{w:26,h:46}}
-function domArm(tiles,sign,centerHalf){
-var pos=[],i=0,y=0,rowRight=null,rowLeft=null,prevH=26;
-var counts=[3,1,7,1,7,1,7];
-for(var seg=0;seg<counts.length;seg++){
-if(i>=tiles.length)break;
-var chunk=tiles.slice(i,i+counts[seg]);i+=chunk.length;
-if(seg%2===1){
-var cx=(Math.floor(seg/2)%2===0)?rowRight-13:rowLeft+13;
-var cy=y+prevH/2+21;
-chunk.forEach(function(t){
-var d=domDims(t,0),dy=sign;
-pos.push({cx:sign*cx,cy:sign*cy,w:d.w,h:d.h,dx:0,dy:dy,flip:false});
-});
-if(i<tiles.length){
-var ndx=(Math.floor((seg+1)/2)%2===0)?1:-1;
-y=cy+21+domDims(tiles[i],ndx).h/2;
-}
-}else{
-var dx0=(Math.floor(seg/2)%2===0)?1:-1;
-var total=0;chunk.forEach(function(t){total+=domDims(t,dx0).w});total-=2*(chunk.length-1);
-var left,right;
-if(seg===0){left=centerHalf-2;right=left+total}
-else if(dx0<0){right=rowRight;left=right-total}
-else{left=rowLeft;right=left+total}
-rowLeft=left;rowRight=right;
-var edge=dx0>0?left:right;
-chunk.forEach(function(t){
-var d=domDims(t,dx0),tcx=edge+dx0*d.w/2,dx=sign*dx0;
-pos.push({cx:sign*tcx,cy:sign*y,w:d.w,h:d.h,dx:dx,dy:0,flip:((dx<0)!==(sign<0))});
-edge+=dx0*(d.w-2);prevH=d.h;
-});
-}
-}
-return pos;
-}
+function domDims(t,dx){if(t[0]===t[1])return{w:27,h:47};return{w:47,h:27}}
 function domLayout(board,firstIdx){
-var pos=new Array(board.length);
-var mid=(firstIdx!=null&&board[firstIdx])?firstIdx:Math.floor(board.length/2);
-var md=domDims(board[mid],1);
-pos[mid]={cx:0,cy:0,w:md.w,h:md.h,dx:1,dy:0,flip:false};
-var rp=domArm(board.slice(mid+1),1,md.w/2);
-rp.forEach(function(p,k){pos[mid+1+k]=p});
-var lp=domArm(board.slice(0,mid).reverse(),-1,md.w/2);
-lp.forEach(function(p,k){pos[mid-1-k]=p});
+var pos=[],rows=Math.ceil(board.length/7);
+board.forEach(function(t,idx){
+var row=Math.floor(idx/7),col=idx%7;
+if(row%2===1)col=6-col;
+var d=domDims(t,1);
+pos.push({cx:(col-3)*49,cy:(row-(rows-1)/2)*51,w:d.w,h:d.h,dx:(row%2===0?1:-1),dy:0,flip:(row%2===1)});
+});
 return pos;
 }
 function domRender(r){
@@ -1641,9 +1610,9 @@ if(idx===board.length-1)el.onclick=function(){domSelSide='right';domRender(domLa
 b.appendChild(el);
 });
 function marker(p,val){
-var mw=(p.dx!==0?46:26)*fit,mh=(p.dx!==0?26:46)*fit;
+var mw=47*fit,mh=27*fit;
 var mx=ox+p.cx*fit+p.dx*(p.w*fit/2+mw/2-2)-mw/2;
-var my=oy+p.cy*fit+p.dy*(p.h*fit/2+mh/2-2)-mh/2;
+var my=oy+p.cy*fit-mh/2;
 mx=Math.max(4,Math.min(BW-mw-4,mx));
 my=Math.max(4,Math.min(playH-mh-4,my));
 var m=document.createElement('div');
@@ -1693,7 +1662,7 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-  </script><script>
+                                  </script><script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function openZar(){hideMics();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
 function zarBackToInfo(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);var b=document.getElementById('zarBaslatBox');if(b)b.style.display='none';zarRoomId=null;zarOver=false;zarPaid=false;document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none'}
@@ -1784,7 +1753,7 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-  </script><script>
+        </script><script>
 var durakStyle=document.createElement('style');
 durakStyle.textContent=
 '#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
