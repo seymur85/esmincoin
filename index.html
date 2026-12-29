@@ -138,11 +138,10 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 #durakPage{background:linear-gradient(180deg,#0b3d2e,#071f18)}
 #saskiPage{background:linear-gradient(180deg,#3b2f1a,#1a1206)}
 #nerdPage{background:linear-gradient(180deg,#5b3a1a,#1a1206)}
-.mic3{display:inline-flex;width:22px;height:22px;min-width:22px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#e9d5ff,#a855f7 38%,#7b00e0 72%,#4c0080);box-shadow:inset 0 3px 5px rgba(255,255,255,.75),inset 0 -5px 8px rgba(0,0,0,.35),0 0 8px rgba(168,85,247,.8);vertical-align:-5px;align-items:center;justify-content:center;overflow:hidden}
-.mic3::before{content:"🎤";font-size:13px;line-height:1;filter:brightness(0) invert(1)}
-.micBtn.micBtn{color:#fff;font-size:23px!important;gap:1px}
-.micBtn .mic3{width:34px;height:34px;min-width:34px;background:none;box-shadow:none}
-.micBtn .mic3::before{font-size:34px}
+.mic3{display:inline-block;width:1em;height:1em;vertical-align:-.15em;flex:0 0 auto;background-repeat:no-repeat;background-position:center;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'/%3E%3C/svg%3E")}
+.spkIco{display:block;width:24px;height:24px;background-repeat:no-repeat;background-position:center;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z'/%3E%3C/svg%3E")}
+.offX{position:absolute;right:3px;bottom:1px;color:#ff2222;font-size:15px;font-weight:900;line-height:1;text-shadow:0 1px 2px #000}
+.micBtn .mic3{width:24px;height:24px}
 .domTile{width:44px;min-width:44px;height:84px;background:#fff;border:2px solid #333;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;flex:0 0 44px;cursor:pointer}
 .domTile.playable{outline:3px solid #f5c518}
 .domTile.dim{opacity:.45}
@@ -154,8 +153,8 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 .zarThumb{width:100%;height:100px;flex-shrink:0;background:radial-gradient(circle at 50% 35%,#a855f7,#4c1d95 70%);display:flex;align-items:center;justify-content:center;gap:10px}
 .zarDie{width:48px;height:48px;background:#fff;border:3px solid #222;border-radius:12px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;padding:7px}
 .zarPip{width:10px;height:10px;background:#111;border-radius:50%;place-self:center}
-.domTimer{display:none;width:56px;height:56px;min-width:56px;border-radius:50%;font-weight:900;font-size:15px;background:radial-gradient(circle at 32% 25%,#fff9c4,#ffe600 42%,#f5c518 75%,#c49000);color:#000;box-shadow:inset 0 5px 8px rgba(255,255,255,.8),inset 0 -8px 12px rgba(0,0,0,.25),0 0 14px rgba(255,230,0,.85);align-items:center;justify-content:center}
-.domTimer.low{background:radial-gradient(circle at 32% 25%,#fecaca,#ff4444 45%,#d00 78%);color:#fff}
+.domTimer{display:none;width:44px;height:44px;min-width:44px;flex:0 0 44px;align-items:center;justify-content:center;font-weight:900;font-size:11px;padding:0;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff9c4,#ffe600 45%,#f5c518 75%,#b8860b);color:#000;border:2px solid #fff;box-shadow:inset 0 4px 6px rgba(255,255,255,.8),inset 0 -6px 9px rgba(0,0,0,.3),0 0 10px rgba(255,230,0,.8)}
+.domTimer.low{background:#ff2222;color:#fff}
 .domStartBtn{padding:14px;border:0;border-radius:12px;font-weight:900;font-size:18px;color:#000;background:#f5c518;margin-top:10px}
 .baslatBtn{padding:14px 28px;border:0;border-radius:12px;font-weight:900;font-size:18px;color:#000;background:#22c55e;margin-top:10px;width:100%}
 .baslatBtn:disabled{background:#555;color:#aaa}
@@ -207,13 +206,10 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 .nerdPoint{flex:1;min-height:44px;background:#8b5a2b;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative}
 .nerdPoint.sel{outline:3px solid #f5c518}
 .nerdChecker{width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
-.micBtn{display:none;width:56px;height:56px;min-width:56px;border-radius:50%;border:0;background:radial-gradient(circle at 32% 25%,#e9d5ff,#a855f7 38%,#7b00e0 72%,#4c0080);box-shadow:inset 0 5px 8px rgba(255,255,255,.75),inset 0 -8px 12px rgba(0,0,0,.35),0 0 14px rgba(168,85,247,.9);font-size:26px;cursor:pointer;margin-right:6px;align-items:center;justify-content:center;flex:0 0 auto;padding:0;line-height:1;position:relative;color:#fff}
+.micBtn{display:none;width:44px;height:44px;min-width:44px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 32% 25%,#e9d5ff,#a855f7 38%,#7c3aed 72%,#4c1d95);box-shadow:inset 0 4px 6px rgba(255,255,255,.75),inset 0 -6px 9px rgba(0,0,0,.35),0 0 10px rgba(168,85,247,.9);cursor:pointer;margin-right:4px;align-items:center;justify-content:center;flex:0 0 44px;padding:0;line-height:1;position:relative}
 .micBtn.show{display:flex}
-.micBtn.on{background:radial-gradient(circle at 32% 25%,#e9d5ff,#a855f7 38%,#7b00e0 72%,#4c0080)}
-[id$="Spk"]{background:radial-gradient(circle at 32% 25%,#bbf7d0,#22c55e 38%,#009e3d 72%,#006b28)!important;border:0!important;box-shadow:inset 0 5px 8px rgba(255,255,255,.75),inset 0 -8px 12px rgba(0,0,0,.35),0 0 14px rgba(34,197,94,.9)!important;color:#fff!important}
-.spkIco{display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
-.spkIco::before{content:"🔊";font-size:32px;line-height:1;filter:brightness(0) invert(1)}
-.offX{position:absolute;right:3px;bottom:1px;color:#fff;font-size:18px;font-weight:900;text-shadow:0 1px 3px #000}
+.micBtn.on{background:radial-gradient(circle at 32% 25%,#f3e8ff,#c084fc 38%,#9333ea 72%,#581c87)}
+[id$="Spk"]{background:radial-gradient(circle at 32% 25%,#bbf7d0,#22c55e 38%,#009e3d 72%,#006b28)!important;border:2px solid #fff!important;box-shadow:inset 0 4px 6px rgba(255,255,255,.75),inset 0 -6px 9px rgba(0,0,0,.35),0 0 10px rgba(34,197,94,.9)!important}
 .slotRow{display:flex;justify-content:space-evenly;width:100%;padding:14px 0 4px;flex-shrink:0}
 .slot{display:flex;flex-direction:column;align-items:center;gap:4px;width:76px}
 .slotCircle{width:64px;height:64px;border-radius:50%;border:3px solid #f5c518;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
@@ -372,12 +368,13 @@ var sesliMode=false,micOn=false,micStream=null,voiceRoom=null,voicePCs={},voiceR
 var speakerOff=false,callGen=0,callRefByOpp={};
 var micHTML='<span class="mic3"></span>';
 var spkHTML='<span class="spkIco"></span>';
+var offHTML='<span class="offX">✕</span>';
 function hideMics(){document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('show');b.style.display='none'})}
 function showMic(id){
 hideMics();
 if(!sesliMode)return;
 var b=document.getElementById(id);
-if(b){b.classList.add('show');b.style.display='flex';b.innerHTML=micOn?micHTML:micHTML+'<span class="offX">✕</span>';b.classList.toggle('on',micOn)}
+if(b){b.classList.add('show');b.style.display='flex';b.innerHTML=micOn?micHTML:micHTML+offHTML;b.classList.toggle('on',micOn)}
 }
 async function ensureMic(){
 if(micStream&&micStream.getAudioTracks()[0]&&micStream.getAudioTracks()[0].readyState==='live')return micStream;
@@ -454,10 +451,10 @@ await ensureMic();
 micStream.getAudioTracks().forEach(function(t){t.enabled=micOn});
 getCallCtx();
 if(micOn)startCallSend();else stopCallSend();
-document.querySelectorAll('.micBtn').forEach(function(b){b.classList.toggle('on',micOn);b.innerHTML=micOn?micHTML:micHTML+'<span class="offX">✕</span>'});
+document.querySelectorAll('.micBtn').forEach(function(b){b.classList.toggle('on',micOn);b.innerHTML=micOn?micHTML:micHTML+offHTML});
 }catch(e){
 micOn=false;stopCallSend();
-document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.innerHTML=micHTML+'<span class="offX">✕</span>'});
+document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.innerHTML=micHTML+offHTML});
 alert('Mikrofon icazəsi verilmədi');
 }
 }
@@ -469,7 +466,7 @@ callRefs.forEach(function(r){try{r.off()}catch(e){}});callRefs=[];
 callRefByOpp={};
 callNextT=0;callNextTs={};callHeardUntil=0;callListened={};voiceRoom=null;micOn=false;
 if(micStream)micStream.getAudioTracks().forEach(function(t){t.enabled=false});
-document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.innerHTML=micHTML+'<span class="offX">✕</span>'});
+document.querySelectorAll('.micBtn').forEach(function(b){b.classList.remove('on');b.innerHTML=micHTML+offHTML});
 }
 async function startVoice(rid,players){
 if(!sesliMode||!db||!rid)return;
@@ -871,17 +868,17 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-       </script><script>
+  </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
 '.earnPop{position:absolute;top:0;left:0;right:0;text-align:center;color:#ffe600;font-weight:900;font-size:15px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;animation:smokeUp 1.2s ease-out forwards}'+
 '@keyframes smokeUp{0%{transform:translateY(8px);opacity:0}20%{opacity:1}100%{transform:translateY(-34px);opacity:0}}'+
-'[id$="Mic"],[id$="Spk"]{align-items:center!important;justify-content:center!important;line-height:1!important;overflow:hidden!important;border-radius:50%!important;padding:0!important}'+
-'[id$="Mic"]{background:radial-gradient(circle at 32% 25%,#e9d5ff,#a855f7 38%,#7b00e0 72%,#4c0080)!important;border:0!important;box-shadow:inset 0 5px 8px rgba(255,255,255,.75),inset 0 -8px 12px rgba(0,0,0,.35),0 0 14px rgba(168,85,247,.9)!important}'+
-'[id$="Spk"]{background:radial-gradient(circle at 32% 25%,#bbf7d0,#22c55e 38%,#009e3d 72%,#006b28)!important;border:0!important;box-shadow:inset 0 5px 8px rgba(255,255,255,.75),inset 0 -8px 12px rgba(0,0,0,.35),0 0 14px rgba(34,197,94,.9)!important}'+
-'.domTimer{width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;background:radial-gradient(circle at 32% 25%,#fff9c4,#ffe600 42%,#f5c518 75%,#c49000)!important;color:#000!important;border:0!important;box-shadow:inset 0 5px 8px rgba(255,255,255,.8),inset 0 -8px 12px rgba(0,0,0,.25),0 0 14px rgba(255,230,0,.85)!important;align-items:center!important;justify-content:center!important}'+
-'.domTimer.low{background:radial-gradient(circle at 32% 25%,#fecaca,#ff4444 45%,#d00 78%)!important;color:#fff!important}'+
+'[id$="Mic"],[id$="Spk"]{width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 44px!important;align-items:center!important;justify-content:center!important;line-height:1!important;overflow:hidden!important;border-radius:50%!important;padding:0!important;position:relative!important}'+
+'[id$="Mic"]{background:radial-gradient(circle at 32% 25%,#e9d5ff,#a855f7 38%,#7c3aed 72%,#4c1d95)!important;border:0!important;box-shadow:inset 0 4px 6px rgba(255,255,255,.75),inset 0 -6px 9px rgba(0,0,0,.35),0 0 10px rgba(168,85,247,.9)!important}'+
+'[id$="Spk"]{background:radial-gradient(circle at 32% 25%,#bbf7d0,#22c55e 38%,#009e3d 72%,#006b28)!important;border:0!important;box-shadow:inset 0 4px 6px rgba(255,255,255,.75),inset 0 -6px 9px rgba(0,0,0,.35),0 0 10px rgba(34,197,94,.9)!important}'+
+'.domTimer{width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 44px!important;border-radius:50%!important;padding:0!important;font-size:11px!important;align-items:center!important;justify-content:center!important;background:radial-gradient(circle at 32% 25%,#fff9c4,#ffe600 38%,#f5c518 72%,#c49000)!important;color:#000!important;border:0!important;box-shadow:inset 0 4px 6px rgba(255,255,255,.8),inset 0 -6px 9px rgba(0,0,0,.3),0 0 10px rgba(255,230,0,.85)!important}'+
+'.domTimer.low{background:#ff2222!important;color:#fff!important}'+
 '#domHand,#durakHand{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x!important;scrollbar-width:none!important}';
 document.head.appendChild(payStyle);
 var dragCell=null,ghost=null,isDragging=false;
@@ -1327,7 +1324,7 @@ var t=document.getElementById(x[0]+'Timer'),g=document.getElementById(x[1]),m=do
 if(sp&&g){if(sesliMode&&g.style.display==='flex'){sp.style.display='flex'}else{sp.style.display='none'}}
 if(t&&g)t.style.display=(g.style.display==='flex')?'flex':'none';
 if(m&&g){
-if(sesliMode&&g.style.display==='flex'){m.classList.add('show');m.style.display='flex';m.innerHTML=micOn?micHTML:micHTML+'<span class="offX">✕</span>';m.classList.toggle('on',micOn)}
+if(sesliMode&&g.style.display==='flex'){m.classList.add('show');m.style.display='flex';m.innerHTML=micOn?micHTML:micHTML+offHTML;m.classList.toggle('on',micOn)}
 else{m.classList.remove('show');m.style.display='none'}
 }
 });
@@ -1347,7 +1344,7 @@ document.body.insertAdjacentHTML('beforeend',
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
 function toggleSpeaker(btn){
 speakerOff=!speakerOff;
-btn.innerHTML=speakerOff?spkHTML+'<span class="offX">✕</span>':spkHTML;
+btn.innerHTML=speakerOff?spkHTML+offHTML:spkHTML;
 }
 function gameHead(prefix,icon,title,quitFn,micId){
 return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">'+
@@ -1356,7 +1353,7 @@ return '<div style="display:flex;justify-content:space-between;align-items:cente
 '<div id="'+prefix+'Status" style="display:none"></div></div>'+
 '<div style="flex:1"></div>'+
 '<button class="micBtn" id="'+micId+'" onclick="toggleMic(this)"><span class="mic3"></span><span class="offX">✕</span></button>'+
-'<button id="'+prefix+'Spk" onclick="toggleSpeaker(this)" style="display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 25%,#bbf7d0,#22c55e 38%,#009e3d 72%,#006b28);color:#fff;border:0;box-shadow:inset 0 5px 8px rgba(255,255,255,.75),inset 0 -8px 12px rgba(0,0,0,.35),0 0 14px rgba(34,197,94,.9);width:56px;height:56px;min-width:56px;border-radius:50%;flex:0 0 auto;margin-right:6px;padding:0;line-height:1;position:relative"><span class="spkIco"></span></button>'+
+'<button id="'+prefix+'Spk" onclick="toggleSpeaker(this)" style="display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 25%,#bbf7d0,#22c55e 38%,#009e3d 72%,#006b28);color:#fff;border:0;box-shadow:inset 0 4px 6px rgba(255,255,255,.75),inset 0 -6px 9px rgba(0,0,0,.35),0 0 10px rgba(34,197,94,.9);width:44px;height:44px;min-width:44px;border-radius:50%;flex:0 0 44px;margin-right:4px;padding:0;line-height:1;position:relative"><span class="spkIco"></span></button>'+
 '<div id="'+prefix+'Timer" class="domTimer">01:00</div></div>';
 }
 function slotsHTML(prefix,max){
@@ -1365,7 +1362,7 @@ for(var i=0;i<max;i++)h+='<div class="slot"><div class="slotCircle" id="'+prefix
 return h+'</div>';
 }
 function infoHTML(prefix,icon,title,lines,startFn){
-var h='<div id="'+prefix+'InfoBox" class="infoBox"><div class="infoCard"><div style="font-weight:900;font-size:18px;text-align:center"><span class="mic3"></span> '+icon+' '+title+' - Canlı Oyun</div>';
+var h='<div id="'+prefix+'InfoBox" class="infoBox"><div class="infoCard"><div style="font-weight:900;font-size:18px;text-align:center">'+icon+' '+title+' - Canlı Oyun</div>';
 lines.forEach(function(l){h+='<div>'+l+'</div>'});
 h+='<div id="'+prefix+'InfoMsg" style="color:#ffd93d;font-weight:900"></div></div><button id="'+prefix+'StartBtn" class="domStartBtn" onclick="'+startFn+'()">▶ BAŞLA - Pulsuz</button></div>';
 return h;
@@ -1380,7 +1377,7 @@ return h;
 }
 document.getElementById('dominoPage').innerHTML=
 gameHead('dom','🎲','Domino','domQuit','domMic')+
-infoHTML('dom','🎲','Domino',['🏆 <b>Uduş: 2 nəfər 200 💎 • 3 nəfər 300 💎 • 4 nəfər 400 💎</b>','👥 2-4 nəfər qoşulur • 1 nəfər tapılsa BAŞLAT yanır','🏆 Qalibə hamının alması keçir','💎 Hər kəsdən avtomatik 100 💎 çıxılır, hamısı qalibə köçür','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'domStartSearch')+
+infoHTML('dom','🎲','Domino',['🏆 <b>Uduş: 2 nəfər 200 💎 • 3 nəfər 300 💎 • 4 nəfər 400 💎</b>','👥 2-4 nəfər qoşulur • 1 nəfər tapılsa BAŞLAT yanır','💎 Hər kəsdən avtomatik 100 💎 çıxılır, hamısı qalibə köçür','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'domStartSearch')+
 searchHTML('dom',4,'domBackToInfo','domBaslat')+
 '<div id="domGameBox" style="display:none;flex:1;flex-direction:column;min-height:0"><div id="domTop" style="margin:8px 0 4px"></div>'+
 '<div id="domBoard" style="flex:1;background:rgba(0,0,0,.25);border-radius:14px;padding:10px;overflow-y:auto;position:relative;min-height:140px"></div>'+
@@ -1402,7 +1399,7 @@ searchHTML('zar',2,'zarBackToInfo','zarBaslat')+
 '<button onclick="zarBackToInfo()" style="padding:10px;border:0;border-radius:10px;background:#fff;font-weight:900;margin-top:8px">🔄 Yenidən</button></div>';
 document.getElementById('durakPage').innerHTML=
 gameHead('durak','🃏','Durak','durakQuit','durakMic')+
-infoHTML('durak','🃏','Durak',['🏆 <b>Uduş: 2 nəfər 200 💎 • 3 nəfər 300 💎 • 4 nəfər 400 💎</b>','👥 2-4 nəfər qoşulur • 1 nəfər tapılsa BAŞLAT yanır','🏆 Qalibə hamının alması keçir','💎 Hər kəsdən avtomatik 100 💎 çıxılır, hamısı qalibə köçür','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'durakStartSearch')+
+infoHTML('durak','🃏','Durak',['🏆 <b>Uduş: 2 nəfər 200 💎 • 3 nəfər 300 💎 • 4 nəfər 400 💎</b>','👥 2-4 nəfər qoşulur • 1 nəfər tapılsa BAŞLAT yanır','💎 Hər kəsdən avtomatik 100 💎 çıxılır, hamısı qalibə köçür','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'durakStartSearch')+
 searchHTML('durak',4,'durakBackToInfo','durakBaslat')+
 '<div id="durakGameBox" style="display:none;flex:1;flex-direction:column;min-height:0"><div id="durakTop" style="margin:8px 0 4px"></div>'+
 '<div style="display:flex;justify-content:flex-end"><div id="durakBazar" class="durakBazar">'+
@@ -1415,7 +1412,7 @@ searchHTML('durak',4,'durakBackToInfo','durakBaslat')+
 '<button id="durakDoneBtn" onclick="durakDone()" style="flex:1;padding:12px 2px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:900;font-size:15px">✅ Bitdi</button></div></div>';
 document.getElementById('saskiPage').innerHTML=
 gameHead('saski','♟️','Şaşkı','saskiQuit','saskiMic')+
-infoHTML('saski','♟️','Şaşkı',['🏆 <b>Uduş: 200 💎</b>','👥 2 nəfər qoşulur • Rəqib tapılsa BAŞLAT yanır','🏆 Qalibə hamının 200 💎-si keçir, hər kəsdən 100 💎 çıxılır','⬛ Daşlar ancaq qara damalardadır','⬜ Ağ damalar boşdur, ora daş qoyulmur','➡️ Hərəkət ancaq qara damalarla edilir','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'saskiStartSearch')+
+infoHTML('saski','♟️','Şaşkı',['🏆 <b>Uduş: 200 💎</b>','👥 2 nəfər qoşulur • Rəqib tapılsa BAŞLAT yanır','💎 Hər kəsdən 100 💎 çıxılır','⬛ Daşlar ancaq qara damalardadır','⬜ Ağ damalar boşdur, ora daş qoyulmur','➡️ Hərəkət ancaq qara damalarla edilir','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'saskiStartSearch')+
 searchHTML('saski',2,'saskiBackToInfo','saskiBaslat')+
 '<div id="saskiGameBox" style="display:none;flex:1;flex-direction:column;min-height:0"><div id="saskiTop" style="margin:8px 0 4px"></div>'+
 '<div style="text-align:center;font-weight:900" id="saskiTurn">Sənin növbən</div><div id="saskiBoard" class="saskiBoard"></div>'+
@@ -1712,7 +1709,7 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-                   </script><script>
+  </script><script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function zarRemoveYeniden(){document.querySelectorAll('#zarPage button').forEach(function(b){if(b.textContent.indexOf('Yenidən')>=0)b.remove()})}
 function openZar(){hideMics();zarRemoveYeniden();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
@@ -1805,7 +1802,7 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-       </script><script>
+  </script><script>
 var durakStyle=document.createElement('style');
 durakStyle.textContent=
 '#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
@@ -1821,15 +1818,20 @@ function durakCanBeat(def,atk,tr){if(def.s===atk.s&&def.v>atk.v)return true;if(d
 function durakNextPlayer(r,cur){return nextActive(r,cur)}
 function durakCanPlay(r,card){
 var t=r.table||[];
+var defHand=(r.hands&&r.hands[r.defender]?r.hands[r.defender].length:0);
+var beaten=t.filter(function(p){return p.defend}).length;
 if(r.taking){
 if(myId===r.defender)return false;
 if(r.doneBy&&r.doneBy[myId])return false;
 if(t.length>=7)return false;
+if(t.length>=defHand+beaten)return false;
 var ranks2=[];t.forEach(function(p){ranks2.push(p.attack.v);if(p.defend)ranks2.push(p.defend.v)});
 return ranks2.indexOf(card.v)>=0;
 }
 if(myId===r.attacker){
-if(t.length>=7)return false;if(t.length===0)return true;
+if(t.length>=7)return false;
+if(t.length>=defHand+beaten)return false;
+if(t.length===0)return true;
 if(t.some(function(p){return !p.defend}))return false;
 var ranks=[];t.forEach(function(p){ranks.push(p.attack.v);if(p.defend)ranks.push(p.defend.v)});
 return ranks.indexOf(card.v)>=0;
@@ -1951,10 +1953,13 @@ db.ref('rooms_durak/'+durakRoomId).once('value',function(s){
 var r=s.val();if(!r||r.status!=='playing')return;
 var hand=r.hands[myId]||[],card=hand[i];if(!card)return;
 var table=r.table||[];
+var defHand=(r.hands&&r.hands[r.defender]?r.hands[r.defender].length:0);
+var beaten=table.filter(function(p){return p.defend}).length;
 if(r.taking){
 if(myId===r.defender)return;
 if(r.doneBy&&r.doneBy[myId])return;
 if(table.length>=7)return;
+if(table.length>=defHand+beaten)return;
 var ranks=[];table.forEach(function(p){ranks.push(p.attack.v);if(p.defend)ranks.push(p.defend.v)});
 if(ranks.indexOf(card.v)<0)return;
 hand.splice(i,1);table.push({attack:card,defend:null});
@@ -1964,16 +1969,23 @@ return;
 }
 if(myId===r.attacker){
 if(table.length>=7)return;
+if(defHand===0&&!(r.deck&&r.deck.length)&&!r.trumpCard){
+db.ref('rooms_durak/'+durakRoomId).update({status:'finished',winner:r.defender});
+return;
+}
+if(table.length>=defHand+beaten)return;
 if(table.length>0){var ranks3=[];table.forEach(function(p){ranks3.push(p.attack.v);if(p.defend)ranks3.push(p.defend.v)});if(ranks3.indexOf(card.v)<0)return}
 if(table.some(function(p){return !p.defend}))return;
 hand.splice(i,1);table.push({attack:card,defend:null});
 var upd={table:table,turnStart:Date.now()};upd['hands/'+myId]=hand;
+if(hand.length===0&&!(r.deck&&r.deck.length)&&!r.trumpCard&&defHand===0){upd.status='finished';upd.winner=myId}
 db.ref('rooms_durak/'+durakRoomId).update(upd);
 }else if(myId===r.defender){
 var idx=table.findIndex(function(p){return !p.defend});if(idx<0)return;
 if(!durakCanBeat(card,table[idx].attack,r.trump))return;
 hand.splice(i,1);table[idx].defend=card;
 var upd2={table:table,turnStart:Date.now()};upd2['hands/'+myId]=hand;
+if(hand.length===0&&!(r.deck&&r.deck.length)&&!r.trumpCard){upd2.status='finished';upd2.winner=myId}
 db.ref('rooms_durak/'+durakRoomId).update(upd2);
 }
 });
