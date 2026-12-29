@@ -1331,7 +1331,7 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-  </script><script>
+    </script><script>
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
@@ -2032,7 +2032,7 @@ else{var e=document.createElement('div');e.style.cssText='width:56px;height:80px
 tb.appendChild(w);
 });
 }
-if(durakBazarBox){durakBazarBox.style.cssText='position:absolute;right:6px;bottom:6px;z-index:5;margin:0;padding:0';tb.appendChild(durakBazarBox)}
+if(durakBazarBox){durakBazarBox.style.cssText='position:absolute;right:0px;bottom:0px;z-index:5;margin:0;padding:0';tb.appendChild(durakBazarBox)}
 var h=document.getElementById('durakHand');h.innerHTML='';
 (r.hands[myId]||[]).forEach(function(c,i){
 var can2=durakCanPlay(r,c);
@@ -2044,7 +2044,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-                                                                    </script><script>
+  </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
