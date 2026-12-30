@@ -1,4 +1,4 @@
-[30/12 06:42] ...: <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -586,8 +586,7 @@ if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
 }
-</script>
-[30/12 06:42] ...: <script>
+</script><script>
 var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -761,7 +760,7 @@ c.innerHTML=
 '<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openDomino()">'+domThumbHTML()+'<div class="gameTitle">Domino'+micTxt+'</div><button>Oyna</button></div>'+
 '<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openZar()">'+zarThumbHTML()+'<div class="gameTitle">Zər'+micTxt+'</div><button>Oyna</button></div>'+
 '<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openDurak()">'+durakThumbHTML()+'<div class="gameTitle">Durak'+micTxt+'</div><button>Oyna</button></div>'+
-'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openSaski()">'+saskiThumbHTML()+'<div class="gameTitle">Şaşkı'+micTxt+'</div><button>Oyna</button></div>'+
+'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openSaski()"><div style="width:150px;height:170px;display:flex;align-items:center;justify-content:center;overflow:hidden">'+saskiThumbHTML()+'</div><div class="gameTitle">Şaşkı'+micTxt+'</div><button>Oyna</button></div>'+
 '<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openNerd()">'+nerdThumbHTML()+'<div class="gameTitle">Nərd'+micTxt+'</div><button>Oyna</button></div>'+
 '</div>';
 }
@@ -874,8 +873,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-</script>
-[30/12 06:43] ...: <script>
+</script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
