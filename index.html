@@ -738,30 +738,8 @@ h+='<div style="background:'+(dark?'#8b5a2b':'#e8c07a')+';display:flex;align-ite
 }
 return h+'</div></div>';
 }
-function nerdStack(color,n,down){
-var h='<div style="display:flex;flex-direction:'+(down?'column':'column-reverse')+';align-items:center;gap:1px;height:100%">';
-for(var i=0;i<n;i++)h+='<div style="width:9px;height:9px;min-height:9px;border-radius:50%;background:'+color+';border:1px solid rgba(0,0,0,.6);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)"></div>';
-return h+'</div>';
-}
-function nerdPoints(top){
-var h='<div style="position:absolute;left:13px;right:5px;'+(top?'top:2px':'bottom:2px')+';display:flex;justify-content:space-around">';
-for(var i=0;i<6;i++)h+='<div style="width:11px;height:54px;background:linear-gradient(#e6c65c,#8a6d1f);clip-path:polygon(50% '+(top?'100%':'0')+',0 '+(top?'0':'100%')+',100% '+(top?'0':'100%')+')"></div>';
-return h+'</div>';
-}
-function nerdHalf(left){
-return '<div style="position:relative;flex:1;background:linear-gradient(160deg,#4a2a12,#2e1808);overflow:hidden;border:1px solid #d4af3755">'
-+nerdPoints(true)+nerdPoints(false)
-+'<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);width:36px;height:36px;border:2px solid #d4af37;border-radius:6px"></div>'
-+'<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d4af37;font-size:20px">✦</div>'
-+(left?'<div style="position:absolute;left:1px;bottom:4px;height:150px">'+nerdStack('#f5f0e6',15,false)+'</div>'
-:'<div style="position:absolute;right:1px;top:4px;height:150px">'+nerdStack('#1450e6',15,true)+'</div>')
-+'</div>';
-}
 function nerdThumbHTML(){
-return '<div style="position:relative;width:100%;height:170px;display:flex;gap:6px;padding:7px;box-sizing:border-box;background:linear-gradient(160deg,#5b3413,#3a1f08);border:4px solid #2a1606;border-radius:6px;overflow:hidden">'
-+nerdHalf(true)+nerdHalf(false)
-+'<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.5);display:flex;gap:6px">'+zarDieHTML(6)+zarDieHTML(6)+'</div>'
-+'</div>';
+return '<img src="nerd.jpg" style="width:100%;height:170px;object-fit:cover;border-radius:6px;display:block">';
 }
 function renderGamesFallback(isSesli){
 var c=document.getElementById('folderPageContent');if(!c)return;
