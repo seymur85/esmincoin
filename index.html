@@ -586,8 +586,7 @@ if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
 }
-</script>
-[30/12 05:27] ...: <script>
+</script><script>
 var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -711,171 +710,7 @@ loadFolderCounts();checkMonthlyReset();renderLeaders();
 }
 function setAdBtn(){
 var b=document.getElementById('adBtn');if(!b)return;
-if(adsToday>=20){b.textContent='✅ Günlük Limit Doldu - Yarın 00:00';b.classList.add('off');b.disabled=true}
-else if(!adReady){b.textContent='📺 Reklam Yoxdur';b.classList.add('off');b.disabled=true}
-else{b.textContent='▶️ Reklamı İzle +30 Elmas';b.classList.remove('off');b.disabled=false}
-}
-function domThumbHTML(){
-return '<div class="domThumb"><div class="domThumbBig">'+domDots(1)+'<div style="height:3px;background:#222"></div>'+domDots(1)+'</div><div class="domThumbBig">'+domDots(6)+'<div style="height:3px;background:#222"></div>'+domDots(6)+'</div></div>';
-}
-function zarDieHTML(v){
-var m={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]},c='';
-for(var i=1;i<=9;i++)c+='<div style="display:flex;align-items:center;justify-content:center">'+(m[v].indexOf(i)>=0?'<span class="zarPip"></span>':'')+'</div>';
-return '<div class="zarDie">'+c+'</div>';
-}
-function zarThumbHTML(){return '<div class="zarThumb">'+zarDieHTML(6)+zarDieHTML(5)+'</div>'}
-function durakCardHTML(c){
-var r={6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K',14:'A'};
-return '<div class="dcTL"><div>'+r[c.v]+'</div><div>'+c.s+'</div></div><div class="dcC">'+c.s+'</div><div class="dcBR"><div>'+r[c.v]+'</div><div>'+c.s+'</div></div>';
-}
-function durakThumbHTML(){return '<div class="durakThumb"><div class="durakCard">'+durakCardHTML({v:14,s:'♠'})+'</div><div class="durakCard red">'+durakCardHTML({v:13,s:'♥'})+'</div></div>'}
-function saskiThumbHTML(){
-var h='<div style="display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:3px solid #5b3a1a">';
-for(var r=0;r<8;r++)for(var c=0;c<8;c++){
-var dark=(r+c)%2===1,p='';
-if(dark&&r<3)p='<div style="width:78%;height:78%;border-radius:50%;background:#111;border:2px solid #555"></div>';
-if(dark&&r>4)p='<div style="width:78%;height:78%;border-radius:50%;background:#fff;border:2px solid #999"></div>';
-h+='<div style="background:'+(dark?'#8b5a2b':'#e8c07a')+';display:flex;align-items:center;justify-content:center">'+p+'</div>';
-}
-return h+'</div>';
-}
-function nerdStack(color,n,down){
-var h='<div style="display:flex;flex-direction:'+(down?'column':'column-reverse')+';align-items:center;gap:2px;height:100%">';
-for(var i=0;i<n;i++)h+='<div style="width:14px;height:14px;min-height:14px;border-radius:50%;background:'+color+';border:1px solid rgba(0,0,0,.5)"></div>';
-return h+'</div>';
-}
-function nerdThumbHTML(){
-return '<div style="position:relative;width:100%;height:170px;background:#7a4a21;border:4px solid #5b3a1a;border-radius:6px;overflow:hidden">'
-+'<div style="position:absolute;right:18px;top:0;height:118px">'+nerdStack('#2563eb',15,true)+'</div>'
-+'<div style="position:absolute;left:18px;bottom:14px;height:118px">'+nerdStack('#fff',15,false)+'</div>'
-+'<div style="position:absolute;left:8px;bottom:4px;width:34px;height:6px;background:linear-gradient(90deg,#b8860b,#ffd700,#b8860b);border-radius:3px"></div>'
-+'<div style="position:absolute;right:8px;top:122px;width:34px;height:6px;background:linear-gradient(90deg,#b8860b,#ffd700,#b8860b);border-radius:3px"></div>'
-+'<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:8px">'+zarDieHTML(6)+zarDieHTML(6)+'</div>'
-+'</div>';
-}
-function renderGamesFallback(isSesli){
-var c=document.getElementById('folderPageContent');if(!c)return;
-var micTxt=isSesli?' <span class="mic3"></span> Səsli':'',sm=isSesli?'true':'false';
-c.innerHTML=
-'<div class="gamesGrid">'+
-'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openDomino()">'+domThumbHTML()+'<div class="gameTitle">Domino'+micTxt+'</div><button>Oyna</button></div>'+
-'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openZar()">'+zarThumbHTML()+'<div class="gameTitle">Zər'+micTxt+'</div><button>Oyna</button></div>'+
-'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openDurak()">'+durakThumbHTML()+'<div class="gameTitle">Durak'+micTxt+'</div><button>Oyna</button></div>'+
-'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openSaski()">'+saskiThumbHTML()+'<div class="gameTitle">Şaşkı'+micTxt+'</div><button>Oyna</button></div>'+
-'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openNerd()">'+nerdThumbHTML()+'<div class="gameTitle">Nərd'+micTxt+'</div><button>Oyna</button></div>'+
-'</div>';
-}
-function openFolder(n){
-currentFolder=n;
-if(n=='esmin')cleanExpiredEsminAds();
-if(n=='sesli'&&!micStream){micOn=false;ensureMic().then(function(){if(micStream)micStream.getAudioTracks().forEach(function(t){t.enabled=false})}).catch(function(){})}
-document.getElementById('folderTitle').innerHTML=(folderIcons[n]||'📁')+' '+(folderNames[n]||n);
-var tb=document.getElementById('folderTopLimit');
-if(n=='games'||n=='sesli')tb.style.display='none';
-else{
-tb.style.display='block';
-var cfg=folderConfig[n],cnt=folderCounts[n]||0;
-document.getElementById('folderTopL1').textContent='Günlük limit '+cnt+'/'+cfg.limit;
-document.getElementById('folderTopL2').textContent=n=='esmin'?'Hər reklam 20 elmas':n=='youtube'?'Hər izləmə 15 elmas':'Hər reklam 30 elmas';
-}
-document.getElementById('folderPage').classList.add('open');
-renderFolderPage(n);
-}
-function renderFolderPage(n){
-if(n=='esmin')cleanExpiredEsminAds();
-var c=document.getElementById('folderPageContent');if(!c)return;
-if(n=='games'){renderGamesFallback(false);return}
-if(n=='sesli'){renderGamesFallback(true);return}
-var l=folderAds[n]||[];
-if(!l.length){
-c.innerHTML='<div class="folderCenter"><button class="refreshBig" onclick="refreshFolder()">🔄 Yenilə</button><div>'+(emptyTexts[n]||'Hələlik reklam yoxdur')+'</div></div>';
-return;
-}
-var cfg=folderConfig[n],h='<div class="adsGrid">';
-l.forEach(function(ad,i){
-h+='<div class="adCard"><div class="adIcon">'+esc(ad.icon||'📢')+'</div><div class="adTitle">'+esc(ad.title||ad.link||('Reklam '+(i+1)))+'</div><div class="adReward">+'+cfg.reward+' 💎</div><button onclick="watchAd(\''+n+'\','+i+')">İzlə</button></div>';
-});
-c.innerHTML=h+'</div>';
-}
-function watchAd(f,idx){
-var cfg=folderConfig[f];
-if((folderCounts[f]||0)>=cfg.limit)return;
-var ad=(folderAds[f]||[])[idx];
-if(f=='esmin'&&ad&&ad.link){
-var u=ad.link;
-if(!/^https?:\/\//i.test(u))u='https://'+u;
-window.open(u,'_blank');
-}
-folderCounts[f]=(folderCounts[f]||0)+1;
-dia+=cfg.reward;adsToday+=1;
-lsSet('folderCounts',JSON.stringify(folderCounts));
-lsSet('adsCount',''+adsToday);
-var t=document.getElementById('folderTopL1');
-if(t)t.textContent='Günlük limit '+folderCounts[f]+'/'+cfg.limit;
-update();renderFolderPage(f);
-}
-function closeFolder(){document.getElementById('folderPage').classList.remove('open');currentFolder=null}
-var refreshingFolder=null;
-function refreshFolder(){
-var f=currentFolder;if(!f||refreshingFolder)return;
-refreshingFolder=f;
-document.getElementById('folderPageContent').innerHTML='<div class="loadingBox"><div class="spinner"></div><div>Loading...</div></div>';
-setTimeout(function(){refreshingFolder=null;renderFolderPage(f)},1000);
-}
-function openPlaceAd(){
-document.getElementById('placeAdModal').classList.add('open');
-document.getElementById('placeAdBal').textContent=dia;
-document.getElementById('sendMsg').textContent='';
-document.getElementById('sendMsg').className='sendMsg';
-updateSendBtn();
-}
-function closePlaceAd(){document.getElementById('placeAdModal').classList.remove('open')}
-function updateSendBtn(){
-var b=document.getElementById('sendAdBtn');if(!b)return;
-if(dia<10000){b.classList.add('disabled');b.disabled=true}
-else{b.classList.remove('disabled');b.disabled=false}
-}
-function sendAd(){
-var m=document.getElementById('sendMsg');
-var l=document.getElementById('adLinkInput').value.trim();
-if(!l){m.textContent='Lütfən link yapışdır';m.className='sendMsg';return}
-if(dia<10000){m.textContent='Balansınızda kifayət qədər elmas yoxdur';m.className='sendMsg';return}
-dia-=10000;
-folderAds.esmin.unshift({title:l,link:l,icon:'📢',createdAt:Date.now()});
-saveEsminAds();update();
-m.textContent='✅ Reklamınız göndərildi! 24 saatlıq • 10.000 💎 çıxıldı';
-m.className='sendMsg ok';
-document.getElementById('adLinkInput').value='';
-updateSendBtn();
-setTimeout(closePlaceAd,1200);
-}
-function openPets(){
-var l=document.getElementById('petList');l.innerHTML='';
-document.getElementById('unlockedCount').textContent=unlocked.length;
-for(var i=1;i<=1000;i++){
-var o=unlocked.indexOf(i)>=0,d=document.createElement('div');
-d.className='petCard'+(o?'':' locked')+(i==1000?' final':'');
-if(i==1000)d.innerHTML='<div class="emoji">🐉</div><div class="nameTxt">Efsane Ejderha - Son Hayvan</div><div class="lvlTxt">Seviye 1000</div><div class="priceTxt">'+fmtCoin(priceMap[i])+'</div><div class="priceTxt">+'+fmtCoin(earnMap[i])+'/30sn</div>';
-else if(o)d.innerHTML='<div class="emoji">'+levelPets[i]+'</div><div class="nameTxt">'+petNames[i]+'</div><div class="lvlTxt">Seviye '+i+'</div><div class="priceTxt">'+fmtCoin(priceMap[i])+'</div><div class="priceTxt">+'+fmtCoin(earnMap[i])+'/30sn</div>';
-else d.innerHTML='<div class="q">?</div><div class="nameTxt">'+petNames[i]+'</div><div class="lvlTxt">Seviye '+i+'</div><div class="priceTxt">'+fmtCoin(priceMap[i])+'</div><div class="priceTxt">+'+fmtCoin(earnMap[i])+'/30sn</div>';
-l.appendChild(d);
-}
-document.getElementById('petModal').classList.add('open');
-}
-function closePets(){document.getElementById('petModal').classList.remove('open')}
-function finishReturn(closeFn,isWinner,prize){
-var o=document.createElement('div');
-o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:40000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px';
-if(isWinner){
-o.innerHTML='<div style="font-size:70px">🏆</div><div style="font-weight:900;font-size:30px">Qalib gəldin!</div><div style="font-weight:900;font-size:24px;color:#f5c518">Ödül: +'+prize+' 💎</div><button style="padding:14px 34px;border:0;border-radius:12px;background:#f5c518;font-weight:900;font-size:17px">Geri</button>';
-}else{
-o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;font-size:30px">Uduzdun</div><div style="font-weight:900;font-size:24px;color:#ff6b6b">-100 💎</div><button style="padding:14px 34px;border:0;border-radius:12px;background:#f5c518;font-weight:900;font-size:17px">Geri</button>';
-}
-o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
-document.body.appendChild(o);
-}
-</script>
-[30/12 05:27] ...: <script>
+if(adsToday>=20){b.textContent='✅ Günlük Limit Doldu - Y<script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1345,8 +1180,7 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-</script>
-[30/12 05:27] ...: <script>
+</script><script>
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
@@ -1355,9 +1189,9 @@ speakerOff=!speakerOff;
 btn.innerHTML=speakerOff?spkHTML+offHTML:spkHTML;
 }
 function gameHead(prefix,icon,title,quitFn,micId){
-return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">'+
+return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;position:relative">'+
 '<button onclick="'+quitFn+'()" style="background:#fff;border:0;width:32px;height:32px;border-radius:50%;font-weight:900;flex:0 0 auto">✕</button>'+
-'<div style="text-align:left;margin-left:2px"><div style="font-weight:900;font-size:22px;white-space:nowrap">'+icon+' '+title+'</div>'+
+'<div style="position:absolute;left:50%;transform:translateX(-50%);text-align:center"><div style="font-weight:900;font-size:22px;white-space:nowrap;text-align:center">'+icon+' '+title+'</div>'+
 '<div id="'+prefix+'Status" style="display:none"></div></div>'+
 '<div style="flex:1"></div>'+
 '<button class="micBtn" id="'+micId+'" onclick="toggleMic(this)"><span class="mic3"></span><span class="offX">✕</span></button>'+
@@ -1441,8 +1275,7 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-</script>
-[30/12 05:27] ...: <script>
+  </script>[30/12 05:27] ...: <script>
 var domSizeStyle=document.createElement('style');
 domSizeStyle.textContent='.domTile{width:50px!important;min-width:50px!important;height:96px!important;flex:0 0 50px!important}';
 document.head.appendChild(domSizeStyle);
