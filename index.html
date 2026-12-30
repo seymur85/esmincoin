@@ -10,15 +10,13 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
 body{background:#2a1650;color:#fff;font-family:Arial}
-.app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:6px 10px 0;background:radial-gradient(circle at 15% 0%,rgba(168,85,247,.55),transparent 45%),radial-gradient(circle at 90% 25%,rgba(0,198,255,.35),transparent 45%),linear-gradient(180deg,#3b1d6e,#1a0b33)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-shrink:0}
-.logo{font-weight:900;font-size:14px;color:#000;background:linear-gradient(90deg,#f5c518,#ffe45c,#f5c518);padding:7px 8px;border-radius:10px;position:relative;overflow:hidden;white-space:nowrap;animation:esminShine 1.2s infinite}
-.logo span{color:#d40000}
-.logo::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);animation:barShine 1.2s infinite}
-@keyframes esminShine{50%{filter:brightness(1.35);box-shadow:0 0 18px rgba(245,197,24,1)}}
-.coinMid,.diaMid{background:linear-gradient(180deg,rgba(168,85,247,.65),rgba(0,0,0,.4));border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px rgba(168,85,247,.55);padding:6px 8px;border-radius:20px;font-weight:900;font-size:14px}
+.app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:6px 6px 0;background:radial-gradient(circle at 15% 0%,rgba(168,85,247,.55),transparent 45%),radial-gradient(circle at 90% 25%,rgba(0,198,255,.35),transparent 45%),linear-gradient(180deg,#3b1d6e,#1a0b33)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:2px;flex-shrink:0}
+.logo{font-weight:900;font-size:15px;letter-spacing:-.5px;color:#000;background:#f5c518;padding:7px 5px;border-radius:10px;white-space:nowrap;flex-shrink:0;animation:dailyBlink 1.2s infinite}
+.logo span{color:#000}
+.coinMid,.diaMid{background:linear-gradient(180deg,rgba(168,85,247,.65),rgba(0,0,0,.4));border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px rgba(168,85,247,.55);padding:6px 5px;border-radius:20px;font-weight:900;font-size:11px;white-space:nowrap}
 .coinMid b,.diaMid b{color:#f5c518}
-.usdRight{background:linear-gradient(180deg,rgba(0,198,255,.5),rgba(0,0,0,.4));border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px rgba(0,198,255,.45);padding:6px 8px;border-radius:20px;font-weight:900;font-size:13px}
+.usdRight{background:linear-gradient(180deg,rgba(0,198,255,.5),rgba(0,0,0,.4));border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px rgba(0,198,255,.45);padding:6px 5px;border-radius:20px;font-weight:900;font-size:10px;white-space:nowrap}
 .usdRight b{color:#22ff88}
 .lvlBox{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border-radius:14px;padding:8px 10px;margin:6px 0}
 .lvlNum{font-weight:900;font-size:13px;background:#ffd700;color:#000;padding:4px 7px;border-radius:20px}
@@ -1430,7 +1428,7 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-    </script><script>
+  </script><script>
 var domSizeStyle=document.createElement('style');
 domSizeStyle.textContent='.domTile{width:50px!important;min-width:50px!important;height:96px!important;flex:0 0 50px!important}';
 document.head.appendChild(domSizeStyle);
@@ -2074,7 +2072,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-  </script><script>
+   </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2175,7 +2173,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-  </script><script>
+          </script><script>
 var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
