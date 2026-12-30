@@ -101,6 +101,8 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 .folderPage.open{display:flex}
 .folderPageTop{display:flex;justify-content:space-between;align-items:center}
 .folderPageTop h3{font-size:20px;font-weight:900;flex:1;text-align:center}
+.folderPageTop .closeBtn{order:-1}
+.folderPageTop>div:first-child{order:1}
 #folderPageContent{min-height:0}
 .folderCenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .refreshBig{padding:12px 28px;border:0;border-radius:12px;background:#f5c518;font-weight:900;font-size:15px}
@@ -132,7 +134,8 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 .sendMsg.ok{color:#22ff88}
 </style>
 </head>
-<body><style>
+<body>
+[30/12 10:18] ...: <style>
 #dominoPage,#zarPage,#durakPage,#saskiPage,#nerdPage{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0f5132,#063d24);z-index:20000;flex-direction:column;padding:10px}
 #zarPage{background:linear-gradient(180deg,#7b2fff,#1a0b33)}
 #durakPage{background:linear-gradient(180deg,#0b3d2e,#071f18)}
@@ -342,7 +345,8 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 <div style="font-weight:900;font-size:20px">Reklam gedir...</div>
 <div id="adOverlayTimer" style="font-weight:900;font-size:28px;color:#f5c518">5</div>
 <div style="font-size:12px;color:#aaa">Zəhmət olmasa gözlə</div>
-</div><script>
+</div>
+[30/12 10:18] ...: <script>
 function go(id,btn){
 document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
 document.getElementById('p-'+id).classList.add('active');
@@ -584,7 +588,8 @@ if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
 }
-  </script><script>
+</script>
+[30/12 10:19] ...: <script>
 var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -861,7 +866,8 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-  </script><script>
+</script>
+[30/12 10:19] ...: <script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1331,7 +1337,8 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-                   </script><script>
+</script>
+[30/12 10:20] ...: <script>
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
@@ -1426,7 +1433,8 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-  </script><script>
+</script>
+[30/12 10:20] ...: <script>
 var domSizeStyle=document.createElement('style');
 domSizeStyle.textContent='.domTile{width:50px!important;min-width:50px!important;height:96px!important;flex:0 0 50px!important}';
 document.head.appendChild(domSizeStyle);
@@ -1487,7 +1495,7 @@ domOver=true;domPaid=true;
 quitLeft('rooms_dom',domRoomId,domBackToInfo);
 }else closeDomino();
 }
-function closeDomino(){stopVoice();if(window['_qCancel_dom'])try{window['_qCancel_dom']()}catch(e){}if(domRoomRef)try{domRoomRef.off('value')}catch(e){}if(domTimerInt)clearInterval(domTimerInt);if(domDrawTimer)clearTimeout(domDrawTimer);domDrawTimer=null;document.getElementById('dominoPage').style.display='none';document.getElementById('domTimer').style.display='none';domRoomId=null;domOver=false;domPaid=false}
+function closeDomino(){stopVoice();if(window['_qCancel_dom'])try{window['_qCancel_dom']()}catch(e){}if(domRoomRef)try{domRoomRef.off('value')}catch(e){}if(domTimerInt)clearInterval(domTimerInt);if(domDrawTimer)clearTimeout(domDrawTimer);domDrawTimer=null;document.getElementById('dominoPage').style.display='none';document.getElementById('domTimer').style.display='none';domRoomId=null;domOver=false;domPaid=false;openFolder(sesliMode?'sesli':'games')}
 function domJoin(rid){
 domRoomId=rid;domDrawSent=false;showMic('domMic');payStake(rid);
 document.getElementById('domInfoBox').style.display='none';document.getElementById('domSearchBox').style.display='none';document.getElementById('domGameBox').style.display='flex';document.getElementById('domTimer').style.display='flex';
@@ -1702,7 +1710,8 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-                                       </script><script>
+</script>
+[30/12 10:21] ...: <script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function zarRemoveYeniden(){document.querySelectorAll('#zarPage button').forEach(function(b){if(b.textContent.indexOf('Yenidən')>=0)b.remove()})}
 function openZar(){hideMics();zarRemoveYeniden();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
@@ -1726,7 +1735,7 @@ zarOver=true;zarPaid=true;
 quitLeft('rooms_zar',zarRoomId,zarBackToInfo);
 }else closeZar();
 }
-function closeZar(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);document.getElementById('zarPage').style.display='none';document.getElementById('zarTimer').style.display='none';zarRoomId=null;zarOver=false;zarPaid=false}
+function closeZar(){stopVoice();if(window['_qCancel_zar'])try{window['_qCancel_zar']()}catch(e){}if(zarRoomRef)try{zarRoomRef.off('value')}catch(e){}if(zarTimerInt)clearInterval(zarTimerInt);document.getElementById('zarPage').style.display='none';document.getElementById('zarTimer').style.display='none';zarRoomId=null;zarOver=false;zarPaid=false;openFolder(sesliMode?'sesli':'games')}
 function zarJoin(rid){
 zarRoomId=rid;showMic('zarMic');payStake(rid);zarRemoveYeniden();
 document.getElementById('zarInfoBox').style.display='none';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='flex';document.getElementById('zarTimer').style.display='flex';
@@ -1795,7 +1804,8 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-                                       </script><script>
+</script>
+[30/12 10:21] ...: <script>
 var durakStyle=document.createElement('style');
 durakStyle.textContent=
 '#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
@@ -1886,7 +1896,7 @@ durakOver=true;durakPaid=true;
 quitLeft('rooms_durak',durakRoomId,durakBackToInfo);
 }else closeDurak();
 }
-function closeDurak(){stopVoice();if(window['_qCancel_durak'])try{window['_qCancel_durak']()}catch(e){}if(durakRoomRef)try{durakRoomRef.off('value')}catch(e){}if(durakTimerInt)clearInterval(durakTimerInt);document.getElementById('durakPage').style.display='none';document.getElementById('durakTimer').style.display='none';durakRoomId=null;durakOver=false;durakPaid=false}
+function closeDurak(){stopVoice();if(window['_qCancel_durak'])try{window['_qCancel_durak']()}catch(e){}if(durakRoomRef)try{durakRoomRef.off('value')}catch(e){}if(durakTimerInt)clearInterval(durakTimerInt);document.getElementById('durakPage').style.display='none';document.getElementById('durakTimer').style.display='none';durakRoomId=null;durakOver=false;durakPaid=false;openFolder(sesliMode?'sesli':'games')}
 function durakJoin(rid){
 durakRoomId=rid;showMic('durakMic');payStake(rid);
 document.getElementById('durakInfoBox').style.display='none';document.getElementById('durakSearchBox').style.display='none';document.getElementById('durakGameBox').style.display='flex';document.getElementById('durakTimer').style.display='flex';
@@ -2070,7 +2080,8 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-  </script><script>
+</script>
+[30/12 10:22] ...: <script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2100,7 +2111,7 @@ saskiOver=true;saskiPaid=true;
 quitLeft('rooms_saski',saskiRoomId,saskiBackToInfo);
 }else closeSaski();
 }
-function closeSaski(){stopVoice();if(window['_qCancel_saski'])try{window['_qCancel_saski']()}catch(e){}if(saskiRoomRef)try{saskiRoomRef.off('value')}catch(e){}if(saskiTimerInt)clearInterval(saskiTimerInt);document.getElementById('saskiPage').style.display='none';document.getElementById('saskiTimer').style.display='none';saskiRoomId=null;saskiOver=false;saskiSel=-1;saskiPaid=false}
+function closeSaski(){stopVoice();if(window['_qCancel_saski'])try{window['_qCancel_saski']()}catch(e){}if(saskiRoomRef)try{saskiRoomRef.off('value')}catch(e){}if(saskiTimerInt)clearInterval(saskiTimerInt);document.getElementById('saskiPage').style.display='none';document.getElementById('saskiTimer').style.display='none';saskiRoomId=null;saskiOver=false;saskiSel=-1;saskiPaid=false;openFolder(sesliMode?'sesli':'games')}
 function saskiJoin(rid){
 saskiRoomId=rid;showMic('saskiMic');payStake(rid);
 document.getElementById('saskiInfoBox').style.display='none';document.getElementById('saskiSearchBox').style.display='none';document.getElementById('saskiGameBox').style.display='flex';document.getElementById('saskiTimer').style.display='flex';
@@ -2171,7 +2182,8 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-  </script><script>
+</script>
+[30/12 10:22] ...: <script>
 var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
@@ -2204,7 +2216,7 @@ nerdOver=true;nerdPaid=true;
 quitLeft('rooms_nerd',nerdRoomId,nerdBackToInfo);
 }else closeNerd();
 }
-function closeNerd(){stopVoice();if(window['_qCancel_nerd'])try{window['_qCancel_nerd']()}catch(e){}if(nerdRoomRef)try{nerdRoomRef.off('value')}catch(e){}if(nerdTimerInt)clearInterval(nerdTimerInt);document.getElementById('nerdPage').style.display='none';document.getElementById('nerdTimer').style.display='none';nerdRoomId=null;nerdOver=false;nerdSel=-1;nerdPaid=false}
+function closeNerd(){stopVoice();if(window['_qCancel_nerd'])try{window['_qCancel_nerd']()}catch(e){}if(nerdRoomRef)try{nerdRoomRef.off('value')}catch(e){}if(nerdTimerInt)clearInterval(nerdTimerInt);document.getElementById('nerdPage').style.display='none';document.getElementById('nerdTimer').style.display='none';nerdRoomId=null;nerdOver=false;nerdSel=-1;nerdPaid=false;openFolder(sesliMode?'sesli':'games')}
 function nerdJoin(rid){
 nerdRoomId=rid;showMic('nerdMic');payStake(rid);
 document.getElementById('nerdInfoBox').style.display='none';document.getElementById('nerdSearchBox').style.display='none';document.getElementById('nerdGameBox').style.display='flex';document.getElementById('nerdTimer').style.display='flex';
