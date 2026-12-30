@@ -12,8 +12,10 @@ html,body{height:100%;overflow:hidden}
 body{background:#2a1650;color:#fff;font-family:Arial}
 .app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:6px 10px 0;background:radial-gradient(circle at 15% 0%,rgba(168,85,247,.55),transparent 45%),radial-gradient(circle at 90% 25%,rgba(0,198,255,.35),transparent 45%),linear-gradient(180deg,#3b1d6e,#1a0b33)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-shrink:0}
-.logo{font-weight:900;font-size:15px}
-.logo span{color:#f5c518}
+.logo{font-weight:900;font-size:15px;animation:esminBlink 1s infinite}
+.logo span{color:#f5c518;animation:esminBlink2 1s infinite}
+@keyframes esminBlink{0%{color:#fff;text-shadow:0 0 5px #fff,0 0 15px #f5c518;transform:scale(1)}25%{color:#f5c518;text-shadow:0 0 5px #f5c518,0 0 20px #ff8800;transform:scale(1.1)}50%{color:#00ff88;text-shadow:0 0 5px #00ff88,0 0 20px #00ff88;transform:scale(1)}75%{color:#ff00cc;text-shadow:0 0 5px #ff00cc,0 0 20px #ff00cc;transform:scale(1.1)}100%{color:#fff;text-shadow:0 0 5px #fff,0 0 15px #f5c518;transform:scale(1)}}
+@keyframes esminBlink2{0%{color:#f5c518}25%{color:#00c6ff}50%{color:#ff2222}75%{color:#22ff88}100%{color:#f5c518}}
 .coinMid,.diaMid{background:linear-gradient(180deg,rgba(168,85,247,.65),rgba(0,0,0,.4));border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px rgba(168,85,247,.55);padding:6px 8px;border-radius:20px;font-weight:900;font-size:14px}
 .coinMid b,.diaMid b{color:#f5c518}
 .usdRight{background:linear-gradient(180deg,rgba(0,198,255,.5),rgba(0,0,0,.4));border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px rgba(0,198,255,.45);padding:6px 8px;border-radius:20px;font-weight:900;font-size:13px}
@@ -134,8 +136,7 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 .sendMsg.ok{color:#22ff88}
 </style>
 </head>
-<body>
-[30/12 10:18] ...: <style>
+<body><style>
 #dominoPage,#zarPage,#durakPage,#saskiPage,#nerdPage{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0f5132,#063d24);z-index:20000;flex-direction:column;padding:10px}
 #zarPage{background:linear-gradient(180deg,#7b2fff,#1a0b33)}
 #durakPage{background:linear-gradient(180deg,#0b3d2e,#071f18)}
@@ -345,8 +346,7 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 <div style="font-weight:900;font-size:20px">Reklam gedir...</div>
 <div id="adOverlayTimer" style="font-weight:900;font-size:28px;color:#f5c518">5</div>
 <div style="font-size:12px;color:#aaa">Zəhmət olmasa gözlə</div>
-</div>
-[30/12 10:18] ...: <script>
+</div><script>
 function go(id,btn){
 document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
 document.getElementById('p-'+id).classList.add('active');
@@ -588,8 +588,7 @@ if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
 }
-</script>
-[30/12 10:19] ...: <script>
+                                                            </script><script>
 var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -866,8 +865,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-</script>
-[30/12 10:19] ...: <script>
+  </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1337,8 +1335,7 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-</script>
-[30/12 10:20] ...: <script>
+  </script><script>
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
@@ -1375,9 +1372,12 @@ if(baslatFn)h+='<div id="'+prefix+'BaslatBox" style="display:block;width:100%"><
 h+='<button onclick="'+backFn+'()" style="padding:10px 24px;border:0;border-radius:10px;background:#fff;font-weight:900">Geri</button></div></div>';
 return h;
 }
+var dom66Dot='<i style="width:5px;height:5px;background:#111;border-radius:50%;display:block"></i>';
+var dom66Half='<span style="display:grid;grid-template-columns:repeat(2,5px);gap:2px">'+dom66Dot+dom66Dot+dom66Dot+dom66Dot+dom66Dot+dom66Dot+'</span>';
+var dom66HTML='<span style="display:inline-flex;vertical-align:middle;align-items:center;background:#f3e9d2;border:2px solid #333;border-radius:5px;padding:3px 4px;gap:4px"><span style="display:flex">'+dom66Half+'</span><span style="width:2px;align-self:stretch;background:#333"></span><span style="display:flex">'+dom66Half+'</span></span>';
 document.getElementById('dominoPage').innerHTML=
-gameHead('dom','🎲','Domino','domQuit','domMic')+
-infoHTML('dom','🎲','Domino',['🏆 <b>Uduş: 2 nəfər 200 💎 • 3 nəfər 300 💎 • 4 nəfər 400 💎</b>','👥 2-4 nəfər qoşulur • 1 nəfər tapılsa BAŞLAT yanır','💎 Hər kəsdən avtomatik 100 💎 çıxılır, hamısı qalibə köçür','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'domStartSearch')+
+gameHead('dom',dom66HTML,'Domino','domQuit','domMic')+
+infoHTML('dom','','Domino',['🏆 <b>Uduş: 2 nəfər 200 💎 • 3 nəfər 300 💎 • 4 nəfər 400 💎</b>','👥 2-4 nəfər qoşulur • 1 nəfər tapılsa BAŞLAT yanır','💎 Hər kəsdən avtomatik 100 💎 çıxılır, hamısı qalibə köçür','🚪 Oyundan çıxan dərhal uduzur, -100 💎 çıxılır, həmin oyuna bir də girə bilmir','👥 Ancaq canlı insan - BOT yoxdur'],'domStartSearch')+
 searchHTML('dom',4,'domBackToInfo','domBaslat')+
 '<div id="domGameBox" style="display:none;flex:1;flex-direction:column;min-height:0"><div id="domTop" style="margin:8px 0 4px"></div>'+
 '<div id="domBoard" style="flex:1;background:rgba(0,0,0,.25);border-radius:14px;padding:10px;overflow-y:auto;position:relative;min-height:140px"></div>'+
@@ -1433,8 +1433,7 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-</script>
-[30/12 10:20] ...: <script>
+                  </script><script>
 var domSizeStyle=document.createElement('style');
 domSizeStyle.textContent='.domTile{width:50px!important;min-width:50px!important;height:96px!important;flex:0 0 50px!important}';
 document.head.appendChild(domSizeStyle);
@@ -1710,8 +1709,7 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-</script>
-[30/12 10:21] ...: <script>
+  </script><script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function zarRemoveYeniden(){document.querySelectorAll('#zarPage button').forEach(function(b){if(b.textContent.indexOf('Yenidən')>=0)b.remove()})}
 function openZar(){hideMics();zarRemoveYeniden();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
@@ -1804,8 +1802,7 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-</script>
-[30/12 10:21] ...: <script>
+  </script><script>
 var durakStyle=document.createElement('style');
 durakStyle.textContent=
 '#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
@@ -2080,8 +2077,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-</script>
-[30/12 10:22] ...: <script>
+                                                            </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2182,8 +2178,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-</script>
-[30/12 10:22] ...: <script>
+  </script><script>
 var nerdRoomId=null,nerdRoomRef=null,nerdOver=false,nerdTimerInt=null,nerdSel=-1,nerdPaid=false;
 function nerdStartBoard(){
 var b=[];
