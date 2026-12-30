@@ -95,8 +95,8 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 .leaderAvatar img{width:100%;height:100%;object-fit:cover}
 .leaderName{flex:1;font-weight:900;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .leaderDia{font-weight:900;color:#f5c518}
-.leaderMonth{text-align:center;font-size:11px;color:#aaa;margin-bottom:4px}
-.leaderMonth b{color:#f5c518}
+.leaderMonth{text-align:center;font-size:14px;font-weight:900;color:#0050ff;background:#ffff00;border:2px solid #fff;border-radius:12px;padding:8px 4px;margin:10px 0 4px;white-space:nowrap;animation:dailyBlink 1.2s infinite}
+.leaderMonth b{color:#0050ff}
 .folderPage{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#5b2ee5,#1a0b33);z-index:10001;flex-direction:column;padding:14px 12px 10px}
 .folderPage.open{display:flex}
 .folderPageTop{display:flex;justify-content:space-between;align-items:center}
@@ -863,7 +863,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-               </script><script>
+  </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1704,7 +1704,7 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-  </script><script>
+                                       </script><script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function zarRemoveYeniden(){document.querySelectorAll('#zarPage button').forEach(function(b){if(b.textContent.indexOf('Yenidən')>=0)b.remove()})}
 function openZar(){hideMics();zarRemoveYeniden();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
