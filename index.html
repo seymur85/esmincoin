@@ -584,7 +584,7 @@ if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
 }
-                                                                                  </script><script>
+  </script><script>
 var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -708,32 +708,13 @@ return '<div style="width:100%;height:110px;border-radius:6px;overflow:hidden;bo
 +white+blue+die(158,94,6)+die(212,94,5)
 +'</svg></div>';
 }
-function openGameSafe(pageId,prefix,fnName,startFnName){
-closeFolder();
-var page=document.getElementById(pageId);
-try{if(typeof window[fnName]=='function')window[fnName]()}catch(e){}
-if(page&&!page.classList.contains('open')){
-page.classList.add('open');
-var info=document.getElementById(prefix+'InfoBox'),search=document.getElementById(prefix+'SearchBox'),game=document.getElementById(prefix+'GameBox');
-if(info)info.style.display='block';
-if(search)search.style.display='none';
-if(game)game.style.display='none';
-}
-var btn=document.getElementById(prefix+'StartBtn');
-if(btn)btn.onclick=function(){
-try{if(typeof window[startFnName]=='function'){window[startFnName]();return}}catch(e){}
-var info=document.getElementById(prefix+'InfoBox'),search=document.getElementById(prefix+'SearchBox');
-if(info)info.style.display='none';
-if(search)search.style.display='flex';
-};
-}
 function renderGamesFallback(isSesli){
 var c=document.getElementById('folderPageContent');if(!c)return;
 var micTxt=isSesli?' <span class="mic3"></span> Səsli':'',sm=isSesli?'true':'false';
 c.innerHTML='<div class="gamesGrid">'
-+'<div class="gameCard" onclick="sesliMode='+sm+';openGameSafe(\'dominoPage\',\'dom\',\'openDomino\',\'domStartSearch\')">'+domThumbHTML()+'<div class="gameTitle">Domino'+micTxt+'</div><button>Oyna</button></div>'
++'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openDomino()">'+domThumbHTML()+'<div class="gameTitle">Domino'+micTxt+'</div><button>Oyna</button></div>'
 +'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openZar()">'+zarThumbHTML()+'<div class="gameTitle">Zər'+micTxt+'</div><button>Oyna</button></div>'
-+'<div class="gameCard" onclick="sesliMode='+sm+';openGameSafe(\'durakPage\',\'durak\',\'openDurak\',\'durakStartSearch\')">'+durakThumbHTML()+'<div class="gameTitle">Durak'+micTxt+'</div><button>Oyna</button></div>'
++'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openDurak()">'+durakThumbHTML()+'<div class="gameTitle">Durak'+micTxt+'</div><button>Oyna</button></div>'
 +'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openSaski()">'+saskiThumbHTML()+'<div class="gameTitle">Şaşkı'+micTxt+'</div><button>Oyna</button></div>'
 +'<div class="gameCard" onclick="closeFolder();sesliMode='+sm+';openNerd()">'+nerdThumbHTML()+'<div class="gameTitle">Nərd'+micTxt+'</div><button>Oyna</button></div></div>';
 }
@@ -813,7 +794,7 @@ else o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-                                                                                  </script><script>
+  </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
