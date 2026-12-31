@@ -2176,6 +2176,13 @@ bEl.appendChild(cell);
   </script><script>
 var paraBtn=null;
 var TAKAS_RATE=100;
+var WARN_LIMIT=5;
+var MEKTUB_GUN=7;
+var BAN_SEBEB='Qaydaları pozduguna görə';
+var KANAL_LINK='';
+var QAYDALAR_YAZI='';
+var OYUN_ADI='EsminCoin';
+var AYAR={};
 var ADMIN_ID='u8b9qhzf';
 var ADMIN1_ADLAR=['Oyunçular','Balanslar','Ban','Məktub','Statistika','Şikayətlər','Tarixçə','Hədiyyələr','Referallar','Ayarlar'];
 function mesajGoster(t){
@@ -2194,13 +2201,14 @@ if(banDinlenilir)return;
 try{
 if(!db||typeof myId==='undefined'||!myId)return;
 banDinlenilir=true;
-db.ref('users/'+myId+'/banned').on('value',function(s){
-var banli=!!s.val()&&myId!==ADMIN_ID;
+db.ref('users/'+myId).on('value',function(s){
+var v=s.val()||{};
+var banli=!!v.banned&&myId!==ADMIN_ID;
 var old=document.getElementById('banEkran');
 if(banli&&!old){
 var d=document.createElement('div');
 d.id='banEkran';
-d.innerHTML='<div style="font-size:80px">🚫</div><div style="font-weight:900;font-size:28px">Admin tərəfindən ban olunmusuz</div><div style="color:#aaa;font-weight:700">Proqrama girə bilməzsən</div>';
+d.innerHTML='<div style="font-size:80px">🚫</div><div style="font-weight:900;font-size:28px">Admin tərəfindən ban olunmusuz</div><div style="color:#f5c518;font-weight:800;font-size:17px;max-width:88%">Səbəb: '+esc(v.banReason||BAN_SEBEB)+'</div><div style="color:#aaa;font-weight:700">Proqrama girə bilməzsən</div>';
 d.style.cssText='position:fixed;inset:0;background:#111;color:#fff;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px';
 document.body.appendChild(d);
 }
@@ -2209,6 +2217,46 @@ if(!banli&&old)old.remove();
 }catch(e){}
 }
 setInterval(banYoxla,1000);
+var ayarDinlenilir=false,yeniMektubYoxlandi=false;
+function ayarlariYukle(){
+if(ayarDinlenilir)return;
+try{
+if(!db||typeof myId==='undefined'||!myId)return;
+ayarDinlenilir=true;
+db.ref('settings').on('value',function(s){
+AYAR=s.val()||{};
+if(AYAR.takasRate)TAKAS_RATE=AYAR.takasRate;
+if(AYAR.warnLimit)WARN_LIMIT=AYAR.warnLimit;
+if(AYAR.mektubGun)MEKTUB_GUN=AYAR.mektubGun;
+if(AYAR.banSebeb)BAN_SEBEB=AYAR.banSebeb;
+KANAL_LINK=AYAR.kanalLink||'';
+QAYDALAR_YAZI=AYAR.qaydalar||'';
+if(AYAR.oyunAdi)OYUN_ADI=AYAR.oyunAdi;
+var top=document.getElementById('esminCoinTop');
+if(top)top.textContent=OYUN_ADI;
+var baxim=document.getElementById('baximEkran');
+if(AYAR.baxim&&myId!==ADMIN_ID&&!baxim){
+var d=document.createElement('div');
+d.id='baximEkran';
+d.innerHTML='<div style="font-size:80px">🛠</div><div style="font-weight:900;font-size:28px">Oyun baxımdadır</div><div style="color:#f5c518;font-weight:800;font-size:17px">Bir azdan yenə gir</div>';
+d.style.cssText='position:fixed;inset:0;background:#111;color:#fff;z-index:999997;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px';
+document.body.appendChild(d);
+}
+if(!AYAR.baxim&&baxim)baxim.remove();
+if(AYAR.yeniMektub&&myId!==ADMIN_ID&&!yeniMektubYoxlandi){
+yeniMektubYoxlandi=true;
+db.ref('users/'+myId+'/welcomeSent').once('value',function(w){
+if(w.val())return;
+db.ref('users/'+myId).update({welcomeSent:true});
+var vaxt=Date.now();
+db.ref('supportChats/'+myId).update({name:(typeof myName!=='undefined'?myName:'Oyunçu'),lastText:AYAR.yeniMektub,lastTime:vaxt,lastFrom:ADMIN_ID});
+db.ref('supportChats/'+myId+'/msgs').push({id:ADMIN_ID,name:'Admin',text:AYAR.yeniMektub,time:vaxt});
+});
+}
+});
+}catch(e){}
+}
+setInterval(ayarlariYukle,1000);
 function buildDahaList(){
 var list=document.getElementById('dahaFolderList');if(!list)return;
 list.innerHTML=
@@ -2217,9 +2265,24 @@ list.innerHTML=
 '<div class="folder" onclick="openTakas()"><span>🔄 Takas</span><span>Gir ›</span></div>'+
 '<div class="folder" onclick="openDahaFolder(\'📢 Kanalımız\')"><span>📢 Kanalımız</span><span>Gir ›</span></div>'+
 '<div class="folder" onclick="openDestek()"><span>🛟 Destek</span><span>Gir ›</span></div>'+
-'<div class="folder" onclick="openMektubum()"><span>✉️ Məktub</span><span>Gir ›</span></div>'+
+'<div class="folder" onclick="openMektubum()"><span>✉️ Məktub <span id="mektubIsare" style="display:none;color:#ff5252;font-weight:900">🔴 Məktubun var</span></span><span>Gir ›</span></div>'+
 '<div class="folder" onclick="openDahaFolder(\'📜 Qaydalar\')"><span>📜 Qaydalar</span><span>Gir ›</span></div>';
 }
+var mektubIsareDinlenilir=false;
+function mektubIsareYoxla(){
+if(mektubIsareDinlenilir)return;
+try{
+if(!db||typeof myId==='undefined'||!myId)return;
+mektubIsareDinlenilir=true;
+db.ref('supportChats/'+myId).on('value',function(s){
+var v=s.val()||{};
+var el=document.getElementById('mektubIsare');
+if(!el)return;
+el.style.display=(v.lastFrom===ADMIN_ID&&(v.lastTime||0)>(v.readTime||0))?'inline':'none';
+});
+}catch(e){}
+}
+setInterval(mektubIsareYoxla,1000);
 function clockYenile(){
 var el=document.getElementById('esminClock');if(!el)return;
 var d=new Date();
@@ -2330,6 +2393,7 @@ if(n===3){banAc();return}
 if(n===4){mesajlarAc();return}
 if(n===8){hediyyelerAc();return}
 if(n===9){referallarAc();return}
+if(n===10){ayarlarAc();return}
 document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+ADMIN1_ADLAR[n-1]+'</div></div>';
 }
 document.addEventListener('click',function(e){
@@ -2350,6 +2414,75 @@ return;
 el=el.parentElement;
 }
 },true);
+var AYARLAR=[
+['baxim','🛠 Baxım modu','acbagla'],
+['kanalLink','📢 Kanal linki','yazi'],
+['qaydalar','📜 Qaydalar yazısı','yazi'],
+['takasRate','🔄 Takas qiyməti (1 💎 = ? 🪙)','reqem'],
+['warnLimit','⚠️ Söyüş xəbərdarlığı sayı','reqem'],
+['mektubGun','✉️ Məktub silinmə günü','reqem'],
+['referalHediyye','🎁 Referal hədiyyəsi','reqem'],
+['gunlukBonus','📅 Günlük bonus','reqem'],
+['paraMinimum','💸 Para Çekme minimumu','reqem'],
+['yeniMektub','✉️ Yeni oyunçuya məktub','yazi'],
+['banSebeb','🚫 Ban səbəbi yazısı','yazi'],
+['oyunAdi','🏷 Oyun adı yazısı','yazi']
+];
+function ayarlarAc(){
+var c=document.getElementById('folderPageContent');
+c.innerHTML='<div style="display:flex;flex-direction:column;gap:8px;padding-top:10px"><div id="ayarPanel"></div>'+
+AYARLAR.map(function(a){
+var deyer=AYAR[a[0]];
+var goster=a[2]==='acbagla'?(deyer?'🟢 Açıq':'⚪ Bağlı'):(deyer!=null&&deyer!==''?esc(String(deyer)):'—');
+return '<div onclick="ayarAc(\''+a[0]+'\')" style="min-height:64px;border-radius:14px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;cursor:pointer;box-sizing:border-box"><span style="font-weight:800">📁 '+a[1]+'<br><span style="color:#f5c518;font-size:12px">'+goster+'</span></span><span>Gir ›</span></div>';
+}).join('')+'</div>';
+}
+function ayarAc(key){
+var a=null;
+AYARLAR.forEach(function(x){if(x[0]===key)a=x});
+if(!a)return;
+var panel=document.getElementById('ayarPanel');
+if(a[2]==='acbagla'){
+panel.innerHTML=
+'<div style="background:rgba(0,0,0,.45);border:2px solid #f5c518;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">'+
+'<div style="text-align:center;font-weight:900;font-size:17px">'+a[1]+'</div>'+
+'<div style="text-align:center;font-weight:800">'+(AYAR[key]?'🟢 Açıq':'⚪ Bağlı')+'</div>'+
+'<div style="display:flex;gap:8px">'+
+'<button class="btn" style="flex:1" onclick="ayarYadda(\''+key+'\',true)">🟢 Aç</button>'+
+'<button class="btn" style="flex:1" onclick="ayarYadda(\''+key+'\',false)">⚪ Bağla</button>'+
+'</div></div>';
+}else{
+panel.innerHTML=
+'<div style="background:rgba(0,0,0,.45);border:2px solid #f5c518;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">'+
+'<div style="text-align:center;font-weight:900;font-size:17px">'+a[1]+'</div>'+
+'<input id="ayarInput" type="'+(a[2]==='reqem'?'number':'text')+'" value="'+esc(AYAR[key]!=null?String(AYAR[key]):'')+'" placeholder="Yaz..." style="margin:0">'+
+'<div style="display:flex;gap:8px">'+
+'<button class="btn" style="flex:1" onclick="ayarInputYadda(\''+key+'\',\''+a[2]+'\')">✅ Onayla</button>'+
+'<button class="btn" style="flex:1" onclick="document.getElementById(\'ayarPanel\').innerHTML=\'\'">✖ Ləğv et</button>'+
+'</div></div>';
+document.getElementById('ayarInput').focus();
+}
+var fc=document.getElementById('folderPageContent');
+if(fc)fc.scrollTop=0;
+}
+function ayarInputYadda(key,tip){
+var v=document.getElementById('ayarInput').value.trim();
+if(tip==='reqem'){
+v=parseInt(v)||0;
+if(v<0)v=0;
+}
+ayarYadda(key,v);
+}
+function ayarYadda(key,v){
+if(!db)return;
+var upd={};upd[key]=v;
+db.ref('settings').update(upd,function(err){
+if(err){mesajGoster('Yadda qalmadı ✖');return}
+AYAR[key]=v;
+mesajGoster('✅ Ayar yadda qaldı');
+ayarlarAc();
+});
+}
 var oyuncularList=[];
 function oyuncularYukle(cb){
 if(!db){cb(false);return}
@@ -2435,7 +2568,7 @@ destekRef=db.ref('supportChats/'+userId+'/msgs');
 destekRef.orderByChild('time').on('child_added',function(s){
 var v=s.val()||{},box=document.getElementById('destekMsgs');if(!box)return;
 if(v.type==='oxudu'&&destekMode!=='admin')return;
-if(destekMode==='mektub'&&mektubOxunubVaxt&&v.time<=mektubOxunubVaxt&&Date.now()-v.time>7*24*60*60*1000){
+if(destekMode==='mektub'&&mektubOxunubVaxt&&v.time<=mektubOxunubVaxt&&Date.now()-v.time>MEKTUB_GUN*24*60*60*1000){
 s.ref.remove();
 return;
 }
@@ -2485,9 +2618,70 @@ document.getElementById('mektubDuymeler').style.display='none';
 document.getElementById('destekYazYer').style.display='none';
 document.querySelectorAll('.adminMektub').forEach(function(el){el.style.opacity='0.45'});
 }
+function soyusVar(t){
+var x=(' '+t.toLowerCase()+' ')
+.replace(/ə/g,'e').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g')
+.replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/@/g,'a').replace(/\$/g,'s')
+.replace(/[^a-z ]/g,'');
+var pis=['sik','amciq','amcik','qehbe','qehb','fahise','oruspu','pic ','gotveren','got ','dalbayob','xuy','pizd','blyat','suka','yob','ebat','pidar','gandon'];
+for(var i=0;i<pis.length;i++){
+if(x.indexOf(pis[i])>=0)return true;
+}
+var y=x.replace(/ /g,'');
+var pis2=['sikim','sikdir','amciq','qehbe','fahise','oruspu','gotveren','dalbayob','pizdec','pidaras'];
+for(var j=0;j<pis2.length;j++){
+if(y.indexOf(pis2[j])>=0)return true;
+}
+return false;
+}
+function xeberdarliqGoster(say){
+var old=document.getElementById('xeberdarliqEkran');
+if(old)old.remove();
+var d=document.createElement('div');
+d.id='xeberdarliqEkran';
+d.innerHTML=
+'<div style="font-size:80px">⚠️</div>'+
+'<div style="font-weight:900;font-size:27px">Söyüş / təhqir olmaz!</div>'+
+'<div style="color:#f5c518;font-weight:800;font-size:17px;max-width:88%">Mesajın göndərilmədi.<br>Xəbərdarlıq: '+say+'/'+WARN_LIMIT+'<br>'+(WARN_LIMIT-say)+' cəhddən sonra hesabın ban olacaq!</div>'+
+'<button onclick="document.getElementById(\'xeberdarliqEkran\').remove()" style="border:0;border-radius:14px;padding:14px 28px;background:#f5c518;color:#000;font-weight:900;font-size:17px;cursor:pointer">Başa düşdüm</button>';
+d.style.cssText='position:fixed;inset:0;background:rgba(17,17,17,.97);color:#fff;z-index:999998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px';
+document.body.appendChild(d);
+}
+function soyusCeht(){
+var indi=new Date();
+var gun=indi.getFullYear()+'-'+(indi.getMonth()+1)+'-'+indi.getDate();
+db.ref('users/'+myId).once('value',function(s){
+var v=s.val()||{};
+var say=(v.warnDay===gun?(v.warnCount||0):0)+1;
+var ad=(typeof myName!=='undefined'?myName:'Oyunçu');
+if(say>=WARN_LIMIT){
+db.ref('users/'+myId).update({
+warnCount:say,
+warnDay:gun,
+banned:true,
+banReason:'Bir gündə '+WARN_LIMIT+' dəfə söyüş / təhqir yazmağa cəhd etdiyinə görə ban olunmusan',
+name:ad,
+lastSeen:Date.now()
+});
+}else{
+db.ref('users/'+myId).update({
+warnCount:say,
+warnDay:gun,
+name:ad,
+lastSeen:Date.now()
+});
+xeberdarliqGoster(say);
+}
+});
+}
 function destekSend(){
 var i=document.getElementById('destekInput'),t=i.value.trim();
 if(!t||!db||!destekUserId)return;
+if(myId!==ADMIN_ID&&soyusVar(t)){
+soyusCeht();
+i.value='';
+return;
+}
 db.ref('supportChats/'+destekUserId).update({name:(destekUserId===myId?(typeof myName!=='undefined'?myName:'Oyunçu'):destekUserId),lastText:t,lastTime:Date.now(),lastFrom:myId});
 db.ref('supportChats/'+destekUserId+'/msgs').push({id:myId,name:(typeof myName!=='undefined'?myName:'Oyunçu'),text:t,time:Date.now()});
 i.value='';
@@ -2514,10 +2708,39 @@ document.getElementById('folderPage').classList.add('open');
 destekChatAc(myId,'✉️ Məktub','mektub');
 }
 var mesajlarList=[];
+function hamiyaMektubAc(){
+document.getElementById('hamiyaPanel').innerHTML=
+'<div style="background:rgba(0,0,0,.45);border:2px solid #f5c518;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">'+
+'<div style="text-align:center;font-weight:900;font-size:17px">📢 Hamıya məktub yaz</div>'+
+'<input id="hamiyaInput" placeholder="Məktubu yaz..." style="margin:0">'+
+'<div style="display:flex;gap:8px">'+
+'<button class="btn" style="flex:1" onclick="hamiyaMektubGonder()">✅ Göndər</button>'+
+'<button class="btn" style="flex:1" onclick="document.getElementById(\'hamiyaPanel\').innerHTML=\'\'">✖ Ləğv et</button>'+
+'</div></div>';
+document.getElementById('hamiyaInput').focus();
+}
+function hamiyaMektubGonder(){
+var t=document.getElementById('hamiyaInput').value.trim();
+if(!t)return mesajGoster('Məktubu yaz');
+if(!db)return;
+oyuncularYukle(function(ok){
+if(!ok||!oyuncularList.length)return mesajGoster('Oyunçu yoxdur');
+var vaxt=Date.now();
+oyuncularList.forEach(function(u){
+db.ref('supportChats/'+u.id).update({name:u.name,lastText:t,lastTime:vaxt,lastFrom:ADMIN_ID});
+db.ref('supportChats/'+u.id+'/msgs').push({id:ADMIN_ID,name:(typeof myName!=='undefined'?myName:'Admin'),text:t,time:vaxt});
+});
+document.getElementById('hamiyaPanel').innerHTML='';
+mesajGoster('✅ Məktub hamıya getdi');
+mesajlarAc();
+});
+}
 function mesajlarAc(){
 var c=document.getElementById('folderPageContent');
 c.innerHTML=
 '<div style="display:flex;flex-direction:column;gap:10px;padding-top:10px">'+
+'<button class="btn" onclick="hamiyaMektubAc()">📢 Hamıya məktub yaz</button>'+
+'<div id="hamiyaPanel"></div>'+
 '<input id="mesajAxtar" placeholder="🔍 Ad və ya ID ilə axtar..." style="margin:0" oninput="mesajlarCek()">'+
 '<div id="mesajSay" style="text-align:center;font-weight:800">Yüklənir...</div>'+
 '<div id="mesajList" style="display:flex;flex-direction:column;gap:8px"></div>'+
@@ -2681,7 +2904,7 @@ if(fc)fc.scrollTop=0;
 }
 function banOnayla(id,banla){
 if(!db)return;
-db.ref('users/'+id).update({banned:banla},function(err){
+db.ref('users/'+id).update({banned:banla,banReason:BAN_SEBEB},function(err){
 if(err){mesajGoster('Olmadı ✖');return}
 oyuncularList.forEach(function(u){if(u.id===id)u.banned=banla});
 document.getElementById('banPanel').innerHTML='';
@@ -2941,7 +3164,7 @@ var row=document.createElement('div');
 row.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:26px auto 4px;flex-shrink:0;box-sizing:border-box';
 var top=document.createElement('div');
 top.id='esminCoinTop';
-top.textContent='EsminCoin';
+top.textContent=OYUN_ADI;
 top.style.cssText='width:48%;box-sizing:border-box;text-align:center;font-weight:900;font-size:22px;line-height:1.1;padding:5px;border-radius:12px;color:#000;background:linear-gradient(90deg,#ffe600,#00ff66,#00e5ff,#ff00e5,#ffe600);background-size:300% 100%;animation:esminBlink .7s infinite;flex-shrink:0;-webkit-user-select:none;user-select:none';
 row.appendChild(adminSlot('admin1'));
 row.appendChild(top);
@@ -2975,8 +3198,12 @@ fc.style.maxHeight='calc(100dvh - 90px)';
 fc.style.paddingBottom='90px';
 var c=fc;
 if(title.indexOf('Para Çekme')>=0){
-c.innerHTML='<div class="folderCenter"><div>💸 Para Çekme</div><div id="paraBtnYer" style="width:100%"></div></div>';
+c.innerHTML='<div class="folderCenter"><div>💸 Para Çekme</div>'+(AYAR.paraMinimum?'<div style="color:#aaa;font-weight:700">Minimum: '+AYAR.paraMinimum+'</div>':'')+'<div id="paraBtnYer" style="width:100%"></div></div>';
 if(paraBtn){paraBtn.style.width='100%';document.getElementById('paraBtnYer').appendChild(paraBtn)}
+}else if(title.indexOf('Kanalımız')>=0){
+c.innerHTML='<div class="folderCenter"><div>📢 Kanalımız</div>'+(KANAL_LINK?'<button class="btn" onclick="window.open(\''+esc(KANAL_LINK).replace(/'/g,'')+'\',\'_blank\')">📢 Kanala gir</button>':'<div>Tezliklə</div>')+'</div>';
+}else if(title.indexOf('Qaydalar')>=0){
+c.innerHTML='<div style="padding:16px;font-weight:700;line-height:1.6;white-space:pre-wrap">'+esc(QAYDALAR_YAZI||'Tezliklə')+'</div>';
 }else{
 c.innerHTML='<div class="folderCenter"><div>Tezliklə</div></div>';
 }
