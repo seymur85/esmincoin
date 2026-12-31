@@ -2271,10 +2271,17 @@ parent.style.boxSizing='border-box';
 function adminSlot(name){
 var slot=document.createElement('div');
 slot.id=name+'Slot';
-slot.style.cssText='width:46px;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;visibility:hidden;-webkit-tap-highlight-color:transparent;flex-shrink:0';
-slot.innerHTML='<div style="font-size:22px;line-height:1">📁</div><div style="font-size:9px;color:#fff">'+name+'</div>';
-slot.onclick=function(){alert(name)};
+slot.style.cssText='flex:1 1 0;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;visibility:hidden;-webkit-tap-highlight-color:transparent';
+slot.innerHTML='<div style="font-size:34px;line-height:1">📁</div><div style="font-size:12px;font-weight:700;color:#fff">'+name+'</div>';
+slot.onclick=function(){openAdmin(name)};
 return slot;
+}
+function openAdmin(name){
+paraBtnQoru();
+document.getElementById('folderTitle').textContent='📁 '+name;
+document.getElementById('folderTopLimit').style.display='none';
+document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+name+'</div><div style="font-size:13px;word-break:break-all">ID: '+myId+'</div></div>';
+document.getElementById('folderPage').classList.add('open');
 }
 function adminRefresh(){
 var show=false;
@@ -2302,7 +2309,7 @@ var st=document.createElement('style');
 st.textContent='@keyframes esminBlink{0%{filter:brightness(1.5) saturate(2)}50%{filter:brightness(.75) saturate(2.5)}100%{filter:brightness(1.5) saturate(2)}}#dahaFolderList .folder{flex:none!important;height:50px!important;min-height:50px!important;padding:0 14px!important;display:flex;align-items:center;justify-content:space-between}';
 document.head.appendChild(st);
 var row=document.createElement('div');
-row.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:26px auto 4px;flex-shrink:0';
+row.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:26px auto 4px;flex-shrink:0;box-sizing:border-box';
 var top=document.createElement('div');
 top.id='esminCoinTop';
 top.textContent='EsminCoin';
