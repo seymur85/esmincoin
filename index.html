@@ -134,7 +134,8 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 .sendMsg.ok{color:#22ff88}
 </style>
 </head>
-<body><style>
+<body>
+[30/12 12:19] ...: <style>
 #dominoPage,#zarPage,#durakPage,#saskiPage,#nerdPage{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0f5132,#063d24);z-index:20000;flex-direction:column;padding:10px}
 #zarPage{background:linear-gradient(180deg,#7b2fff,#1a0b33)}
 #durakPage{background:linear-gradient(180deg,#0b3d2e,#071f18)}
@@ -344,7 +345,8 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid #555;background:
 <div style="font-weight:900;font-size:20px">Reklam gedir...</div>
 <div id="adOverlayTimer" style="font-weight:900;font-size:28px;color:#f5c518">5</div>
 <div style="font-size:12px;color:#aaa">Zəhmət olmasa gözlə</div>
-</div><script>
+</div>
+[30/12 12:19] ...: <script>
 function go(id,btn){
 document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
 document.getElementById('p-'+id).classList.add('active');
@@ -586,7 +588,8 @@ if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
 }
-  </script><script>
+</script>
+[30/12 12:19] ...: <script>
 var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -863,7 +866,8 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-  </script><script>
+</script>
+[30/12 12:19] ...: <script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1333,7 +1337,8 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-  </script><script>
+</script>
+[30/12 12:19] ...: <script>
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
@@ -1428,7 +1433,8 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-  </script><script>
+</script>
+[30/12 12:19] ...: <script>
 var domSizeStyle=document.createElement('style');
 domSizeStyle.textContent='.domTile{width:50px!important;min-width:50px!important;height:96px!important;flex:0 0 50px!important}';
 document.head.appendChild(domSizeStyle);
@@ -1704,7 +1710,8 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-                                  </script><script>
+</script>
+[30/12 12:19] ...: <script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function zarRemoveYeniden(){document.querySelectorAll('#zarPage button').forEach(function(b){if(b.textContent.indexOf('Yenidən')>=0)b.remove()})}
 function openZar(){hideMics();zarRemoveYeniden();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
@@ -1797,7 +1804,8 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-                                  </script><script>
+</script>
+[30/12 12:19] ...: <script>
 var durakStyle=document.createElement('style');
 durakStyle.textContent=
 '#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
@@ -2072,7 +2080,8 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-             </script><script>
+</script>
+[30/12 12:19] ...: <script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2173,7 +2182,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-             </script><script>
+</script><script>
 var paraBtn=null;
 var TAKAS_RATE=100;
 var LANGS=[
@@ -2197,7 +2206,35 @@ var WORDS=[
 ['Liderler','Liderler','Leaders','Лидеры','लीडर','لیڈرز','Liderlar','ლიდერები'],
 ['Yönlendirme','Yönlendirme','Referral','Рефералы','रेफरल','ریفرل','Taklif','მოწვევა'],
 ['Daha Fazla','Daha Fazla','More','Ещё','और','مزید','Yana','მეტი'],
-['Milyar','Milyar','Billion','Млрд','अरब','ارب','Milliard','მილიარდი']
+['Gir','Gir','Open','Открыть','खोलें','کھولیں','Kirish','გახსნა'],
+['Milyar','Milyar','Billion','Млрд','अरब','ارب','Milliard','მილიარდი'],
+['Seviye','Seviye','Level','Уровень','स्तर','لیول','Daraja','დონე'],
+['Günlük Bonus','Günlük Bonus','Daily Bonus','Ежедневный бонус','रोज़ का बोनस','روزانہ بونس','Kunlik bonus','ყოველდღიური ბონუსი'],
+['Jeton','Jeton','Token','Жетон','टोकन','ٹوکن','Jeton','ჟეტონი'],
+['Yeni hayvan açınca','Yeni hayvan açınca','When you unlock a new animal','За нового животного','नया जानवर खोलने पर','نیا جانور کھولنے پر','Yangi hayvon ochganda','ახალი ცხოველის გახსნისას'],
+['Seviye atla','Seviye atla','Level up','Новый уровень','स्तर बढ़ाएँ','لیول بڑھائیں','Daraja oshir','დონე გაზარდე'],
+['Timsah','Timsah','Crocodile','Крокодил','मगरमच्छ','مگرمچھ','Timsoh','ნიანგი'],
+['Zürafa','Zürafa','Giraffe','Жираф','जिराफ़','زرافہ','Jirafa','ჟირაფი'],
+['Su Aygırı','Su Aygırı','Hippo','Бегемот','दरियाई घोड़ा','دریائی گھوڑا','Begemot','ბეჰემოტი'],
+['Boz Ayı','Boz Ayı','Brown Bear','Бурый медведь','भूरा भालू','بھورا ریچھ','Qo‘ng‘ir ayiq','მურა დათვი'],
+['AL','AL','BUY','КУПИТЬ','खरीदें','خریدیں','SOTIB OL','იყიდე'],
+['SAT','SAT','SELL','ПРОДАТЬ','बेचें','بیچیں','SOT','გაყიდე'],
+['HAYVAN KOLLEKSİYONU','HAYVAN KOLLEKSİYONU','ANIMAL COLLECTION','КОЛЛЕКЦИЯ ЖИВОТНЫХ','जानवर संग्रह','جانوروں کا مجموعہ','HAYVONLAR TO‘PLAMI','ცხოველთა კოლექცია'],
+['Günlük','Günlük','Daily','Ежедневно','रोज़','روزانہ','Kunlik','ყოველდღე'],
+['Reklam Yoxdur','Reklam Yok','No Ads','Нет рекламы','कोई विज्ञापन नहीं','کوئی اشتہار نہیں','Reklama yo‘q','რეკლამა არ არის'],
+['EsminCoin Reklamı','EsminCoin Reklamı','EsminCoin Ads','Реклама EsminCoin','EsminCoin विज्ञापन','EsminCoin اشتہار','EsminCoin reklamasi','EsminCoin რეკლამა'],
+['Tapşırıq','Görev','Tasks','Задания','कार्य','کام','Vazifalar','დავალებები'],
+['Oyunlar','Oyunlar','Games','Игры','गेम्स','گیمز','O‘yinlar','თამაშები'],
+['Səsli Oyunlar','Sesli Oyunlar','Voice Games','Голосовые игры','आवाज़ वाले गेम्स','آواز والی گیمز','Ovozli o‘yinlar','ხმოვანი თამაშები'],
+['Reklam yerləşdir','Reklam yerleştir','Place an ad','Разместить рекламу','विज्ञापन लगाएँ','اشتہار لگائیں','Reklama joylashtir','რეკლამის განთავსება'],
+['saatlıq','saatlik','hours','часов','घंटे','گھنٹے','soatlik','საათი'],
+['Reklam vermək üçün vur','Reklam vermek için dokun','Tap to place an ad','Нажмите, чтобы разместить рекламу','विज्ञापन के लिए दबाएँ','اشتہار کے لیے دبائیں','Reklama uchun bosing','დააჭირე რეკლამისთვის'],
+['Bu ayın liderləri','Bu ayın liderleri','Leaders of this month','Лидеры этого месяца','इस महीने के लीडर','اس مہینے کے لیڈرز','Bu oyning liderlari','ამ თვის ლიდერები'],
+['Sıfırlanma','Sıfırlanma','Reset','Сброс','रीसेट','ری سیٹ','Qayta boshlanish','განულება'],
+['Oyunçu','Oyuncu','Player','Игрок','खिलाड़ी','کھلاڑی','O‘yinchi','მოთამაშე'],
+['Arkadaşını davet et','Arkadaşını davet et','Invite your friend','Пригласи друга','दोस्त को बुलाओ','دوست کو بلاؤ','Do‘stingni taklif qil','მოიწვიე მეგობარი'],
+['kazan','kazan','earn','получи','कमाओ','کماؤ','ol','მიიღე'],
+['Linki Kopyala','Linki Kopyala','Copy Link','Копировать ссылку','लिंक कॉपी करो','لنک کاپی کرو','Havolani nusxala','ბმულის კოპირება']
 ];
 function curLang(){return lsGet('lang')||'az'}
 function applyLangAll(){
@@ -2205,9 +2242,7 @@ var idx=LANG_ORDER.indexOf(curLang());if(idx<0)idx=0;
 document.querySelectorAll('div,span,button,a,p').forEach(function(el){
 if(el.children.length)return;
 var s=el.textContent.trim();
-WORDS.forEach(function(w){
-if(w.indexOf(s)>=0)el.textContent=w[idx];
-});
+WORDS.forEach(function(w){if(w.indexOf(s)>=0)el.textContent=w[idx]});
 });
 var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
@@ -2244,12 +2279,27 @@ var dahaPage=null,logoEl=null;
 function logoYoxla(){
 if(!dahaPage)return;
 if(!logoEl){
+var best=null;
 document.querySelectorAll('div,span,button').forEach(function(el){
-if(!logoEl&&!dahaPage.contains(el)&&el.textContent.trim().replace(/\s+/g,' ')==='Esmin Coin')logoEl=el;
+if(dahaPage.contains(el))return;
+var t=el.textContent.trim().replace(/\s+/g,' ');
+var r=el.getBoundingClientRect();
+if(t==='Esmin Coin'&&r.top<120&&r.left<120){
+if(!best||r.width<best.getBoundingClientRect().width)best=el;
+}
 });
+if(best){
+logoEl=best;
+while(logoEl.parentElement){
+var pr=logoEl.parentElement.getBoundingClientRect();
+if(pr.width>130||pr.height>90)break;
+logoEl=logoEl.parentElement;
+}
+}
 }
 if(logoEl){
-var gorunur=dahaPage.offsetParent!==null||getComputedStyle(dahaPage).display!=='none'&&dahaPage.classList.contains('active');
+var r2=dahaPage.getBoundingClientRect();
+var gorunur=r2.height>0&&getComputedStyle(dahaPage).display!=='none';
 logoEl.style.visibility=gorunur?'hidden':'visible';
 }
 }
@@ -2273,7 +2323,7 @@ document.head.appendChild(st);
 var top=document.createElement('div');
 top.id='esminCoinTop';
 top.textContent='EsminCoin';
-top.style.cssText='text-align:center;font-weight:900;font-size:24px;line-height:1.1;padding:5px;border-radius:12px;color:#000;background:linear-gradient(90deg,#ffe600,#00ff66,#00e5ff,#ff00e5,#ffe600);background-size:300% 100%;animation:esminBlink .7s infinite;margin-bottom:4px;flex-shrink:0';
+top.style.cssText='width:48%;margin:12px auto 4px;box-sizing:border-box;text-align:center;font-weight:900;font-size:22px;line-height:1.1;padding:5px;border-radius:12px;color:#000;background:linear-gradient(90deg,#ffe600,#00ff66,#00e5ff,#ff00e5,#ffe600);background-size:300% 100%;animation:esminBlink .7s infinite;flex-shrink:0';
 daha.appendChild(top);
 var clock=document.createElement('div');
 clock.id='esminClock';
@@ -2283,7 +2333,7 @@ clockYenile();setInterval(clockYenile,1000);
 var list=document.createElement('div');
 list.id='dahaFolderList';
 list.className='folderList';
-list.style.cssText='flex:none;display:flex;flex-direction:column;gap:2px;margin-top:0';
+list.style.cssText='flex:none;display:flex;flex-direction:column;gap:2px;margin-top:16px';
 daha.appendChild(list);
 buildDahaList();
 setTimeout(applyLangAll,300);
@@ -2373,10 +2423,28 @@ document.getElementById('folderPageContent').innerHTML=
 '<div style="display:flex;flex-direction:column;gap:10px;padding-top:10px">'+
 '<button class="btn" onclick="ozelMyRoom()">🏠 Mənim otağım</button>'+
 (my?'<div style="text-align:center">Kodun: <b style="color:#f5c518">'+esc(my)+'</b></div>':'')+
+(my?'<button class="btn" onclick="ozelChangeCode()">🔑 Kodu dəyiş</button>':'')+
 '<button class="btn" onclick="ozelJoinRoom()">🚪 Başqasının otağına gir</button>'+
 (joined?'<div style="text-align:center;color:#aaa;font-size:12px">Yadda qalan kod: '+esc(joined)+'</div>':'')+
 '</div>';
 document.getElementById('folderPage').classList.add('open');
+}
+function ozelChangeCode(){
+var old=lsGet('ozel_my_code')||'';
+var code=prompt('Yeni kodu yaz:',old);
+if(!code)return;
+code=code.trim();if(!code||code===old)return;
+if(!db){lsSet('ozel_my_code',code);openOzelOda();return}
+var oldRef=db.ref('privateRooms/'+encodeURIComponent(old));
+var newRef=db.ref('privateRooms/'+encodeURIComponent(code));
+oldRef.once('value',function(s){
+newRef.set(s.val()||{},function(){
+oldRef.remove();
+lsSet('ozel_my_code',code);
+alert('Kod dəyişdi: '+code);
+openOzelOda();
+});
+});
 }
 function ozelMyRoom(){
 var code=lsGet('ozel_my_code');
@@ -2402,7 +2470,8 @@ document.getElementById('folderPageContent').innerHTML=
 if(ozelRef)try{ozelRef.off()}catch(e){}
 if(!db)return;
 ozelRef=db.ref('privateRooms/'+encodeURIComponent(code)+'/msgs');
-ozelRef.limitToLast(100).on('child_added',function(s){
+var girisVaxti=Date.now();
+ozelRef.orderByChild('time').startAt(girisVaxti).on('child_added',function(s){
 var v=s.val()||{},box=document.getElementById('ozelMsgs');if(!box)return;
 var d=document.createElement('div');
 d.style.cssText='margin:6px 0;text-align:'+(v.id===myId?'right':'left');
@@ -2416,4 +2485,4 @@ if(!t||!db||!ozelCode)return;
 db.ref('privateRooms/'+encodeURIComponent(ozelCode)+'/msgs').push({id:myId,name:myName,text:t,time:Date.now()});
 i.value='';
 }
-  </script>
+    </script>
