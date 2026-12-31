@@ -2286,6 +2286,7 @@ function openAdminPapka(n){
 document.getElementById('folderTitle').textContent='📁 '+ADMIN1_ADLAR[n-1];
 if(n===1){oyuncularAc();return}
 if(n===2){balanslarAc();return}
+if(n===8){hediyyelerAc();return}
 document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+ADMIN1_ADLAR[n-1]+'</div></div>';
 }
 var oyuncularList=[];
@@ -2354,6 +2355,59 @@ oyuncularYukle(function(ok){
 if(!ok){document.getElementById('balansSay').textContent='Yüklənmədi';return}
 balanslarCek();
 });
+}
+function hediyyePapka(ad,fn,qirmizi){
+return '<div onclick="'+fn+'" style="height:64px;border-radius:14px;background:'+(qirmizi?'rgba(255,82,82,.35)':'rgba(0,0,0,.35)')+';display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer;box-sizing:border-box"><span style="font-weight:800">'+ad+'</span><span>Gir ›</span></div>';
+}
+function hediyyelerAc(){
+var c=document.getElementById('folderPageContent');
+c.innerHTML=
+'<div style="display:flex;flex-direction:column;gap:8px;padding-top:10px">'+
+hediyyePapka('🪙 Hamıya coin hədiyyə et',"hamiyaHediyye('coin')",false)+
+hediyyePapka('💎 Hamıya elmas hədiyyə et',"hamiyaHediyye('dia')",false)+
+hediyyePapka('🪙 Hamının coinini sıfırla',"haminiSifirla('coin')",true)+
+hediyyePapka('💎 Hamının elmasını sıfırla',"haminiSifirla('dia')",true)+
+'<div id="hediyyeSay" style="text-align:center;color:#aaa;font-weight:700;padding-top:6px">Yüklənir...</div>'+
+'</div>';
+oyuncularYukle(function(ok){
+var el=document.getElementById('hediyyeSay');
+if(el)el.textContent=ok?('👥 '+oyuncularList.length+' oyunçu'):'Yüklənmədi';
+});
+}
+function hamiyaHediyye(tip){
+if(!db||!oyuncularList.length)return alert('Oyunçu yoxdur');
+var ad=tip==='coin'?'🪙 Coin':'💎 Elmas';
+var n=parseInt(prompt('Hamıya nə qədər '+ad+' hədiyyə edim?'));
+if(!n||n<=0)return;
+if(!confirm(oyuncularList.length+' oyunçunun hamısına '+n+' '+ad+' verim?'))return;
+oyuncularList.forEach(function(u){
+u[tip]=(u[tip]||0)+n;
+var upd={};upd[tip]=u[tip];
+db.ref('users/'+u.id).update(upd);
+if(u.id===myId){
+try{if(tip==='coin')coin=u.coin;else dia=u.dia}catch(e){}
+}
+});
+takasYenile();
+if(document.getElementById('balansList'))balanslarCek();
+alert('✅ Hamıya '+n+' '+ad+' verildi');
+}
+function haminiSifirla(tip){
+if(!db||!oyuncularList.length)return alert('Oyunçu yoxdur');
+var ad=tip==='coin'?'🪙 Coin':'💎 Elmas';
+if(!confirm('⚠️ '+oyuncularList.length+' oyunçunun hamısının '+ad+'ı 0 olacaq. Əminsən?'))return;
+if(!confirm('Bir də soruşuram: hamının '+ad+'ı sıfırlansın?'))return;
+oyuncularList.forEach(function(u){
+u[tip]=0;
+var upd={};upd[tip]=0;
+db.ref('users/'+u.id).update(upd);
+if(u.id===myId){
+try{if(tip==='coin')coin=0;else dia=0}catch(e){}
+}
+});
+takasYenile();
+if(document.getElementById('balansList'))balanslarCek();
+alert('✅ Hamının '+ad+'ı sıfırlandı');
 }
 function balanslarCek(){
 var q=(document.getElementById('balansAxtar').value||'').toLowerCase();
