@@ -863,7 +863,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-</script><script>
+    </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1797,7 +1797,7 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-   </script><script>
+    </script><script>
 var durakStyle=document.createElement('style');
 durakStyle.textContent=
 '#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
@@ -2072,7 +2072,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-    </script><script>
+                                                  </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2173,91 +2173,18 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-   </script><script>
+    </script><script>
 var paraBtn=null;
 var TAKAS_RATE=100;
-var LANGS=[
-['az','🇦🇿 Azərbaycan'],['tr','🇹🇷 Türk'],['en','🇬🇧 English'],['ru','🇷🇺 Русский'],
-['hi','🇮🇳 हिन्दी'],['ur','🇵🇰 اردو'],['uz','🇺🇿 O‘zbek'],['ka','🇬🇪 ქართული']
-];
-var T={
-az:['Özel Oda (Chat)','Para Çekme','Takas','Dil','Kanalımız','Destek','Qaydalar','Gir'],
-tr:['Özel Oda (Chat)','Para Çekme','Takas','Dil','Kanalımız','Destek','Kurallar','Gir'],
-en:['Private Room (Chat)','Withdraw','Exchange','Language','Our Channel','Support','Rules','Open'],
-ru:['Приватная комната (Чат)','Вывод','Обмен','Язык','Наш канал','Поддержка','Правила','Открыть'],
-hi:['निजी कमरा (चैट)','पैसे निकालें','विनिमय','भाषा','हमारा चैनल','सहायता','नियम','खोलें'],
-ur:['پرائیویٹ کمرہ (چیٹ)','رقم نکالیں','تبادلہ','زبان','ہمارا چینل','مدد','قواعد','کھولیں'],
-uz:['Maxfiy xona (Chat)','Pul yechish','Ayirboshlash','Til','Kanalimiz','Yordam','Qoidalar','Kirish'],
-ka:['კერძო ოთახი (ჩატი)','თანხის გატანა','გაცვლა','ენა','ჩვენი არხი','მხარდაჭერა','წესები','გახსნა']
-};
-var LANG_ORDER=['az','tr','en','ru','hi','ur','uz','ka'];
-var WORDS=[
-['Əsas','Ana Sayfa','Home','Главная','होम','ہوم','Asosiy','მთავარი'],
-['Kazan','Kazan','Earn','Заработать','कमाएँ','کمائیں','Topish','მოიპოვე'],
-['Liderler','Liderler','Leaders','Лидеры','लीडर','لیڈرز','Liderlar','ლიდერები'],
-['Yönlendirme','Yönlendirme','Referral','Рефералы','रेफरल','ریفرل','Taklif','მოწვევა'],
-['Daha Fazla','Daha Fazla','More','Ещё','और','مزید','Yana','მეტი'],
-['Gir','Gir','Open','Открыть','खोलें','کھولیں','Kirish','გახსნა'],
-['Milyar','Milyar','Billion','Млрд','अरब','ارب','Milliard','მილიარდი'],
-['Seviye','Seviye','Level','Уровень','स्तर','لیول','Daraja','დონე'],
-['Günlük Bonus','Günlük Bonus','Daily Bonus','Ежедневный бонус','रोज़ का बोनस','روزانہ بونس','Kunlik bonus','ყოველდღიური ბონუსი'],
-['Jeton','Jeton','Token','Жетон','टोकन','ٹوکن','Jeton','ჟეტონი'],
-['Yeni hayvan açınca','Yeni hayvan açınca','When you unlock a new animal','За нового животного','नया जानवर खोलने पर','نیا جانور کھولنے پر','Yangi hayvon ochganda','ახალი ცხოველის გახსნისას'],
-['Seviye atla','Seviye atla','Level up','Новый уровень','स्तर बढ़ाएँ','لیول بڑھائیں','Daraja oshir','დონე გაზარდე'],
-['Timsah','Timsah','Crocodile','Крокодил','मगरमच्छ','مگرمچھ','Timsoh','ნიანგი'],
-['Zürafa','Zürafa','Giraffe','Жираф','जिराफ़','زرافہ','Jirafa','ჟირაფი'],
-['Su Aygırı','Su Aygırı','Hippo','Бегемот','दरियाई घोड़ा','دریائی گھوڑا','Begemot','ბეჰემოტი'],
-['Boz Ayı','Boz Ayı','Brown Bear','Бурый медведь','भूरा भालू','بھورا ریچھ','Qo‘ng‘ir ayiq','მურა დათვი'],
-['AL','AL','BUY','КУПИТЬ','खरीदें','خریدیں','SOTIB OL','იყიდე'],
-['SAT','SAT','SELL','ПРОДАТЬ','बेचें','بیچیں','SOT','გაყიდე'],
-['HAYVAN KOLLEKSİYONU','HAYVAN KOLLEKSİYONU','ANIMAL COLLECTION','КОЛЛЕКЦИЯ ЖИВОТНЫХ','जानवर संग्रह','جانوروں کا مجموعہ','HAYVONLAR TO‘PLAMI','ცხოველთა კოლექცია'],
-['Günlük','Günlük','Daily','Ежедневно','रोज़','روزانہ','Kunlik','ყოველდღე'],
-['Reklam Yoxdur','Reklam Yok','No Ads','Нет рекламы','कोई विज्ञापन नहीं','کوئی اشتہار نہیں','Reklama yo‘q','რეკლამა არ არის'],
-['EsminCoin Reklamı','EsminCoin Reklamı','EsminCoin Ads','Реклама EsminCoin','EsminCoin विज्ञापन','EsminCoin اشتہار','EsminCoin reklamasi','EsminCoin რეკლამა'],
-['Tapşırıq','Görev','Tasks','Задания','कार्य','کام','Vazifalar','დავალებები'],
-['Oyunlar','Oyunlar','Games','Игры','गेम्स','گیمز','O‘yinlar','თამაშები'],
-['Səsli Oyunlar','Sesli Oyunlar','Voice Games','Голосовые игры','आवाज़ वाले गेम्स','آواز والی گیمز','Ovozli o‘yinlar','ხმოვანი თამაშები'],
-['Reklam yerləşdir','Reklam yerleştir','Place an ad','Разместить рекламу','विज्ञापन लगाएँ','اشتہار لگائیں','Reklama joylashtir','რეკლამის განთავსება'],
-['saatlıq','saatlik','hours','часов','घंटे','گھنٹے','soatlik','საათი'],
-['Reklam vermək üçün vur','Reklam vermek için dokun','Tap to place an ad','Нажмите, чтобы разместить рекламу','विज्ञापन के लिए दबाएँ','اشتہار کے لیے دبائیں','Reklama uchun bosing','დააჭირე რეკლამისთვის'],
-['Bu ayın liderləri','Bu ayın liderleri','Leaders of this month','Лидеры этого месяца','इस महीने के लीडर','اس مہینے کے لیڈرز','Bu oyning liderlari','ამ თვის ლიდერები'],
-['Sıfırlanma','Sıfırlanma','Reset','Сброс','रीसेट','ری سیٹ','Qayta boshlanish','განულება'],
-['Oyunçu','Oyuncu','Player','Игрок','खिलाड़ी','کھلاڑی','O‘yinchi','მოთამაშე'],
-['Arkadaşını davet et','Arkadaşını davet et','Invite your friend','Пригласи друга','दोस्त को बुलाओ','دوست کو بلاؤ','Do‘stingni taklif qil','მოიწვიე მეგობარი'],
-['kazan','kazan','earn','получи','कमाओ','کماؤ','ol','მიიღე'],
-['Linki Kopyala','Linki Kopyala','Copy Link','Копировать ссылку','लिंक कॉपी करो','لنک کاپی کرو','Havolani nusxala','ბმულის კოპირება']
-];
-function curLang(){return lsGet('lang')||'az'}
-function applyLangAll(){
-var idx=LANG_ORDER.indexOf(curLang());if(idx<0)idx=0;
-document.querySelectorAll('div,span,button,a,p').forEach(function(el){
-if(el.children.length)return;
-var s=el.textContent.trim();
-WORDS.forEach(function(w){if(w.indexOf(s)>=0)el.textContent=w[idx]});
-});
-var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-nodes.forEach(function(n){
-var s=n.nodeValue;
-WORDS.forEach(function(w){
-w.forEach(function(v){
-if(v&&v!==w[idx]&&s.indexOf(v)>=0)s=s.split(v).join(w[idx]);
-});
-});
-if(s!==n.nodeValue)n.nodeValue=s;
-});
-}
 function buildDahaList(){
 var list=document.getElementById('dahaFolderList');if(!list)return;
-var t=T[curLang()]||T.az;
 list.innerHTML=
-'<div class="folder" onclick="openOzelOda()"><span>🔐 '+t[0]+'</span><span>'+t[7]+' ›</span></div>'+
-'<div class="folder" onclick="openDahaFolder(\'💸 '+t[1]+'\')"><span>💸 '+t[1]+'</span><span>'+t[7]+' ›</span></div>'+
-'<div class="folder" onclick="openTakas()"><span>🔄 '+t[2]+'</span><span>'+t[7]+' ›</span></div>'+
-'<div class="folder" onclick="openDil()"><span>🌐 '+t[3]+'</span><span>'+t[7]+' ›</span></div>'+
-'<div class="folder" onclick="openDahaFolder(\'📢 '+t[4]+'\')"><span>📢 '+t[4]+'</span><span>'+t[7]+' ›</span></div>'+
-'<div class="folder" onclick="openDahaFolder(\'🛟 '+t[5]+'\')"><span>🛟 '+t[5]+'</span><span>'+t[7]+' ›</span></div>'+
-'<div class="folder" onclick="openDahaFolder(\'📜 '+t[6]+'\')"><span>📜 '+t[6]+'</span><span>'+t[7]+' ›</span></div>';
+'<div class="folder" onclick="openOzelOda()"><span>🔐 Özel Oda (Chat)</span><span>Gir ›</span></div>'+
+'<div class="folder" onclick="openDahaFolder(\'💸 Para Çekme\')"><span>💸 Para Çekme</span><span>Gir ›</span></div>'+
+'<div class="folder" onclick="openTakas()"><span>🔄 Takas</span><span>Gir ›</span></div>'+
+'<div class="folder" onclick="openDahaFolder(\'📢 Kanalımız\')"><span>📢 Kanalımız</span><span>Gir ›</span></div>'+
+'<div class="folder" onclick="openDahaFolder(\'🛟 Destek\')"><span>🛟 Destek</span><span>Gir ›</span></div>'+
+'<div class="folder" onclick="openDahaFolder(\'📜 Qaydalar\')"><span>📜 Qaydalar</span><span>Gir ›</span></div>';
 }
 function clockYenile(){
 var el=document.getElementById('esminClock');if(!el)return;
@@ -2310,8 +2237,7 @@ if(!best||r.width*r.height<best.getBoundingClientRect().width*best.getBoundingCl
 return best;
 }
 function balansDuzelt(){
-var milyarSozler=WORDS[6];
-var coinPill=balansTap(function(t){return milyarSozler.some(function(w){return t.indexOf(w)>=0})});
+var coinPill=balansTap(function(t){return t.indexOf('Milyar')>=0});
 var diaPill=balansTap(function(t){return t.indexOf('💎')>=0&&/\d/.test(t)&&t.indexOf('USD')<0});
 var usdPill=balansTap(function(t){return t.indexOf('USD')>=0});
 [coinPill,diaPill,usdPill].forEach(function(pill){
@@ -2375,37 +2301,17 @@ list.className='folderList';
 list.style.cssText='flex:none;display:flex;flex-direction:column;gap:2px;margin-top:30px';
 daha.appendChild(list);
 buildDahaList();
-setTimeout(function(){applyLangAll();logoYoxla()},300);
-setInterval(function(){applyLangAll();logoYoxla()},1000);
+setTimeout(logoYoxla,300);
+setInterval(logoYoxla,1000);
 })();
 function paraBtnQoru(){if(paraBtn&&paraBtn.parentNode)paraBtn.remove()}
-function openDil(){
-paraBtnQoru();
-var t=T[curLang()]||T.az;
-document.getElementById('folderTitle').textContent='🌐 '+t[3];
-document.getElementById('folderTopLimit').style.display='none';
-var h='<div style="display:flex;flex-direction:column;gap:8px;padding-top:10px">';
-LANGS.forEach(function(l){
-h+='<div class="folder" onclick="setLang(\''+l[0]+'\')"><span>'+l[1]+'</span><span>'+(curLang()===l[0]?'✅':'›')+'</span></div>';
-});
-h+='</div>';
-document.getElementById('folderPageContent').innerHTML=h;
-document.getElementById('folderPage').classList.add('open');
-}
-function setLang(code){
-lsSet('lang',code);
-buildDahaList();
-applyLangAll();
-openDil();
-}
 function openDahaFolder(title){
 paraBtnQoru();
 document.getElementById('folderTitle').textContent=title;
 document.getElementById('folderTopLimit').style.display='none';
 var c=document.getElementById('folderPageContent');
-var t=T[curLang()]||T.az;
-if(title.indexOf(t[1])>=0){
-c.innerHTML='<div class="folderCenter"><div>💸 '+t[1]+'</div><div id="paraBtnYer" style="width:100%"></div></div>';
+if(title.indexOf('Para Çekme')>=0){
+c.innerHTML='<div class="folderCenter"><div>💸 Para Çekme</div><div id="paraBtnYer" style="width:100%"></div></div>';
 if(paraBtn){paraBtn.style.width='100%';document.getElementById('paraBtnYer').appendChild(paraBtn)}
 }else{
 c.innerHTML='<div class="folderCenter"><div>Tezliklə</div></div>';
@@ -2420,8 +2326,7 @@ try{if(typeof save==='function')save()}catch(e){}
 }
 function openTakas(){
 paraBtnQoru();
-var t=T[curLang()]||T.az;
-document.getElementById('folderTitle').textContent='🔄 '+t[2];
+document.getElementById('folderTitle').textContent='🔄 Takas';
 document.getElementById('folderTopLimit').style.display='none';
 var c=0,d=0;
 try{c=coin}catch(e){}
@@ -2454,8 +2359,7 @@ takasYenile();openTakas();
 var ozelRef=null,ozelCode='';
 function openOzelOda(){
 paraBtnQoru();
-var t=T[curLang()]||T.az;
-document.getElementById('folderTitle').textContent='🔐 '+t[0];
+document.getElementById('folderTitle').textContent='🔐 Özel Oda (Chat)';
 document.getElementById('folderTopLimit').style.display='none';
 var my=lsGet('ozel_my_code')||'',joined=lsGet('ozel_joined_code')||'';
 document.getElementById('folderPageContent').innerHTML=
