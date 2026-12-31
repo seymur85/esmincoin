@@ -2284,7 +2284,55 @@ return '<div onclick="openAdminPapka('+n+')" style="height:92px;border-radius:14
 }
 function openAdminPapka(n){
 document.getElementById('folderTitle').textContent='📁 '+ADMIN1_ADLAR[n-1];
+if(n===1){oyuncularAc();return}
 document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+ADMIN1_ADLAR[n-1]+'</div></div>';
+}
+var oyuncularList=[];
+function oyuncularAc(){
+var c=document.getElementById('folderPageContent');
+c.innerHTML=
+'<div style="display:flex;flex-direction:column;gap:10px;padding-top:10px">'+
+'<input id="oyuncuAxtar" placeholder="🔍 Oyunçu axtar..." style="margin:0" oninput="oyuncularCek()">'+
+'<div id="oyuncuSay" style="text-align:center;font-weight:800">Yüklənir...</div>'+
+'<div id="oyuncuList" style="display:flex;flex-direction:column;gap:8px"></div>'+
+'</div>';
+if(!db){document.getElementById('oyuncuSay').textContent='Baza qoşulmayıb';return}
+try{
+var men={name:(typeof myName!=='undefined'?myName:'Oyunçu'),lastSeen:Date.now()};
+try{men.coin=coin}catch(e){}
+try{men.dia=dia}catch(e){}
+db.ref('users/'+myId).update(men);
+}catch(e){}
+db.ref('users').once('value',function(s){
+oyuncularList=[];
+s.forEach(function(ch){
+var v=ch.val()||{};
+oyuncularList.push({id:ch.key,name:v.name||v.myName||'Oyunçu',coin:v.coin||0,dia:v.dia||v.diamond||0,usd:v.usd||0,lastSeen:v.lastSeen||0,banned:!!v.banned});
+});
+oyuncularList.sort(function(a,b){return b.lastSeen-a.lastSeen});
+oyuncularCek();
+},function(){
+document.getElementById('oyuncuSay').textContent='Oyunçular yüklənmədi';
+});
+}
+function oyuncularCek(){
+var q=(document.getElementById('oyuncuAxtar').value||'').toLowerCase();
+var list=oyuncularList.filter(function(u){
+return u.name.toLowerCase().indexOf(q)>=0||u.id.toLowerCase().indexOf(q)>=0;
+});
+document.getElementById('oyuncuSay').textContent='👥 Cəmi: '+oyuncularList.length+' oyunçu';
+var box=document.getElementById('oyuncuList');
+if(!list.length){box.innerHTML='<div style="text-align:center;color:#aaa;padding:20px">Oyunçu yoxdur</div>';return}
+box.innerHTML=list.map(function(u){
+var online=(Date.now()-u.lastSeen)<120000;
+return '<div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.35);border-radius:14px;padding:10px 12px">'+
+'<div style="position:relative;width:44px;height:44px;border-radius:50%;background:#f5c518;color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;flex-shrink:0">'+esc(u.name.charAt(0).toUpperCase())+
+'<span style="position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:'+(online?'#00e676':'#777')+';border:2px solid #222"></span></div>'+
+'<div style="flex:1;min-width:0"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(u.name)+(u.id===ADMIN_ID?' 👑':'')+(u.banned?' 🚫':'')+'</div>'+
+'<div style="color:#aaa;font-size:12px">ID: '+esc(u.id)+' • '+(online?'🟢 Onlayn':'⚪ Oflayn')+'</div></div>'+
+'<div style="text-align:right;font-size:13px;font-weight:700;flex-shrink:0">🪙 '+u.coin+'<br>💎 '+u.dia+'</div>'+
+'</div>';
+}).join('');
 }
 function openAdmin(name){
 paraBtnQoru();
