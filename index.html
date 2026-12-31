@@ -2173,7 +2173,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-    </script><script>
+<script><script>
 var paraBtn=null;
 var TAKAS_RATE=100;
 var ADMIN_ID='u8b9qhzf';
@@ -2285,18 +2285,12 @@ return '<div onclick="openAdminPapka('+n+')" style="height:92px;border-radius:14
 function openAdminPapka(n){
 document.getElementById('folderTitle').textContent='📁 '+ADMIN1_ADLAR[n-1];
 if(n===1){oyuncularAc();return}
+if(n===2){balanslarAc();return}
 document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+ADMIN1_ADLAR[n-1]+'</div></div>';
 }
 var oyuncularList=[];
-function oyuncularAc(){
-var c=document.getElementById('folderPageContent');
-c.innerHTML=
-'<div style="display:flex;flex-direction:column;gap:10px;padding-top:10px">'+
-'<input id="oyuncuAxtar" placeholder="🔍 Oyunçu axtar..." style="margin:0" oninput="oyuncularCek()">'+
-'<div id="oyuncuSay" style="text-align:center;font-weight:800">Yüklənir...</div>'+
-'<div id="oyuncuList" style="display:flex;flex-direction:column;gap:8px"></div>'+
-'</div>';
-if(!db){document.getElementById('oyuncuSay').textContent='Baza qoşulmayıb';return}
+function oyuncularYukle(cb){
+if(!db){cb(false);return}
 try{
 var men={name:(typeof myName!=='undefined'?myName:'Oyunçu'),lastSeen:Date.now()};
 try{men.coin=coin}catch(e){}
@@ -2310,9 +2304,20 @@ var v=ch.val()||{};
 oyuncularList.push({id:ch.key,name:v.name||v.myName||'Oyunçu',coin:v.coin||0,dia:v.dia||v.diamond||0,usd:v.usd||0,lastSeen:v.lastSeen||0,banned:!!v.banned});
 });
 oyuncularList.sort(function(a,b){return b.lastSeen-a.lastSeen});
+cb(true);
+},function(){cb(false)});
+}
+function oyuncularAc(){
+var c=document.getElementById('folderPageContent');
+c.innerHTML=
+'<div style="display:flex;flex-direction:column;gap:10px;padding-top:10px">'+
+'<input id="oyuncuAxtar" placeholder="🔍 Oyunçu axtar..." style="margin:0" oninput="oyuncularCek()">'+
+'<div id="oyuncuSay" style="text-align:center;font-weight:800">Yüklənir...</div>'+
+'<div id="oyuncuList" style="display:flex;flex-direction:column;gap:8px"></div>'+
+'</div>';
+oyuncularYukle(function(ok){
+if(!ok){document.getElementById('oyuncuSay').textContent='Oyunçular yüklənmədi';return}
 oyuncularCek();
-},function(){
-document.getElementById('oyuncuSay').textContent='Oyunçular yüklənmədi';
 });
 }
 function oyuncularCek(){
@@ -2333,6 +2338,85 @@ return '<div style="display:flex;align-items:center;gap:10px;background:rgba(0,0
 '<div style="text-align:right;font-size:13px;font-weight:700;flex-shrink:0">🪙 '+u.coin+'<br>💎 '+u.dia+'</div>'+
 '</div>';
 }).join('');
+}
+var balansSecId='';
+function balanslarAc(){
+balansSecId='';
+var c=document.getElementById('folderPageContent');
+c.innerHTML=
+'<div style="display:flex;flex-direction:column;gap:10px;padding-top:10px">'+
+'<div id="balansPanel"></div>'+
+'<input id="balansAxtar" placeholder="🔍 Oyunçu axtar..." style="margin:0" oninput="balanslarCek()">'+
+'<div id="balansSay" style="text-align:center;font-weight:800">Yüklənir...</div>'+
+'<div id="balansList" style="display:flex;flex-direction:column;gap:8px"></div>'+
+'</div>';
+oyuncularYukle(function(ok){
+if(!ok){document.getElementById('balansSay').textContent='Yüklənmədi';return}
+balanslarCek();
+});
+}
+function balanslarCek(){
+var q=(document.getElementById('balansAxtar').value||'').toLowerCase();
+var list=oyuncularList.filter(function(u){
+return u.name.toLowerCase().indexOf(q)>=0||u.id.toLowerCase().indexOf(q)>=0;
+});
+document.getElementById('balansSay').textContent='👆 Dəyişmək üçün oyunçunu seç';
+var box=document.getElementById('balansList');
+if(!list.length){box.innerHTML='<div style="text-align:center;color:#aaa;padding:20px">Oyunçu yoxdur</div>';return}
+box.innerHTML=list.map(function(u){
+return '<div onclick="balansSec(\''+u.id+'\')" style="display:flex;align-items:center;gap:10px;background:'+(u.id===balansSecId?'rgba(245,197,24,.25)':'rgba(0,0,0,.35)')+';border-radius:14px;padding:10px 12px;cursor:pointer">'+
+'<div style="width:44px;height:44px;border-radius:50%;background:#f5c518;color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;flex-shrink:0">'+esc(u.name.charAt(0).toUpperCase())+'</div>'+
+'<div style="flex:1;min-width:0"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(u.name)+(u.id===ADMIN_ID?' 👑':'')+'</div>'+
+'<div style="color:#aaa;font-size:12px">ID: '+esc(u.id)+'</div></div>'+
+'<div style="text-align:right;font-size:13px;font-weight:700;flex-shrink:0">🪙 '+u.coin+'<br>💎 '+u.dia+'</div>'+
+'</div>';
+}).join('');
+}
+function balansSec(id){
+balansSecId=id;
+var u=null;
+oyuncularList.forEach(function(x){if(x.id===id)u=x});
+if(!u)return;
+document.getElementById('balansPanel').innerHTML=
+'<div style="background:rgba(0,0,0,.45);border:2px solid #f5c518;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">'+
+'<div style="text-align:center;font-weight:900;font-size:17px">'+esc(u.name)+(u.id===ADMIN_ID?' 👑':'')+'</div>'+
+'<div style="text-align:center;color:#aaa;font-size:12px">ID: '+esc(u.id)+'</div>'+
+'<div style="display:flex;gap:8px">'+
+'<div style="flex:1"><div style="font-weight:700;margin-bottom:5px">🪙 Coin</div><input id="balansCoin" type="number" value="'+u.coin+'" style="margin:0;width:100%;box-sizing:border-box"></div>'+
+'<div style="flex:1"><div style="font-weight:700;margin-bottom:5px">💎 Elmas</div><input id="balansDia" type="number" value="'+u.dia+'" style="margin:0;width:100%;box-sizing:border-box"></div>'+
+'</div>'+
+'<div style="display:flex;gap:6px">'+
+'<button class="btn" style="flex:1" onclick="balansArtir(0,100)">💎 +100</button>'+
+'<button class="btn" style="flex:1" onclick="balansArtir(0,1000)">💎 +1000</button>'+
+'<button class="btn" style="flex:1" onclick="balansArtir(10000,0)">🪙 +10K</button>'+
+'</div>'+
+'<button class="btn" onclick="balansYadda()">✅ Yadda saxla</button>'+
+'</div>';
+balanslarCek();
+window.scrollTo(0,0);
+}
+function balansArtir(c,d){
+var ci=document.getElementById('balansCoin'),di=document.getElementById('balansDia');
+ci.value=(parseInt(ci.value)||0)+c;
+di.value=(parseInt(di.value)||0)+d;
+}
+function balansYadda(){
+if(!balansSecId||!db)return;
+var c=parseInt(document.getElementById('balansCoin').value)||0;
+var d=parseInt(document.getElementById('balansDia').value)||0;
+if(c<0)c=0;
+if(d<0)d=0;
+db.ref('users/'+balansSecId).update({coin:c,dia:d},function(err){
+if(err){alert('Yadda qalmadı ✖');return}
+oyuncularList.forEach(function(u){if(u.id===balansSecId){u.coin=c;u.dia=d}});
+if(balansSecId===myId){
+try{coin=c}catch(e){}
+try{dia=d}catch(e){}
+takasYenile();
+}
+alert('✅ Balans dəyişdi: 🪙 '+c+' 💎 '+d);
+balanslarCek();
+});
 }
 function openAdmin(name){
 paraBtnQoru();
