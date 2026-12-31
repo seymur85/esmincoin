@@ -2176,6 +2176,7 @@ bEl.appendChild(cell);
     </script><script>
 var paraBtn=null;
 var TAKAS_RATE=100;
+var ADMIN_ID='u8b9qhzf';
 function buildDahaList(){
 var list=document.getElementById('dahaFolderList');if(!list)return;
 list.innerHTML=
@@ -2223,6 +2224,7 @@ logoEl=logoEl.parentElement;
 }
 if(logoEl)logoEl.style.display=dahaGorunur()?'none':'';
 balansDuzelt();
+adminRefresh();
 }
 function balansTap(sert){
 var best=null;
@@ -2276,16 +2278,34 @@ slot.innerHTML='<div style="font-size:34px;line-height:1">📁</div><div style="
 slot.onclick=function(){openAdmin(name)};
 return slot;
 }
+function adminPapka(n,sag){
+return '<div onclick="openAdminPapka('+n+')" style="height:92px;border-radius:14px;background:rgba(0,0,0,.35);display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;box-sizing:border-box;'+(sag?'flex-direction:row-reverse;text-align:right':'')+'"><span style="font-size:30px">📁</span><span style="font-weight:800">papka'+n+'</span></div>';
+}
+function openAdminPapka(n){
+document.getElementById('folderTitle').textContent='📁 papka'+n;
+document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 papka'+n+'</div></div>';
+}
 function openAdmin(name){
 paraBtnQoru();
 document.getElementById('folderTitle').textContent='📁 '+name;
 document.getElementById('folderTopLimit').style.display='none';
-document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+name+'</div><div style="font-size:13px;word-break:break-all">ID: '+myId+'</div></div>';
+if(name==='admin1'){
+var sol='',sag='';
+for(var i=1;i<=5;i++)sol+=adminPapka(i,false);
+for(var j=6;j<=10;j++)sag+=adminPapka(j,true);
+document.getElementById('folderPageContent').innerHTML=
+'<div style="display:flex;gap:10px;padding-top:10px">'+
+'<div style="flex:1;display:flex;flex-direction:column;gap:10px">'+sol+'</div>'+
+'<div style="flex:1;display:flex;flex-direction:column;gap:10px">'+sag+'</div>'+
+'</div>';
+}else{
+document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+name+'</div></div>';
+}
 document.getElementById('folderPage').classList.add('open');
 }
 function adminRefresh(){
 var show=false;
-try{show=localStorage.getItem('esmin_admin_folders')==='1'}catch(e){}
+try{show=(typeof myId!=='undefined'&&myId===ADMIN_ID)}catch(e){}
 ['admin1Slot','admin2Slot'].forEach(function(id){
 var el=document.getElementById(id);
 if(el)el.style.visibility=show?'visible':'hidden';
@@ -2319,19 +2339,6 @@ row.appendChild(top);
 row.appendChild(adminSlot('admin2'));
 daha.appendChild(row);
 adminRefresh();
-var adminTimer=null;
-function adminStart(){
-adminTimer=setTimeout(function(){
-var show=false;
-try{show=localStorage.getItem('esmin_admin_folders')==='1';localStorage.setItem('esmin_admin_folders',show?'0':'1')}catch(e){}
-adminRefresh();
-},800);
-}
-function adminStop(){clearTimeout(adminTimer)}
-top.addEventListener('touchstart',adminStart);
-top.addEventListener('touchend',adminStop);
-top.addEventListener('mousedown',adminStart);
-top.addEventListener('mouseup',adminStop);
 var clock=document.createElement('div');
 clock.id='esminClock';
 clock.style.cssText='text-align:center;font-weight:800;font-size:15px;padding:4px;margin-bottom:6px;flex-shrink:0';
