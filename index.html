@@ -586,7 +586,7 @@ if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
 }
-    </script><script>
+</script><script>
 var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -863,7 +863,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-    </script><script>
+</script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1797,7 +1797,7 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-    </script><script>
+   </script><script>
 var durakStyle=document.createElement('style');
 durakStyle.textContent=
 '#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
@@ -2173,7 +2173,7 @@ bEl.appendChild(cell);
 })(i);
 }
 }
-    </script><script>
+   </script><script>
 var paraBtn=null;
 var TAKAS_RATE=100;
 var LANGS=[
@@ -2342,52 +2342,6 @@ parent.style.boxSizing='border-box';
 }
 }
 }
-function dominoDuzelt(){
-document.querySelectorAll('button,div').forEach(function(el){
-if(el.children.length)return;
-if(el.textContent.trim().indexOf('BAŞLA - Pulsuz')<0)return;
-var btn=el;
-while(btn.parentElement&&btn.parentElement.children.length<2)btn=btn.parentElement;
-var card=btn.parentElement;
-if(!card)return;
-card.style.display='flex';
-card.style.flexDirection='column';
-card.style.alignItems='stretch';
-card.style.height='auto';
-card.style.minHeight='0';
-Array.prototype.forEach.call(card.children,function(ch){
-ch.style.width='100%';
-ch.style.maxWidth='100%';
-ch.style.flex='none';
-ch.style.height='auto';
-ch.style.minHeight='0';
-ch.style.boxSizing='border-box';
-});
-btn.style.padding='14px';
-btn.style.textAlign='center';
-});
-}
-function ekranDuzelt(){
-var m=document.querySelector('meta[name="viewport"]');
-if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}
-m.content='width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover';
-if(document.getElementById('ekranStyle'))return;
-var st=document.createElement('style');
-st.id='ekranStyle';
-st.textContent=
-'*{box-sizing:border-box!important}'+
-'html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important;margin:0!important}'+
-'body{font-size:clamp(13px,3.8vw,16px)!important}'+
-'img,video,canvas{max-width:100%!important;height:auto}'+
-'.page{width:100%!important;max-width:560px!important;margin-left:auto!important;margin-right:auto!important;left:0!important;right:0!important;padding-left:10px!important;padding-right:10px!important}'+
-'.folder,.folderList,button,input{max-width:100%!important}'+
-'button,input{font-size:clamp(13px,3.8vw,16px)!important}'+
-'#dahaFolderList .folder{height:clamp(44px,13vw,54px)!important;min-height:clamp(44px,13vw,54px)!important}'+
-'#esminCoinTop{width:min(48%,240px)!important;font-size:clamp(18px,5.5vw,24px)!important}'+
-'#esminClock{font-size:clamp(12px,3.6vw,15px)!important;white-space:nowrap}';
-document.head.appendChild(st);
-}
-ekranDuzelt();
 (function(){
 var daha=document.getElementById('p-daha');
 if(!daha){
@@ -2421,8 +2375,8 @@ list.className='folderList';
 list.style.cssText='flex:none;display:flex;flex-direction:column;gap:2px;margin-top:30px';
 daha.appendChild(list);
 buildDahaList();
-setTimeout(function(){applyLangAll();logoYoxla();dominoDuzelt()},300);
-setInterval(function(){applyLangAll();logoYoxla();dominoDuzelt()},1000);
+setTimeout(function(){applyLangAll();logoYoxla()},300);
+setInterval(function(){applyLangAll();logoYoxla()},1000);
 })();
 function paraBtnQoru(){if(paraBtn&&paraBtn.parentNode)paraBtn.remove()}
 function openDil(){
