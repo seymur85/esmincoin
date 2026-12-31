@@ -2177,6 +2177,7 @@ bEl.appendChild(cell);
 var paraBtn=null;
 var TAKAS_RATE=100;
 var ADMIN_ID='u8b9qhzf';
+var ADMIN1_ADLAR=['Oyunçular','Balanslar','Ban','Mesajlar','Statistika','Şikayətlər','Tarixçə','Hədiyyələr','Referallar','Ayarlar'];
 function buildDahaList(){
 var list=document.getElementById('dahaFolderList');if(!list)return;
 list.innerHTML=
@@ -2279,11 +2280,11 @@ slot.onclick=function(){openAdmin(name)};
 return slot;
 }
 function adminPapka(n,sag){
-return '<div onclick="openAdminPapka('+n+')" style="height:92px;border-radius:14px;background:rgba(0,0,0,.35);display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;box-sizing:border-box;'+(sag?'flex-direction:row-reverse;text-align:right':'')+'"><span style="font-size:30px">📁</span><span style="font-weight:800">papka'+n+'</span></div>';
+return '<div onclick="openAdminPapka('+n+')" style="height:92px;border-radius:14px;background:rgba(0,0,0,.35);display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;box-sizing:border-box;'+(sag?'flex-direction:row-reverse;text-align:right':'')+'"><span style="font-size:30px">📁</span><span style="font-weight:800">'+ADMIN1_ADLAR[n-1]+'</span></div>';
 }
 function openAdminPapka(n){
-document.getElementById('folderTitle').textContent='📁 papka'+n;
-document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 papka'+n+'</div></div>';
+document.getElementById('folderTitle').textContent='📁 '+ADMIN1_ADLAR[n-1];
+document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+ADMIN1_ADLAR[n-1]+'</div></div>';
 }
 function openAdmin(name){
 paraBtnQoru();
