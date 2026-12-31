@@ -586,7 +586,7 @@ if(arr.length){leaders=arr;renderLeaders()}
 });
 }catch(e){}
 }
-</script><script>
+    </script><script>
 var baseEmojis=['🐶','🐺','🐯','🦁','🐅','🐆','🐻','🐻‍❄️','🦍','🐘','🦏','🦛','🦒','🐊','🦈','🐋','🐳','🦖','🦕','🐉','🦅','🦉','🦇','🐍','🦂','🕷️','🐈‍⬛','🦄','👑','🔥'];
 var baseNames=['Savaş Köpeği','Kurt','Kaplan','Aslan','Bengal Kaplanı','Çita','Boz Ayı','Kutup Ayısı','Goril','Fil','Gergedan','Su Aygırı','Zürafa','Timsah','Köpek Balığı','Mavi Balina','Katil Balina','T-Rex','Brachiosaurus','Ejderha','Kartal','Baykuş','Yarasa','Kobra','Akrep','Kara Dul','Panter','Tek Boynuz','Hayvan Kralı','Ateş Canavarı'];
 var tierNames=['','Bronz','Gümüş','Altın','Platin','Elmas','Efsane','Kral','İmparator','Tanrı','Efsane Kral'];
@@ -863,7 +863,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-    </script><script>
+                                  </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1333,7 +1333,7 @@ setInterval(function(){
 checkMidnight();
 payAnimals();
 },2000);
-    </script><script>
+                                 </script><script>
 document.body.insertAdjacentHTML('beforeend',
 '<div id="dominoPage"></div><div id="zarPage"></div><div id="durakPage"></div>'+
 '<div id="saskiPage"></div><div id="nerdPage"></div>');
@@ -1428,7 +1428,7 @@ var pos={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],
 return '<div class="domHalf">'+pos.map(function(p){return '<span class="domDot" style="left:'+p[0]+'%;top:'+p[1]+'%;transform:translate(-50%,-50%)"></span>'}).join('')+'</div>';
 }
 function domTileHTML(t){return domDots(t[0])+'<div style="background:#333;flex:0 0 2px"></div>'+domDots(t[1])}
-    </script><script>
+                                 </script><script>
 var domSizeStyle=document.createElement('style');
 domSizeStyle.textContent='.domTile{width:50px!important;min-width:50px!important;height:96px!important;flex:0 0 50px!important}';
 document.head.appendChild(domSizeStyle);
@@ -2072,7 +2072,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-                                                  </script><script>
+    </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -2268,6 +2268,22 @@ parent.style.boxSizing='border-box';
 }
 }
 }
+function adminSlot(name){
+var slot=document.createElement('div');
+slot.id=name+'Slot';
+slot.style.cssText='width:46px;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;visibility:hidden;-webkit-tap-highlight-color:transparent;flex-shrink:0';
+slot.innerHTML='<div style="font-size:22px;line-height:1">📁</div><div style="font-size:9px;color:#fff">'+name+'</div>';
+slot.onclick=function(){alert(name)};
+return slot;
+}
+function adminRefresh(){
+var show=false;
+try{show=localStorage.getItem('esmin_admin_folders')==='1'}catch(e){}
+['admin1Slot','admin2Slot'].forEach(function(id){
+var el=document.getElementById(id);
+if(el)el.style.visibility=show?'visible':'hidden';
+});
+}
 (function(){
 var daha=document.getElementById('p-daha');
 if(!daha){
@@ -2285,11 +2301,30 @@ Array.prototype.slice.call(daha.children).forEach(function(el){el.remove()});
 var st=document.createElement('style');
 st.textContent='@keyframes esminBlink{0%{filter:brightness(1.5) saturate(2)}50%{filter:brightness(.75) saturate(2.5)}100%{filter:brightness(1.5) saturate(2)}}#dahaFolderList .folder{flex:none!important;height:50px!important;min-height:50px!important;padding:0 14px!important;display:flex;align-items:center;justify-content:space-between}';
 document.head.appendChild(st);
+var row=document.createElement('div');
+row.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:26px auto 4px;flex-shrink:0';
 var top=document.createElement('div');
 top.id='esminCoinTop';
 top.textContent='EsminCoin';
-top.style.cssText='width:48%;margin:26px auto 4px;box-sizing:border-box;text-align:center;font-weight:900;font-size:22px;line-height:1.1;padding:5px;border-radius:12px;color:#000;background:linear-gradient(90deg,#ffe600,#00ff66,#00e5ff,#ff00e5,#ffe600);background-size:300% 100%;animation:esminBlink .7s infinite;flex-shrink:0';
-daha.appendChild(top);
+top.style.cssText='width:48%;box-sizing:border-box;text-align:center;font-weight:900;font-size:22px;line-height:1.1;padding:5px;border-radius:12px;color:#000;background:linear-gradient(90deg,#ffe600,#00ff66,#00e5ff,#ff00e5,#ffe600);background-size:300% 100%;animation:esminBlink .7s infinite;flex-shrink:0;-webkit-user-select:none;user-select:none';
+row.appendChild(adminSlot('admin1'));
+row.appendChild(top);
+row.appendChild(adminSlot('admin2'));
+daha.appendChild(row);
+adminRefresh();
+var adminTimer=null;
+function adminStart(){
+adminTimer=setTimeout(function(){
+var show=false;
+try{show=localStorage.getItem('esmin_admin_folders')==='1';localStorage.setItem('esmin_admin_folders',show?'0':'1')}catch(e){}
+adminRefresh();
+},800);
+}
+function adminStop(){clearTimeout(adminTimer)}
+top.addEventListener('touchstart',adminStart);
+top.addEventListener('touchend',adminStop);
+top.addEventListener('mousedown',adminStart);
+top.addEventListener('mouseup',adminStop);
 var clock=document.createElement('div');
 clock.id='esminClock';
 clock.style.cssText='text-align:center;font-weight:800;font-size:15px;padding:4px;margin-bottom:6px;flex-shrink:0';
