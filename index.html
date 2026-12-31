@@ -2188,6 +2188,27 @@ d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);
 document.body.appendChild(d);
 setTimeout(function(){if(d.parentNode)d.remove()},2600);
 }
+var banDinlenilir=false;
+function banYoxla(){
+if(banDinlenilir)return;
+try{
+if(!db||typeof myId==='undefined'||!myId)return;
+banDinlenilir=true;
+db.ref('users/'+myId+'/banned').on('value',function(s){
+var banli=!!s.val()&&myId!==ADMIN_ID;
+var old=document.getElementById('banEkran');
+if(banli&&!old){
+var d=document.createElement('div');
+d.id='banEkran';
+d.innerHTML='<div style="font-size:80px">🚫</div><div style="font-weight:900;font-size:30px">Ban olunmusan</div><div style="color:#aaa;font-weight:700">Proqrama girə bilməzsən</div>';
+d.style.cssText='position:fixed;inset:0;background:#111;color:#fff;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px';
+document.body.appendChild(d);
+}
+if(!banli&&old)old.remove();
+});
+}catch(e){}
+}
+setInterval(banYoxla,1000);
 function buildDahaList(){
 var list=document.getElementById('dahaFolderList');if(!list)return;
 list.innerHTML=
@@ -2292,13 +2313,33 @@ return slot;
 function adminPapka(n,sag){
 return '<div onclick="openAdminPapka('+n+')" style="height:92px;border-radius:14px;background:rgba(0,0,0,.35);display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;box-sizing:border-box;'+(sag?'flex-direction:row-reverse;text-align:right':'')+'"><span style="font-size:30px">📁</span><span style="font-weight:800">'+ADMIN1_ADLAR[n-1]+'</span></div>';
 }
+var geriAdmin=null;
 function openAdminPapka(n){
+geriAdmin='admin1';
 document.getElementById('folderTitle').textContent='📁 '+ADMIN1_ADLAR[n-1];
 if(n===1){oyuncularAc();return}
 if(n===2){balanslarAc();return}
+if(n===3){banAc();return}
 if(n===8){hediyyelerAc();return}
 document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+ADMIN1_ADLAR[n-1]+'</div></div>';
 }
+document.addEventListener('click',function(e){
+if(!geriAdmin)return;
+var el=e.target;
+for(var i=0;i<4&&el;i++){
+var t=(el.textContent||'').trim();
+var oc=el.getAttribute?String(el.getAttribute('onclick')||''):'';
+if(t==='✕'||t==='×'||t==='X'||t==='✖'||oc.indexOf('closeFolder')>=0){
+e.preventDefault();
+e.stopPropagation();
+var g=geriAdmin;
+geriAdmin=null;
+openAdmin(g);
+return;
+}
+el=el.parentElement;
+}
+},true);
 var oyuncularList=[];
 function oyuncularYukle(cb){
 if(!db){cb(false);return}
@@ -2344,6 +2385,66 @@ return '<div style="display:flex;align-items:center;gap:10px;background:rgba(0,0
 '<div style="text-align:right;font-size:13px;font-weight:700;flex-shrink:0">🪙 '+u.coin+'<br>💎 '+u.dia+'</div>'+
 '</div>';
 }).join('');
+}
+function banAc(){
+var c=document.getElementById('folderPageContent');
+c.innerHTML=
+'<div style="display:flex;flex-direction:column;gap:10px;padding-top:10px">'+
+'<div id="banPanel"></div>'+
+'<input id="banAxtar" placeholder="🔍 Oyunçu axtar..." style="margin:0" oninput="banCek()">'+
+'<div id="banSay" style="text-align:center;font-weight:800">Yüklənir...</div>'+
+'<div id="banList" style="display:flex;flex-direction:column;gap:8px"></div>'+
+'</div>';
+oyuncularYukle(function(ok){
+if(!ok){document.getElementById('banSay').textContent='Yüklənmədi';return}
+banCek();
+});
+}
+function banCek(){
+var q=(document.getElementById('banAxtar').value||'').toLowerCase();
+var list=oyuncularList.filter(function(u){
+return u.name.toLowerCase().indexOf(q)>=0||u.id.toLowerCase().indexOf(q)>=0;
+});
+var banliSay=oyuncularList.filter(function(u){return u.banned}).length;
+document.getElementById('banSay').textContent='🚫 Banlı: '+banliSay+' • 👥 Cəmi: '+oyuncularList.length;
+var box=document.getElementById('banList');
+if(!list.length){box.innerHTML='<div style="text-align:center;color:#aaa;padding:20px">Oyunçu yoxdur</div>';return}
+box.innerHTML=list.map(function(u){
+var duyme='';
+if(u.id===ADMIN_ID)duyme='<span style="font-size:22px">👑</span>';
+else if(u.banned)duyme='<button onclick="banDeyis(\''+u.id+'\',false)" style="border:0;border-radius:10px;padding:10px 12px;background:#00e676;color:#000;font-weight:900;cursor:pointer;flex-shrink:0">✅ Banı aç</button>';
+else duyme='<button onclick="banDeyis(\''+u.id+'\',true)" style="border:0;border-radius:10px;padding:10px 12px;background:#ff5252;color:#fff;font-weight:900;cursor:pointer;flex-shrink:0">🚫 Ban et</button>';
+return '<div style="display:flex;align-items:center;gap:10px;background:'+(u.banned?'rgba(255,82,82,.25)':'rgba(0,0,0,.35)')+';border-radius:14px;padding:10px 12px">'+
+'<div style="width:44px;height:44px;border-radius:50%;background:#f5c518;color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;flex-shrink:0">'+esc(u.name.charAt(0).toUpperCase())+'</div>'+
+'<div style="flex:1;min-width:0"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(u.name)+(u.id===ADMIN_ID?' 👑':'')+(u.banned?' 🚫 Banlı':'')+'</div>'+
+'<div style="color:#aaa;font-size:12px">ID: '+esc(u.id)+'</div></div>'+
+duyme+
+'</div>';
+}).join('');
+}
+function banDeyis(id,banla){
+var u=null;
+oyuncularList.forEach(function(x){if(x.id===id)u=x});
+if(!u)return;
+document.getElementById('banPanel').innerHTML=
+'<div style="background:rgba(0,0,0,.45);border:2px solid '+(banla?'#ff5252':'#00e676')+';border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">'+
+'<div style="text-align:center;font-weight:900;font-size:16px">'+(banla?'🚫 ':'✅ ')+esc(u.name)+(banla?' ban olunsun?':' banı açılsın?')+'</div>'+
+'<div style="text-align:center;color:#aaa;font-size:12px">ID: '+esc(u.id)+'</div>'+
+'<div style="display:flex;gap:8px">'+
+'<button class="btn" style="flex:1;'+(banla?'background:#ff5252;color:#fff':'background:#00e676;color:#000')+'" onclick="banOnayla(\''+id+'\','+banla+')">✅ Onayla</button>'+
+'<button class="btn" style="flex:1" onclick="document.getElementById(\'banPanel\').innerHTML=\'\'">✖ Ləğv et</button>'+
+'</div></div>';
+window.scrollTo(0,0);
+}
+function banOnayla(id,banla){
+if(!db)return;
+db.ref('users/'+id).update({banned:banla},function(err){
+if(err){mesajGoster('Olmadı ✖');return}
+oyuncularList.forEach(function(u){if(u.id===id)u.banned=banla});
+document.getElementById('banPanel').innerHTML='';
+banCek();
+mesajGoster(banla?'🚫 Ban olundu':'✅ Ban açıldı');
+});
 }
 var balansSecId='';
 function balanslarAc(){
@@ -2542,6 +2643,7 @@ balanslarCek();
 });
 }
 function openAdmin(name){
+geriAdmin=null;
 paraBtnQoru();
 document.getElementById('folderTitle').textContent='📁 '+name;
 document.getElementById('folderTopLimit').style.display='none';
