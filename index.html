@@ -863,7 +863,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-  </script><script>
+               </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1704,7 +1704,7 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-  </script><script>
+                                  </script><script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function zarRemoveYeniden(){document.querySelectorAll('#zarPage button').forEach(function(b){if(b.textContent.indexOf('Yenidən')>=0)b.remove()})}
 function openZar(){hideMics();zarRemoveYeniden();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
@@ -1797,7 +1797,7 @@ btn.style.display='block';btn.disabled=!!(r.rolls&&r.rolls[myId]);btn.style.opac
 document.getElementById('zarResult').textContent=(r.tie>0&&!mr&&!or)?'🤝 Bərabər! Yenidən zər atın':(mr?'Rəqibi gözlə...':'');
 }
 }
-  </script><script>
+                                                                                                                                                </script><script>
 var durakStyle=document.createElement('style');
 durakStyle.textContent=
 '#durakGameBox{position:relative!important;height:calc(100dvh - 76px)!important;min-height:0!important;overflow:hidden!important}'+
@@ -2386,7 +2386,7 @@ alt.appendChild(infoQutu('🏠 Çıxar: '+myOff+' / '+oppOff,nerdClickOff));
 alt.appendChild(infoQutu('🚫 Rəqibin vurulanı: '+oppBar,null));
 bEl.appendChild(alt);
 }
-                                         </script><script>
+  </script><script>
 var paraBtn=null;
 var TAKAS_COIN_RATE=100;
 var TAKAS_DIA_RATE=100;
@@ -2683,6 +2683,8 @@ if(n===1){oyuncularAc();return}
 if(n===2){balanslarAc();return}
 if(n===3){banAc();return}
 if(n===4){mesajlarAc();return}
+if(n===5){statistikaAc();return}
+if(n===7){tarixceAc();return}
 if(n===8){hediyyelerAc();return}
 if(n===9){referallarAc();return}
 if(n===10){ayarlarAc();return}
@@ -2823,7 +2825,7 @@ mesajGoster('✅ Ayar yadda qaldı');
 ayarlarAc();
 });
 }
-                          </script><script>
+  </script><script>
 var oyuncularList=[];
 function oyuncularYukle(cb){
 if(!db){cb(false);return}
@@ -2832,7 +2834,7 @@ db.ref('users').once('value',function(s){
 oyuncularList=[];
 s.forEach(function(ch){
 var v=ch.val()||{},sv=v.save||{};
-oyuncularList.push({id:ch.key,name:v.name||v.myName||'Oyunçu',coin:(sv.bal!=null?sv.bal:(v.coin||0)),dia:(sv.dia!=null?sv.dia:(v.dia||0)),usd:v.usd||0,lastSeen:v.lastSeen||sv.lastSeen||0,banned:!!v.banned,cellsLen:(sv.cells?sv.cells.length:0),lvl:(sv.lvl!=null?sv.lvl:1),xp:sv.xp||0,
+oyuncularList.push({id:ch.key,name:v.name||v.myName||'Oyunçu',coin:(sv.bal!=null?sv.bal:(v.coin||0)),dia:(sv.dia!=null?sv.dia:(v.dia||0)),usd:v.usd||0,lastSeen:v.lastSeen||sv.lastSeen||0,banned:!!v.banned,qosulmaTarix:v.qosulmaTarix||0,cellsLen:(sv.cells?sv.cells.length:0),lvl:(sv.lvl!=null?sv.lvl:1),xp:sv.xp||0,
 refBy:v.refBy||v.invitedBy||v.referrer||v.inviter||sv.refBy||sv.invitedBy||'',
 refCode:v.refCode||v.myRef||v.ref||sv.refCode||'',
 referrals:v.referrals||v.refs||v.invited||sv.referrals||null,
@@ -3006,6 +3008,7 @@ db.ref('users/'+myId).once('value',function(s){
 var v=s.val()||{};
 var say=(v.warnDay===gun?(v.warnCount||0):0)+1;
 var ad=(typeof myName!=='undefined'?myName:'Oyunçu');
+tarixceYaz('soyus','⚠️',ad,'söyüş xəbərdarlığı aldı ('+say+'/'+WARN_LIMIT+')');
 if(say>=WARN_LIMIT){
 db.ref('users/'+myId).update({
 warnCount:say,
@@ -3672,6 +3675,7 @@ var al=Math.floor(n*t.diaCoin/t.diaDia);
 if(al<=0)return mesajGoster(t.diaDia+' 💎 lazımdır');
 var cix=Math.round(al*t.diaDia/t.diaCoin);
 try{if(dia<cix)return mesajGoster('💎 Elmas çatmır');dia-=cix;bal+=al}catch(e){return mesajGoster('✖ Olmadı')}
+tarixceYaz('takas','🔄',(typeof myName!=='undefined'?myName:'Oyunçu'),cix+' 💎 verib '+al+' 🪙 aldı');
 takasYenile();openTakas();
 mesajGoster('✅ Takas oldu: +'+al+' 🪙');
 }
@@ -3683,6 +3687,7 @@ var al=Math.floor(n*t.coinDia/t.coinCoin);
 if(al<=0)return mesajGoster(t.coinCoin+' 🪙 lazımdır');
 var cix=Math.round(al*t.coinCoin/t.coinDia);
 try{if(bal<cix)return mesajGoster('🪙 Coin çatmır');bal-=cix;dia+=al}catch(e){return mesajGoster('✖ Olmadı')}
+tarixceYaz('takas','🔄',(typeof myName!=='undefined'?myName:'Oyunçu'),cix+' 🪙 verib '+al+' 💎 aldı');
 takasYenile();openTakas();
 mesajGoster('✅ Takas oldu: +'+al+' 💎');
 }
@@ -3773,6 +3778,7 @@ ozelEnter(code);
 }
 function ozelEnter(code){
 ozelCode=code;
+ozelAktivYaz();
 document.getElementById('folderTitle').textContent='🔐 '+code;
 var fc=document.getElementById('folderPageContent');
 fc.style.overflowY='hidden';
@@ -3801,6 +3807,132 @@ var i=document.getElementById('ozelInput'),t=i.value.trim();
 if(!t||!db||!ozelCode)return;
 db.ref('privateRooms/'+encodeURIComponent(ozelCode)+'/msgs').push({id:myId,name:myName,text:t,time:Date.now()});
 i.value='';
+}
+function tarixceYaz(tip,icon,ad,son){
+try{if(db)db.ref('tarixce').push({tip:tip,icon:icon,ad:ad,son:son,time:Date.now()})}catch(e){}
+}
+function tarixGun(t){
+var d=new Date(t),indi=new Date();
+var aylar=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+if(d.toDateString()===indi.toDateString())return 'bu gün';
+var dunen=new Date(indi.getTime()-86400000);
+if(d.toDateString()===dunen.toDateString())return 'dünən';
+return d.getDate()+' '+aylar[d.getMonth()];
+}
+var qosulmaYoxlandi=false;
+function qosulmaYoxla(){
+if(qosulmaYoxlandi)return;
+try{
+if(!db||typeof myId==='undefined'||!myId)return;
+qosulmaYoxlandi=true;
+db.ref('users/'+myId).once('value',function(s){
+var v=s.val()||{};
+if(!v.qosulmaTarix){
+db.ref('users/'+myId).update({qosulmaTarix:v.welcomeSent?1:Date.now()});
+}
+});
+}catch(e){}
+}
+setInterval(qosulmaYoxla,1000);
+function ozelAktivYaz(){
+try{
+if(!db||typeof myId==='undefined'||!myId)return;
+db.ref('ozelOnline/'+myId).set({name:(typeof myName!=='undefined'?myName:'Oyunçu'),time:Date.now()});
+}catch(e){}
+}
+setInterval(function(){
+if(document.getElementById('ozelMsgs'))ozelAktivYaz();
+},3000);
+var tarixceList=[];
+function tarixceAc(){
+var c=document.getElementById('folderPageContent');
+c.innerHTML='<div style="display:flex;flex-direction:column;gap:8px;padding-top:10px"><div id="tarixceSay" style="text-align:center;font-weight:900;font-size:16px">Yüklənir...</div><div id="tarixceList" style="display:flex;flex-direction:column;gap:8px"></div></div>';
+if(!db){document.getElementById('tarixceSay').textContent='Yüklənmədi';return}
+db.ref('tarixce').once('value',function(s){
+tarixceList=[];
+s.forEach(function(ch){
+var v=ch.val()||{};
+tarixceList.push({icon:v.icon||'',ad:v.ad||'',son:v.son||'',time:v.time||0});
+});
+oyuncularYukle(function(){tarixceCek()});
+},function(){oyuncularYukle(function(){tarixceCek()})});
+}
+function tarixceCek(){
+var indi=new Date().toDateString();
+var say=0;
+oyuncularList.forEach(function(u){
+if(u.qosulmaTarix>1&&new Date(u.qosulmaTarix).toDateString()===indi)say++;
+});
+document.getElementById('tarixceSay').textContent='🆕 Bu gün proqrama '+say+' nəfər qoşuldu';
+var list=tarixceList.slice();
+oyuncularList.forEach(function(u){
+if(!u.refBy)return;
+var eden=referalDavetEden(u);
+if(!eden)return;
+var edenObj=null;
+oyuncularList.forEach(function(x){if(x.id===u.refBy||(x.refCode&&x.refCode===u.refBy))edenObj=x});
+var edenSay=edenObj?referalSayi(edenObj):0;
+var sonHarf=u.name.charAt(u.name.length-1).toLowerCase();
+var sekilci='aeiouəöü'.indexOf(sonHarf)>=0?'ni':'i';
+list.push({icon:'👥',ad:eden,son:u.name+sekilci+' proqrama dəvət etdi'+(edenSay?' (cəmi '+edenSay+' referal)':''),time:u.qosulmaTarix>1?u.qosulmaTarix:0});
+});
+list.sort(function(a,b){return b.time-a.time});
+var box=document.getElementById('tarixceList');
+if(!list.length){box.innerHTML='<div style="text-align:center;color:#aaa;padding:20px">Hələ tarixçə yoxdur</div>';return}
+box.innerHTML=list.map(function(x){
+return '<div style="background:rgba(0,0,0,.35);border-radius:14px;padding:10px 12px;font-weight:700">'+x.icon+' <b>'+esc(x.ad)+'</b>'+(x.time?' '+tarixGun(x.time):'')+' '+esc(x.son)+'</div>';
+}).join('');
+}
+function statistikaAc(){
+var c=document.getElementById('folderPageContent');
+c.innerHTML='<div style="text-align:center;padding:20px;font-weight:800">Yüklənir...</div>';
+if(!db){c.innerHTML='<div style="text-align:center;padding:20px">Yüklənmədi</div>';return}
+oyuncularYukle(function(ok){
+if(!ok){c.innerHTML='<div style="text-align:center;padding:20px">Yüklənmədi</div>';return}
+db.ref('tarixce').once('value',function(s){
+var takasSay=0,soyusSay=0;
+s.forEach(function(ch){
+var v=ch.val()||{};
+if(v.tip==='takas')takasSay++;
+if(v.tip==='soyus')soyusSay++;
+});
+db.ref('ozelOnline').once('value',function(o){
+var aktiv=0;
+var indi=Date.now();
+o.forEach(function(ch){
+var v=ch.val()||{};
+if(indi-(v.time||0)<15000)aktiv++;
+});
+statistikaCek(takasSay,soyusSay,aktiv);
+},function(){statistikaCek(takasSay,soyusSay,0)});
+},function(){statistikaCek(0,0,0)});
+});
+}
+function statistikaCek(takasSay,soyusSay,aktiv){
+var c=document.getElementById('folderPageContent');
+var buGun=new Date().toDateString();
+var qosulan=0,banli=0,coin=0,diaCemi=0,referal=0;
+oyuncularList.forEach(function(u){
+if(u.qosulmaTarix>1&&new Date(u.qosulmaTarix).toDateString()===buGun)qosulan++;
+if(u.banned)banli++;
+coin+=u.coin||0;
+diaCemi+=u.dia||0;
+referal+=referalSayi(u);
+});
+function setir(icon,ad,deyer){
+return '<div style="background:rgba(0,0,0,.35);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>'+icon+' '+ad+'</span><span style="color:#f5c518">'+deyer+'</span></div>';
+}
+c.innerHTML='<div style="display:flex;flex-direction:column;gap:8px;padding-top:10px">'+
+setir('👥','Cəmi oyunçu',oyuncularList.length+' nəfər')+
+setir('🆕','Bu gün qoşulan',qosulan+' nəfər')+
+setir('🔐','Özel Oda chatda indi',aktiv+' nəfər')+
+setir('🚫','Ban olan',banli+' nəfər')+
+setir('🪙','Oyunçularda cəmi coin',coin)+
+setir('💎','Oyunçularda cəmi elmas',diaCemi)+
+setir('👥','Cəmi referal',referal+' nəfər')+
+setir('🔄','Cəmi takas',takasSay+' dəfə')+
+setir('⚠️','Cəmi söyüş xəbərdarlığı',soyusSay)+
+'</div>';
 }
 </script>
 </body>
