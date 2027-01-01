@@ -3421,8 +3421,23 @@ var fc=document.getElementById('folderPageContent');
 fc.style.overflowY='auto';fc.style.maxHeight='calc(100dvh - 90px)';fc.style.paddingBottom='90px';
 var c=fc;
 if(title.indexOf('Para Çekme')>=0){
-c.innerHTML='<div class="folderCenter"><div>💸 Para Çekme</div>'+(AYAR.paraMinimum?'<div style="color:#aaa;font-weight:700">Minimum: '+AYAR.paraMinimum+'</div>':'')+'<div id="paraBtnYer" style="width:100%"></div></div>';
-if(paraBtn){paraBtn.style.width='100%';document.getElementById('paraBtnYer').appendChild(paraBtn)}
+var min=AYAR.paraMinimum||0;
+c.innerHTML=
+'<div style="display:flex;flex-direction:column;gap:12px;padding-top:10px">'+
+'<div style="background:rgba(0,0,0,.35);border-radius:14px;padding:16px;text-align:center">'+
+'<div style="font-weight:700;color:#aaa">Balansın</div>'+
+'<div style="font-weight:900;font-size:28px;color:#22ff88">'+(dia*0.00001).toFixed(8)+' USD</div>'+
+'<div style="font-weight:700;color:#f5c518">💎 '+dia+'</div>'+
+(min?'<div style="color:#aaa;font-weight:700;margin-top:6px">Minimum: '+min+' USD</div>':'')+
+'</div>'+
+'<div style="background:rgba(0,0,0,.35);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">'+
+'<div style="font-weight:900">💵 Məbləğ (USD)</div>'+
+'<input id="cekimMiqdar" type="number" step="0.00000001" placeholder="Məsələn: 0.10" style="margin:0">'+
+'<div style="font-weight:900;margin-top:6px">👛 FaucetPay ünvanın</div>'+
+'<input id="cekimUnvan" type="text" placeholder="FaucetPay email / ünvan" style="margin:0">'+
+'<button class="btn" onclick="paraCekmeGonder()">💸 Para Çekme</button>'+
+'<div id="cekimMsg" style="text-align:center;font-weight:900;min-height:20px"></div>'+
+'</div></div>';
 }else if(title.indexOf('Kanalımız')>=0){
 c.innerHTML='<div class="folderCenter"><div>📢 Kanalımız</div>'+(KANAL_LINK?'<button class="btn" onclick="window.open(\''+esc(KANAL_LINK).replace(/'/g,'')+'\',\'_blank\')">📢 Kanala gir</button>':'<div>Tezliklə</div>')+'</div>';
 }else if(title.indexOf('Qaydalar')>=0){
@@ -3431,6 +3446,40 @@ c.innerHTML='<div style="padding:16px;font-weight:700;line-height:1.6;white-spac
 c.innerHTML='<div class="folderCenter"><div>Tezliklə</div></div>';
 }
 document.getElementById('folderPage').classList.add('open');
+}
+function paraCekmeGonder(){
+var msg=document.getElementById('cekimMsg');
+var amount=parseFloat(document.getElementById('cekimMiqdar').value)||0;
+var address=document.getElementById('cekimUnvan').value.trim();
+var min=AYAR.paraMinimum||0;
+var balans=dia*0.00001;
+if(amount<=0){msg.style.color='#ff6b6b';msg.textContent='Məbləği yaz';return}
+if(min&&amount<min){msg.style.color='#ff6b6b';msg.textContent='Minimum '+min+' USD olmalıdır';return}
+if(amount>balans){msg.style.color='#ff6b6b';msg.textContent='Balansın çatmır';return}
+if(!address){msg.style.color='#ff6b6b';msg.textContent='FaucetPay ünvanını yaz';return}
+if(!db){msg.style.color='#ff6b6b';msg.textContent='İnternet yoxdur';return}
+var cixilanDia=Math.ceil(amount/0.00001);
+dia-=cixilanDia;
+update();
+db.ref('withdrawals').push({
+name:myName,
+userId:myId,
+amount:amount,
+address:address,
+status:'gozleyir',
+time:Date.now()
+},function(err){
+if(err){
+dia+=cixilanDia;
+update();
+msg.style.color='#ff6b6b';
+msg.textContent='Göndərilmədi, yenə yoxla';
+return;
+}
+msg.style.color='#22ff88';
+msg.textContent='✅ Çəkim istəyin göndərildi';
+setTimeout(function(){openDahaFolder('💸 Para Çekme')},1200);
+});
 }
 function takasYenile(){
 try{if(typeof updateUI==='function')updateUI()}catch(e){}
@@ -3788,7 +3837,9 @@ if(!x||!db)return;
 db.ref('withdrawals/'+key).update({status:'redd'},function(err){
 if(err){mesajGoster('Olmadı ✖');return}
 var uid=x.userId||x.id;
-if(uid)db.ref('users/'+uid+'/usd').transaction(function(v){return (v||0)+(x.amount||0)});
+var geriDia=Math.ceil((x.amount||0)/0.00001);
+if(uid)db.ref('users/'+uid+'/save/dia').transaction(function(v){return (v||0)+geriDia});
+if(uid===myId){dia+=geriDia;update()}
 x.status='redd';cekimlerCek();
 mesajGoster('❌ Rədd edildi, pul geri qayıtdı');
 });
