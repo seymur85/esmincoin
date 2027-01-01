@@ -3144,7 +3144,7 @@ document.getElementById('banPanel').innerHTML='';banCek();
 mesajGoster(banla?'🚫 Ban olundu':'✅ Ban açıldı');
 });
 }
-</script><script>
+  </script><script>
 var balansSecId='';
 function balanslarAc(){
 balansSecId='';
@@ -3420,8 +3420,7 @@ var fc=document.getElementById('folderPageContent');
 fc.style.overflowY='auto';fc.style.maxHeight='calc(100dvh - 90px)';fc.style.paddingBottom='90px';
 var c=fc;
 if(title.indexOf('Para Çekme')>=0){
-c.innerHTML='<div class="folderCenter"><div>💸 Para Çekme</div>'+(AYAR.paraMinimum?'<div style="color:#aaa;font-weight:700">Minimum: '+AYAR.paraMinimum+'</div>':'')+'<div id="paraBtnYer" style="width:100%"></div></div>';
-if(paraBtn){paraBtn.style.width='100%';document.getElementById('paraBtnYer').appendChild(paraBtn)}
+paraCekmeAc();
 }else if(title.indexOf('Kanalımız')>=0){
 c.innerHTML='<div class="folderCenter"><div>📢 Kanalımız</div>'+(KANAL_LINK?'<button class="btn" onclick="window.open(\''+esc(KANAL_LINK).replace(/'/g,'')+'\',\'_blank\')">📢 Kanala gir</button>':'<div>Tezliklə</div>')+'</div>';
 }else if(title.indexOf('Qaydalar')>=0){
@@ -3790,6 +3789,53 @@ var uid=x.userId||x.id;
 if(uid)db.ref('users/'+uid+'/usd').transaction(function(v){return (v||0)+(x.amount||0)});
 x.status='redd';cekimlerCek();
 mesajGoster('❌ Rədd edildi, pul geri qayıtdı');
+});
+}
+var CEKIM_ACIQ=false;
+function paraCekmeAc(){
+var c=document.getElementById('folderPageContent');
+var min=(AYAR&&AYAR.paraMinimum)?AYAR.paraMinimum:0.10;
+c.innerHTML='<div style="display:flex;flex-direction:column;gap:12px;padding-top:10px">'+
+'<div style="background:rgba(0,0,0,.35);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">'+
+'<div style="text-align:center;font-weight:900;font-size:20px">💸 Para Çekme</div>'+
+'<div style="text-align:center;font-weight:800">USD balansın: <span id="cekimUsd" style="color:#22ff88">...</span> USD</div>'+
+'<div style="text-align:center;color:#aaa;font-weight:700">Minimum çəkim: '+min+' USD</div>'+
+'<div><div style="font-weight:800;margin-bottom:5px">Məbləğ (USD)</div>'+
+'<input id="cekimMiqdar" type="number" step="0.01" placeholder="0.10" style="margin:0;width:100%;box-sizing:border-box"></div>'+
+'<div><div style="font-weight:800;margin-bottom:5px">FaucetPay Gmail ünvanın</div>'+
+'<input id="cekimGmail" type="email" placeholder="misal@gmail.com" style="margin:0;width:100%;box-sizing:border-box"></div>'+
+'<button class="btn" onclick="cekimGonder()">'+(CEKIM_ACIQ?'💸 Çəkim et':'⏳ Tezliklə')+'</button>'+
+'</div></div>';
+if(db&&typeof myId!=='undefined'&&myId){
+db.ref('users/'+myId+'/usd').once('value',function(s){
+var el=document.getElementById('cekimUsd');
+if(el)el.textContent=(s.val()||0).toFixed(2);
+});
+}
+}
+function cekimGonder(){
+if(!CEKIM_ACIQ)return mesajGoster('⏳ Çəkim tezliklə açılacaq');
+var min=(AYAR&&AYAR.paraMinimum)?AYAR.paraMinimum:0.10;
+var miqdar=parseFloat(document.getElementById('cekimMiqdar').value)||0;
+var gmail=document.getElementById('cekimGmail').value.trim();
+if(miqdar<min)return mesajGoster('Minimum çəkim '+min+' USD-dir');
+if(gmail.indexOf('@')<0)return mesajGoster('FaucetPay Gmail ünvanını düzgün yaz');
+if(!db)return;
+db.ref('users/'+myId+'/usd').transaction(function(v){
+if((v||0)<miqdar)return;
+return (v||0)-miqdar;
+},function(err,ok){
+if(err||!ok)return mesajGoster('USD balansın çatmır');
+db.ref('withdrawals').push({
+userId:myId,
+name:(typeof myName!=='undefined'?myName:'Oyunçu'),
+amount:miqdar,
+address:gmail,
+status:'gozleyir',
+time:Date.now()
+});
+mesajGoster('✅ Çəkim istəyin göndərildi');
+paraCekmeAc();
 });
 }
 </script>
