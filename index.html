@@ -863,7 +863,7 @@ o.innerHTML='<div style="font-size:70px">😔</div><div style="font-weight:900;f
 o.querySelector('button').onclick=function(){o.remove();closeFn();openFolder(sesliMode?'sesli':'games')};
 document.body.appendChild(o);
 }
-  </script><script>
+               </script><script>
 var payStyle=document.createElement('style');
 payStyle.textContent=
 '.cell{position:relative;overflow:visible}'+
@@ -1704,7 +1704,7 @@ else if(r.status==='finished'){ab.textContent='🔄 Yenidən';ab.onclick=domBack
 else{ab.textContent='Al';ab.onclick=domAl;var on=bazar.length>0&&r.turn===myId&&!domCanPlay(r);ab.style.background=on?'#f5c518':'#555';ab.style.color=on?'#000':'#aaa';ab.style.opacity=on?'1':'.6'}
 }
 }
-  </script><script>
+                                                                 </script><script>
 var zarRoomId=null,zarRoomRef=null,zarOver=false,zarTimerInt=null,zarPaid=false;
 function zarRemoveYeniden(){document.querySelectorAll('#zarPage button').forEach(function(b){if(b.textContent.indexOf('Yenidən')>=0)b.remove()})}
 function openZar(){hideMics();zarRemoveYeniden();document.getElementById('zarPage').style.display='flex';document.getElementById('zarInfoBox').style.display='flex';document.getElementById('zarSearchBox').style.display='none';document.getElementById('zarGameBox').style.display='none';document.getElementById('zarTimer').style.display='none';document.getElementById('zarInfoMsg').textContent=''}
@@ -2072,7 +2072,7 @@ document.getElementById('durakTakeBtn').style.opacity=(myId===r.defender&&!r.tak
 document.getElementById('durakDoneBtn').style.opacity=((r.taking?myId!==r.defender&&!(r.doneBy&&r.doneBy[myId]):myId===r.attacker)&&r.status!=='finished')?'1':'.4';
 document.getElementById('durakPasBtn').style.opacity=(myId===r.attacker&&!r.taking&&r.status!=='finished')?'1':'.4';
 }
-  </script><script>
+                           </script><script>
 var saskiRoomId=null,saskiRoomRef=null,saskiOver=false,saskiTimerInt=null,saskiSel=-1,saskiPaid=false;
 function saskiStartBoard(){
 var b=Array(64).fill(0);
@@ -3144,7 +3144,7 @@ document.getElementById('banPanel').innerHTML='';banCek();
 mesajGoster(banla?'🚫 Ban olundu':'✅ Ban açıldı');
 });
 }
-  </script><script>
+</script><script>
 var balansSecId='';
 function balanslarAc(){
 balansSecId='';
@@ -3352,6 +3352,8 @@ for(var j=6;j<=10;j++)sag+=adminPapka(j,true);
 document.getElementById('folderPageContent').innerHTML='<div style="display:flex;gap:10px;padding-top:10px">'+
 '<div style="flex:1;display:flex;flex-direction:column;gap:10px">'+sol+'</div>'+
 '<div style="flex:1;display:flex;flex-direction:column;gap:10px">'+sag+'</div></div>';
+}else if(name==='admin2'){
+cekimlerAc();
 }else{
 document.getElementById('folderPageContent').innerHTML='<div class="folderCenter"><div>📁 '+name+'</div></div>';
 }
@@ -3740,6 +3742,55 @@ setir('💎','Oyunçularda cəmi elmas',diaCemi)+
 setir('👥','Cəmi referal',referal+' nəfər')+
 setir('🔄','Cəmi takas',takasSay+' dəfə')+
 setir('⚠️','Cəmi söyüş xəbərdarlığı',soyusSay)+'</div>';
+}
+var cekimBolme='gozleyir',cekimList=[];
+function cekimlerAc(){
+document.getElementById('folderTitle').textContent='📁 admin2 - Çəkimlər';
+var c=document.getElementById('folderPageContent');
+c.innerHTML='<div style="display:flex;flex-direction:column;gap:10px;padding-top:10px">'+
+'<div style="display:flex;gap:6px">'+
+'<button class="btn" style="flex:1" onclick="cekimBolmeSec(\'gozleyir\')">⏳ Gözləyənlər</button>'+
+'<button class="btn" style="flex:1" onclick="cekimBolmeSec(\'odendi\')">✅ Ödənilənlər</button>'+
+'<button class="btn" style="flex:1" onclick="cekimBolmeSec(\'redd\')">❌ Rədd edilənlər</button></div>'+
+'<div id="cekimSay" style="text-align:center;font-weight:800">Yüklənir...</div>'+
+'<div id="cekimList" style="display:flex;flex-direction:column;gap:8px"></div></div>';
+if(!db){document.getElementById('cekimSay').textContent='Yüklənmədi';return}
+db.ref('withdrawals').once('value',function(s){
+cekimList=[];
+s.forEach(function(ch){var v=ch.val()||{};v.key=ch.key;cekimList.push(v)});
+cekimList.sort(function(a,b){return (b.time||0)-(a.time||0)});
+cekimlerCek();
+},function(){document.getElementById('cekimSay').textContent='Yüklənmədi'});
+}
+function cekimBolmeSec(b){cekimBolme=b;cekimlerCek()}
+function cekimlerCek(){
+var list=cekimList.filter(function(x){return (x.status||'gozleyir')===cekimBolme});
+var adlar={gozleyir:'⏳ Gözləyən',odendi:'✅ Ödənilən',redd:'❌ Rədd edilən'};
+document.getElementById('cekimSay').textContent=adlar[cekimBolme]+': '+list.length;
+var box=document.getElementById('cekimList');
+if(!list.length){box.innerHTML='<div style="text-align:center;color:#aaa;padding:20px">Hələ çəkim yoxdur</div>';return}
+box.innerHTML=list.map(function(x){
+var tarix=x.time?new Date(x.time).toLocaleString():'';
+return '<div style="background:rgba(0,0,0,.35);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px">'+
+'<div style="font-weight:900">'+esc(x.name||'Oyunçu')+' <span style="color:#aaa;font-size:12px">ID: '+esc(x.userId||x.id||'')+'</span></div>'+
+'<div style="color:#22ff88;font-weight:900;font-size:18px">'+(x.amount||0)+' USD</div>'+
+'<div style="color:#aaa;font-size:13px;word-break:break-all">FaucetPay: '+esc(x.address||x.wallet||'')+'</div>'+
+'<div style="color:#aaa;font-size:12px">'+tarix+'</div>'+
+(cekimBolme==='gozleyir'?'<div style="display:flex;gap:8px"><button class="btn" style="flex:1;background:#00e676;color:#000" onclick="cekimOnayla(\''+x.key+'\')">✅ Onayla</button><button class="btn" style="flex:1;background:#ff5252;color:#fff" onclick="cekimRedd(\''+x.key+'\')">❌ Rədd et</button></div>':'')+
+'</div>';
+}).join('');
+}
+function cekimOnayla(key){mesajGoster('⏳ Avtomatik ödəniş hələ qoşulmayıb')}
+function cekimRedd(key){
+var x=null;cekimList.forEach(function(v){if(v.key===key)x=v});
+if(!x||!db)return;
+db.ref('withdrawals/'+key).update({status:'redd'},function(err){
+if(err){mesajGoster('Olmadı ✖');return}
+var uid=x.userId||x.id;
+if(uid)db.ref('users/'+uid+'/usd').transaction(function(v){return (v||0)+(x.amount||0)});
+x.status='redd';cekimlerCek();
+mesajGoster('❌ Rədd edildi, pul geri qayıtdı');
+});
 }
 </script>
 </body>
