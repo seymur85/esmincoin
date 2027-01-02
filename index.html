@@ -3849,7 +3849,48 @@ return '<div style="background:rgba(0,0,0,.35);border-radius:14px;padding:12px;d
 '</div>';
 }).join('');
 }
-function cekimOnayla(key){mesajGoster('⏳ Avtomatik ödəniş hələ qoşulmayıb')}
+function cekimOnayla(key){
+var x=null;cekimList.forEach(function(v){if(v.key===key)x=v});
+if(!x||!db||x.status!=='gozleyir'||x._odenir)return;
+var url=localStorage.getItem('worker_url')||'';
+if(!url){
+url=prompt('Cloudflare ünvanını yaz\nm.?????.workers.dev');
+if(!url)return;
+url=url.trim();
+if(url.indexOf('http')!==0)url='https://'+url;
+localStorage.setItem('worker_url',url);
+}
+var secret=localStorage.getItem('admin_secret')||'';
+if(!secret){
+secret=prompt('ADMIN_SECRET şifrəni yaz');
+if(!secret)return;
+localStorage.setItem('admin_secret',secret);
+}
+x._odenir=true;
+mesajGoster('⏳ FaucetPay-a göndərilir...');
+fetch(url,{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({secret:secret,address:x.address||x.wallet,amount:x.amount})
+}).then(function(r){return r.json()}).then(function(d){
+if(!d.ok){
+x._odenir=false;
+if(d.error==='secret')localStorage.removeItem('admin_secret');
+mesajGoster('✖ Ödənmədi: '+(d.error||'xəta'));
+return;
+}
+db.ref('withdrawals/'+key).update({status:'odendi',paidTime:Date.now()},function(err){
+x._odenir=false;
+if(err){mesajGoster('⚠️ Pul getdi, amma siyahıda dəyişmədi');return}
+x.status='odendi';cekimlerCek();
+mesajGoster('✅ Ödənildi: '+x.amount+' USDT');
+});
+}).catch(function(){
+x._odenir=false;
+localStorage.removeItem('worker_url');
+mesajGoster('✖ Cloudflare ünvanı səhvdir, yenə Onayla bas');
+});
+}
 function cekimRedd(key){
 var x=null;cekimList.forEach(function(v){if(v.key===key)x=v});
 if(!x||!db||x.status==='redd')return;
